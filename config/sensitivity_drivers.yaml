@@ -1,0 +1,102 @@
+# Tier 2 §2 (OperationalSensitivity) → LEED v5 column 5 (Sensitivity).
+#
+# Detail-driven derivation of the Sensitivity ScoreLevel from a facility's
+# populated Tier 2 operational fields. This is the DETAIL path: it fires only
+# for facilities that have a Tier 2 record; facilities without detail leave
+# Sensitivity unset and the LEED writer emits the placeholder. Property type
+# alone is never used here (see scoring/leed_v5.py "Detail-driven, not
+# inferred"; the legacy config/sensitivity_defaults.yaml is unused).
+#
+# Combination rule: WORST-OF. Sensitivity = the HIGHEST level implied by any
+# applicable, populated driver (max over candidates). No arbitrary additive
+# weights: each driver independently proposes a level and the strongest wins.
+# When no applicable driver is populated for a hazard, the derivation returns
+# None → placeholder.
+#
+# Spec: docs/architecture/tier_2_schema.md §"Mapping to LEED v5 columns 5-7"
+# (Sensitivity ← Section 2) and the §2 field table (driver directions).
+#
+# Every mapping below is a first-cut calibratable default; edits flow through
+# code review. Blast radius today is test fixtures only — no production Tier 2
+# data exists yet.
+
+calibratable: true
+
+# Named hazard groups referenced by each driver's `applies_to`. The literal
+# `all` (used directly in applies_to) matches every hazard and needs no group.
+hazard_groups:
+  thermal: [extreme_heat, extreme_cold]
+  evacuation:
+    [flooding, sea_level_rise, tsunami, wildfire, wildfire_smoke, landslides, earthquake]
+
+# Each driver names a field on the Section 2 OperationalSensitivity model.
+# `applies_to` is a list of group names and/or the literal `all`.
+# Boolean fields use `when_true` (a single level, or null for no contribution).
+# Enum fields use `levels` (per-value level; null = no contribution).
+drivers:
+
+  # Hours of occupancy. Schema §2: drives heat-event sensitivity — a 24/7
+  # facility is occupied through an event's overnight extremes; a
+  # business-hours facility is empty for much of it.
+  operational_pattern:
+    applies_to: [thermal]
+    levels:
+      "24_7": high
+      mixed: medium
+      court_hours: medium
+      business_hours: low
+
+  # Jails / juvenile detention / holding. Schema §2: "heightens sensitivity
+  # for any hazard with evacuation difficulty." Detained persons cannot
+  # self-evacuate → the most acute condition → high.
+  serves_detained_populations:
+    applies_to: [evacuation]
+    when_true: high
+
+  # Family courts, children's services, mental-health facilities. Elevated
+  # assistance need during evacuation or thermal stress, but not physically
+  # confined → medium (below detained).
+  serves_vulnerable_populations:
+    applies_to: [evacuation, thermal]
+    when_true: medium
+
+  # LEED v5 Risk Category / Cal OES essential-services tier. Kept to medium
+  # for Sensitivity so continuity is a secondary bump; the high-consequence
+  # weight of essential services belongs to Potential Impact (col 7), where
+  # the schema also maps §2 (tier_2_schema.md L302).
+  essential_services_classification:
+    applies_to: [all]
+    levels:
+      emergency_response: medium
+      judicial_continuity: medium
+      administrative: low
+      support: null
+
+  # --------------------------------------------------------------------- #
+  # Hazard-specific sensitivity drivers. A `section:` key points the driver
+  # at a FacilityDetail section other than the default `operational` (§2).
+  # These combine worst-of alongside the §2 drivers (a jail in a liquefaction
+  # zone is sensitive for BOTH reasons; the strongest wins).
+  # --------------------------------------------------------------------- #
+
+  # §3 EarthquakeSpecific — siting in a mapped hazard zone raises susceptibility.
+  liquefaction_zone_status:
+    section: earthquake
+    applies_to: [earthquake]
+    levels: { inside: high, outside: low, unknown: null }
+  surface_fault_rupture_zone_status:
+    section: earthquake
+    applies_to: [earthquake]
+    levels: { inside_ap_zone: high, outside: low, unknown: null }
+
+  # §4 FloodAndSLR — below-grade occupancy/equipment raises flood susceptibility.
+  basement_present:
+    section: flood
+    applies_to: [flooding, sea_level_rise]
+    when_true: high
+
+  # §5 WildfireFacility — WUI siting raises ember/fire exposure.
+  wui_classification:
+    section: wildfire
+    applies_to: [wildfire]
+    levels: { interface: high, intermix: high, urban: low, outside_wui: low, unknown: null }

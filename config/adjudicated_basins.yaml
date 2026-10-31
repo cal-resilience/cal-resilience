@@ -1,0 +1,56 @@
+# California adjudicated groundwater basins (Water Code section 10720.8, subds. (a) & (b)).
+# Names come verbatim from Water Code 10720.8(a) (26 named areas) plus the Antelope
+# Valley basin, which 10720.8(b) directs be treated as adjudicated after final judgment
+# in the Antelope Valley Groundwater Cases (JCCP 4408; final judgment entered 2015).
+#
+# Name -> B118-number mapping sourced from:
+#   - Cal. Water Code 10720.8 (leginfo) for the authoritative name list
+#   - DWR "i03 Adjudicated Areas" dataset (gis.water.ca.gov .../i03_Adjudicated_Areas) — names only, no B118 numbers
+#   - DWR Bulletin 118 basin/subbasin descriptions & 2016 Basin Boundary Descriptions
+#     (water.ca.gov/.../Bulletin-118/) — authoritative for each B118 number
+#   - groundwaterexchange.org per-basin pages (carry current B118 numbers)
+#   - SGMA basin-boundary-modification records (sgma.water.ca.gov) for subbasin numbers
+#
+# WHY THIS FILE: DWR's SGMA 2019 Basin Prioritization commonly assigns these "Very Low"
+# priority *because they are adjudicated and SGMA-exempt* — NOT because drought/overdraft
+# risk is low. Adjudication itself is evidence of historical overdraft. The water-supply
+# hazard floors an adjudicated basin's band at `medium` (never `high` — active court
+# management caps it). See cal_resilience/data_sources/_dwr_sgma.py::SgmaBasin.band.
+#
+# One line per adjudicated B118 subbasin number. A few adjudications span multiple B118
+# basins or are only a sub-area of a larger B118 subbasin — flagged inline.
+adjudicated_basins:
+  "1-005": "Scott River Stream System"          # B118 Scott River Valley (North Coast)
+  "3-004.08": "Seaside Basin"                    # Salinas Valley - Seaside Area subbasin
+  "3-012": "Santa Maria Valley Basin"           # B118 Santa Maria River Valley
+  "3-016": "Goleta Basin"
+  "4-004.04": "Santa Paula Basin"               # Santa Clara River Valley - Santa Paula subbasin
+  "4-011.03": "West Coast Basin"                # Coastal Plain of L.A. - West Coast subbasin
+  "4-011.04": "Central Basin"                   # Coastal Plain of L.A. - Central subbasin
+  "4-012": "Upper Los Angeles River Area (ULARA)"  # B118 San Fernando Valley; also covers Sylmar, Verdugo & Eagle Rock sub-areas within 4-012
+  "4-013": "Main San Gabriel Basin"            # B118 San Gabriel Valley
+  "4-023": "Raymond Basin"
+  "5-027": "Cummings Basin"                     # B118 Cummings Valley (Tulare Lake region)
+  "5-028": "Tehachapi Basin"                    # B118 Tehachapi Valley West (not Tehachapi Valley East 6-045)
+  "5-080": "Brite Basin"                        # B118 Brite Valley
+  "6-040": "Mojave Basin Area"                  # Lower Mojave River Valley (Mojave Basin Area adjudication spans 6-040/6-041/6-042 + subareas)
+  "6-041": "Mojave Basin Area"                  # Middle Mojave River Valley
+  "6-042": "Mojave Basin Area"                  # Upper Mojave River Valley
+  "6-044": "Antelope Valley"                    # treated as adjudicated per 10720.8(b)
+  "7-012": "Warren Valley Basin"                # Colorado River region
+  "8-002.01": "Chino Basin"                     # Upper Santa Ana Valley - Chino subbasin
+  "8-002.02": "Cucamonga Basin"                 # Upper Santa Ana Valley - Cucamonga subbasin
+  "8-002.03": "Riverside Basin"                 # Upper Santa Ana Valley - Riverside-Arlington subbasin
+  "8-002.04": "Rialto-Colton Basin"            # Upper Santa Ana Valley - Rialto-Colton subbasin
+  "8-002.06": "San Bernardino Basin Area"      # Upper Santa Ana Valley - Bunker Hill subbasin
+  "8-002.08": "Beaumont Basin"                  # Beaumont adjudicated area lies WITHIN the San Timoteo subbasin (a sub-area of 8-002.08)
+  "8-005": "San Jacinto Basin"
+
+# Adjudicated areas that could NOT be confidently mapped to a standalone B118 subbasin
+# number (documentation only — not loaded). They would need geometry/name matching to
+# escalate. See Water Code 10720.8(a).
+uncertain:
+  - "Six Basins — 1998 adjudication of six small San Gabriel foothill basins near Claremont/La Verne/Pomona; overlaps the northern margin of San Gabriel Valley (4-013) but has no standalone B118 number."
+  - "Puente Basin — 1985 adjudication; small basin draining to Main San Gabriel via the Puente Narrows; sits between San Gabriel Valley (4-013) and Chino (8-002.01)."
+  - "Lytle Basin (Lytle Creek) — management sub-area within the Upper Santa Ana Valley (near Rialto-Colton 8-002.04 / Bunker Hill 8-002.06); not its own B118 subbasin."
+  - "Santa Margarita River Watershed — US v. Fallbrook PUD watershed-wide adjudication spanning multiple South Coast/San Diego (9-xxx) basins; a river watershed, not a single B118 basin."

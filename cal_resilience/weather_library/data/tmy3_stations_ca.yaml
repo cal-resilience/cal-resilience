@@ -1,0 +1,548 @@
+# California TMY3 stations metadata (NREL)
+#
+# Bundled fixture for the cal_resilience.weather_library package. Used at
+# T24ClimateZone registry-build time to snap each Title 24 reference or
+# secondary city to its nearest TMY3 station, populating
+# T24ClimateZone.tmy3_station_code so every cal-resilience EPW has a
+# directly-comparable NREL TMY3 reference at the same station identifier.
+#
+# Source: NREL TMY3 archive station metadata
+#   Primary URL: http://rredc.nrel.gov/solar/old_data/nsrdb/1991-2005/tmy3/TMY3_StationsMeta.csv
+#   Mirror used (primary URL was unreachable on retrieval date):
+#     https://raw.githubusercontent.com/rmcarpenter/Solar-Rad/master/TMY3_StationsMeta.csv
+#   Retrieved: 2026-05-23
+#   Filtered to state == "CA"; 73 stations.
+#
+# Schema per station (all fields required unless noted):
+#   usaf            6-digit USAF/WMO station identifier (string; primary key).
+#                   The TMY3 file name is "<usaf>_TY.epw".
+#   name            Station name as published by NREL.
+#   latitude        Degrees N, 3-decimal precision (NREL's published value).
+#   longitude       Degrees E (negative for W), 3-decimal precision.
+#   elevation_m     Station elevation in metres above mean sea level (int).
+#   tz_offset_pst   Time zone offset from UTC (-8 for all CA stations;
+#                   represents Pacific Standard Time, not local civil time
+#                   with DST. EPW format uses local standard time.)
+#   class           TMY3 station quality grade. "I" stations have the most
+#                   complete instrumentation and longest records; "II" and
+#                   "III" decrease in observed-data fraction. Class I sites
+#                   are preferred when multiple stations are equidistant
+#                   from a city centroid.
+#
+# Rebuild: scripts/build_tmy3_station_catalog.py re-runs the WebFetch +
+# filter and overwrites this file in place. Re-run only when NREL
+# publishes a refresh — TMY3 (2005 release) is the current methodology
+# anchor and is not expected to change.
+
+stations:
+  - usaf: "690150"
+    name: "Twentynine Palms"
+    latitude: 34.300
+    longitude: -116.167
+    elevation_m: 626
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722860"
+    name: "March AFB"
+    latitude: 33.900
+    longitude: -117.250
+    elevation_m: 462
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722868"
+    name: "Palm Springs Intl"
+    latitude: 33.833
+    longitude: -116.500
+    elevation_m: 145
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722869"
+    name: "Riverside Muni"
+    latitude: 33.950
+    longitude: -117.450
+    elevation_m: 256
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722880"
+    name: "Burbank-Glendale-Pasadena AP"
+    latitude: 34.200
+    longitude: -118.350
+    elevation_m: 226
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722885"
+    name: "Santa Monica Muni"
+    latitude: 34.017
+    longitude: -118.450
+    elevation_m: 53
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722886"
+    name: "Van Nuys Airport"
+    latitude: 34.217
+    longitude: -118.483
+    elevation_m: 235
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722895"
+    name: "Lompoc (AWOS)"
+    latitude: 34.667
+    longitude: -120.467
+    elevation_m: 27
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "722897"
+    name: "San Luis CO Rgnl"
+    latitude: 35.233
+    longitude: -120.633
+    elevation_m: 66
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722899"
+    name: "Chino Airport"
+    latitude: 33.967
+    longitude: -117.633
+    elevation_m: 198
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "722900"
+    name: "San Diego Lindbergh Field"
+    latitude: 32.733
+    longitude: -117.167
+    elevation_m: 4
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "722903"
+    name: "San Diego/Montgomery"
+    latitude: 32.817
+    longitude: -117.133
+    elevation_m: 129
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722904"
+    name: "Chula Vista Brown Field NAAS"
+    latitude: 32.583
+    longitude: -116.983
+    elevation_m: 159
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722906"
+    name: "San Diego North Island NAS"
+    latitude: 32.700
+    longitude: -117.200
+    elevation_m: 15
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722926"
+    name: "Camp Pendleton MCAS"
+    latitude: 33.300
+    longitude: -117.350
+    elevation_m: 23
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722927"
+    name: "Carlsbad/Palomar"
+    latitude: 33.133
+    longitude: -117.283
+    elevation_m: 100
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722930"
+    name: "San Diego Miramar NAS"
+    latitude: 32.867
+    longitude: -117.133
+    elevation_m: 140
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722950"
+    name: "Los Angeles Intl Arpt"
+    latitude: 33.933
+    longitude: -118.400
+    elevation_m: 30
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "722956"
+    name: "Jack Northrop Fld H"
+    latitude: 33.917
+    longitude: -118.333
+    elevation_m: 21
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722970"
+    name: "Long Beach Daugherty Fld"
+    latitude: 33.833
+    longitude: -118.167
+    elevation_m: 8
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "722976"
+    name: "Fullerton Municipal"
+    latitude: 33.867
+    longitude: -117.983
+    elevation_m: 29
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "722977"
+    name: "Santa Ana John Wayne AP"
+    latitude: 33.683
+    longitude: -117.867
+    elevation_m: 16
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723805"
+    name: "Needles Airport"
+    latitude: 34.767
+    longitude: -114.617
+    elevation_m: 279
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723810"
+    name: "Edwards AFB"
+    latitude: 34.900
+    longitude: -117.867
+    elevation_m: 706
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723815"
+    name: "Daggett Barstow-Daggett AP"
+    latitude: 34.850
+    longitude: -116.800
+    elevation_m: 586
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "723816"
+    name: "Lancaster Gen WM Fox Field"
+    latitude: 34.733
+    longitude: -118.217
+    elevation_m: 713
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723820"
+    name: "Palmdale Airport"
+    latitude: 34.633
+    longitude: -118.083
+    elevation_m: 769
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723830"
+    name: "Sandberg"
+    latitude: 34.750
+    longitude: -118.717
+    elevation_m: 1377
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "723840"
+    name: "Bakersfield Meadows Field"
+    latitude: 35.433
+    longitude: -119.050
+    elevation_m: 149
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "723890"
+    name: "Fresno Yosemite Intl AP"
+    latitude: 36.783
+    longitude: -119.717
+    elevation_m: 102
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "723895"
+    name: "Porterville (AWOS)"
+    latitude: 36.033
+    longitude: -119.067
+    elevation_m: 135
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "723896"
+    name: "Visalia Muni (AWOS)"
+    latitude: 36.317
+    longitude: -119.400
+    elevation_m: 89
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723910"
+    name: "Point Mugu NF"
+    latitude: 34.117
+    longitude: -119.117
+    elevation_m: 3
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723925"
+    name: "Santa Barbara Municipal AP"
+    latitude: 34.433
+    longitude: -119.850
+    elevation_m: 3
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "723926"
+    name: "Camarillo (AWOS)"
+    latitude: 34.217
+    longitude: -119.083
+    elevation_m: 23
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "723927"
+    name: "Oxnard Airport"
+    latitude: 34.200
+    longitude: -119.200
+    elevation_m: 11
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "723940"
+    name: "Santa Maria Public Arpt"
+    latitude: 34.917
+    longitude: -120.467
+    elevation_m: 77
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "723965"
+    name: "Paso Robles Municipal Arpt"
+    latitude: 35.667
+    longitude: -120.633
+    elevation_m: 244
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724800"
+    name: "Bishop Airport"
+    latitude: 37.367
+    longitude: -118.350
+    elevation_m: 1250
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724815"
+    name: "Merced/Macready Fld"
+    latitude: 37.283
+    longitude: -120.517
+    elevation_m: 47
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724830"
+    name: "Sacramento Executive Arpt"
+    latitude: 38.500
+    longitude: -121.500
+    elevation_m: 5
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "724837"
+    name: "Beale AFB"
+    latitude: 39.133
+    longitude: -121.433
+    elevation_m: 38
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724838"
+    name: "Yuba CO"
+    latitude: 39.100
+    longitude: -121.567
+    elevation_m: 19
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724839"
+    name: "Sacramento Metropolitan AP"
+    latitude: 38.700
+    longitude: -121.583
+    elevation_m: 7
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724915"
+    name: "Monterey NAF"
+    latitude: 36.600
+    longitude: -121.867
+    elevation_m: 50
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724917"
+    name: "Salinas Municipal AP"
+    latitude: 36.667
+    longitude: -121.600
+    elevation_m: 21
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724920"
+    name: "Stockton Metropolitan Arpt"
+    latitude: 37.900
+    longitude: -121.233
+    elevation_m: 7
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724926"
+    name: "Modesto City-County AP"
+    latitude: 37.633
+    longitude: -120.950
+    elevation_m: 30
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724927"
+    name: "Livermore Municipal"
+    latitude: 37.700
+    longitude: -121.817
+    elevation_m: 121
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724930"
+    name: "Oakland Metropolitan Arpt"
+    latitude: 37.717
+    longitude: -122.217
+    elevation_m: 2
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724935"
+    name: "Hayward Air Term"
+    latitude: 37.667
+    longitude: -122.117
+    elevation_m: 14
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724936"
+    name: "Concord Concord-Buchanan Fiel"
+    latitude: 38.000
+    longitude: -122.050
+    elevation_m: 7
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724940"
+    name: "San Francisco Intl AP"
+    latitude: 37.617
+    longitude: -122.400
+    elevation_m: 2
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "724945"
+    name: "San Jose Intl AP"
+    latitude: 37.367
+    longitude: -121.933
+    elevation_m: 16
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724955"
+    name: "Napa CO. Airport"
+    latitude: 38.217
+    longitude: -122.283
+    elevation_m: 10
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "724957"
+    name: "Santa Rosa (AWOS)"
+    latitude: 38.517
+    longitude: -122.817
+    elevation_m: 38
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725845"
+    name: "Blue Canyon AP"
+    latitude: 39.300
+    longitude: -120.717
+    elevation_m: 1609
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725846"
+    name: "Truckee-Tahoe"
+    latitude: 39.317
+    longitude: -120.133
+    elevation_m: 1798
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725847"
+    name: "South Lake Tahoe"
+    latitude: 38.900
+    longitude: -120.000
+    elevation_m: 1909
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725905"
+    name: "Ukiah Municipal AP"
+    latitude: 39.133
+    longitude: -123.200
+    elevation_m: 189
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725910"
+    name: "Red Bluff Municipal Arpt"
+    latitude: 40.150
+    longitude: -122.250
+    elevation_m: 106
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725920"
+    name: "Redding Municipal Arpt"
+    latitude: 40.517
+    longitude: -122.317
+    elevation_m: 153
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "725945"
+    name: "Arcata Airport"
+    latitude: 40.983
+    longitude: -124.100
+    elevation_m: 62
+    tz_offset_pst: -8
+    class: "I"
+  - usaf: "725946"
+    name: "Crescent City FAA AI"
+    latitude: 41.783
+    longitude: -124.233
+    elevation_m: 17
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725955"
+    name: "Montague Siskiyou County AP"
+    latitude: 41.783
+    longitude: -122.467
+    elevation_m: 803
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "725958"
+    name: "Alturas"
+    latitude: 41.500
+    longitude: -120.533
+    elevation_m: 1341
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "745090"
+    name: "Mountain View Moffett Fld NAS"
+    latitude: 37.400
+    longitude: -122.050
+    elevation_m: 12
+    tz_offset_pst: -8
+    class: "III"
+  - usaf: "745160"
+    name: "Travis Field AFB"
+    latitude: 38.267
+    longitude: -121.933
+    elevation_m: 18
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "746120"
+    name: "China Lake NAF"
+    latitude: 35.683
+    longitude: -117.683
+    elevation_m: 677
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "747020"
+    name: "Lemoore Reeves NAS"
+    latitude: 36.333
+    longitude: -119.950
+    elevation_m: 73
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "747185"
+    name: "Imperial"
+    latitude: 32.833
+    longitude: -115.583
+    elevation_m: -17
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "747187"
+    name: "Palm Springs Thermal AP"
+    latitude: 33.633
+    longitude: -116.167
+    elevation_m: -34
+    tz_offset_pst: -8
+    class: "II"
+  - usaf: "747188"
+    name: "Blythe Riverside CO Arpt"
+    latitude: 33.617
+    longitude: -114.717
+    elevation_m: 119
+    tz_offset_pst: -8
+    class: "II"

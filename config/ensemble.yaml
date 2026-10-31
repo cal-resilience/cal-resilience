@@ -1,0 +1,53 @@
+# GCM ensemble handling for climate-data indicators.
+#
+# Canonical methods memo: docs/methods/ensemble_handling.md
+# Decided: 2026-04-22 for v0.1. Decided by: project lead.
+# Methods review scheduled for Phase B (see ARCHITECTURE.md §6).
+#
+# Every value below is amendable by expert review during Phase B.
+# Changing these values does not require any Python changes.
+
+# Percentile reporting convention.
+# p17/p50/p83 is the primary bracket. It matches IPCC AR6 WG1 "likely
+# range" and OPC 2024 SLR Intermediate-High; it is what every Pattern A
+# hazard scores on and what the LEED workbook surfaces by default.
+percentiles:
+  low: 17
+  median: 50
+  high: 83
+
+# Optional very-likely-range overlay (IPCC AR6 WG1 wider tail).
+# p5/p95 is computed alongside p17/p83 for downstream consumers that
+# need the wider tail (e.g. reviewer-facing CSV exports, risk
+# underwriting); the headline LEED workbook keeps reporting only the
+# primary 17/83 bracket. See docs/methods/ensemble_handling.md
+# decision 1 for the dual-overlay rationale.
+overlay_percentiles:
+  low: 5
+  high: 95
+
+# How to aggregate ensemble members into the per-GCM sample.
+#   equal_per_gcm: one vote per GCM -- the r1i1p1f1 run's value where the GCM
+#                  has it, otherwise the median across that GCM's runs; pooled
+#                  baseline thresholds use one representative run per GCM.
+#                  Enforced in cal_resilience/hazards/_ensemble.py (#355).
+#   equal_per_run is NOT implemented; config load refuses it rather than
+#   ignoring it.
+ensemble_weighting: equal_per_gcm
+
+# Which GCMs participate in the ensemble.
+#   method: "all_available" — accept every GCM the catalog exposes (the only
+#   implemented value; "exclude_hot_models" / excluded_gcms are refused at load)
+ensemble_selection:
+  method: all_available
+  excluded_gcms: []
+
+# Agreement classification cutoffs. For each hazard-level category, the
+# agreement flag is derived from the fraction of ensemble members that
+# fall in the same category as the median:
+#   robust   >= robust_min_fraction
+#   likely   >= likely_min_fraction  (and < robust_min_fraction)
+#   contested otherwise
+agreement_thresholds:
+  robust_min_fraction: 0.80
+  likely_min_fraction: 0.50

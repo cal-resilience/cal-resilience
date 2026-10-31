@@ -1,0 +1,66 @@
+# Pinned input layers (#277). Written by `scripts/input_layers.py refresh`;
+# do not edit by hand. A statewide run makes each cache below match its
+# sha256 (`scripts/input_layers.py fetch`) and stops if it cannot.
+# Taking a new vintage: `scripts/input_layers.py refresh <layer>`, review the
+# printed diff, commit this file through a PR.
+layers:
+  calfire_fhsz:
+    cache_path: data/interim/calfire_fhsz/fhsz_combined.geoparquet
+    snapshot:
+      tag: input-layers-2026-10-16
+      asset: calfire_fhsz-90f523557669.geoparquet
+    sha256: 90f5235576699b384865e23f73a972f37c0960d534472685a51516b8c83370f8
+    bytes: 84307450
+    feature_count: 19378
+    fetched_utc: '2026-08-29T23:44:55Z'
+    source_url: 'CAL FIRE FHSZ: SRA 2024 + LRA 2011 (config/sources.yaml calfire_fhsz)'
+    pinned_by_commit: 0394d8559ee5bebca955c9a10e9ee390a28f3013
+    note: snapshot of an existing cache (--from-cache); fetched_utc is its mtime
+  dwr_sgma:
+    cache_path: data/interim/dwr_sgma/sgma_basins.geoparquet
+    snapshot:
+      tag: input-layers-2026-10-16
+      asset: dwr_sgma-4761f0c29574.geoparquet
+    sha256: 4761f0c29574872c13c213ec025b1952e5e982c7414f18fa173501c65081af66
+    bytes: 11202929
+    feature_count: 515
+    fetched_utc: '2026-10-13T18:24:47Z'
+    source_url: https://gis.water.ca.gov/arcgis/rest/services/Geoscientific/i08_B118_SGMA_2019_Basin_Prioritization/MapServer/1/query
+    pinned_by_commit: 0394d8559ee5bebca955c9a10e9ee390a28f3013
+    note: snapshot of an existing cache (--from-cache); fetched_utc is its mtime
+  dwr_small_systems:
+    cache_path: data/interim/dwr_small_systems/i07_small_systems.geoparquet
+    snapshot:
+      tag: input-layers-2026-10-16
+      asset: dwr_small_systems-1a423ea4f743.geoparquet
+    sha256: 1a423ea4f7434ad6dbbe7ce35b0f7b3768f98f8394cd4ff2d14eec850181a04e
+    bytes: 3363247
+    feature_count: 4993
+    fetched_utc: '2026-10-13T18:26:12Z'
+    source_url: https://gis.water.ca.gov/arcgis/rest/services/Environment/i07_Water_Shortage_Vulnerability_Small_Water_Systems/MapServer/0/query
+    pinned_by_commit: 0394d8559ee5bebca955c9a10e9ee390a28f3013
+    note: snapshot of an existing cache (--from-cache); fetched_utc is its mtime
+  fema_nfhl:
+    cache_path: data/interim/fema_nfhl/nfhl_ca.geoparquet
+    snapshot:
+      tag: input-layers-2026-10-16
+      asset: fema_nfhl-d9cd3e43c972.geoparquet
+    sha256: d9cd3e43c9722fee457cb38ebd9bff09bd300a28b322e934fb6bfb4fbd40b690
+    bytes: 414121732
+    feature_count: 45809
+    fetched_utc: '2026-08-29T23:42:02Z'
+    source_url: https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query
+    pinned_by_commit: 0394d8559ee5bebca955c9a10e9ee390a28f3013
+    note: snapshot of an existing cache (--from-cache); fetched_utc is its mtime
+  swrcb_sabl:
+    cache_path: data/interim/swrcb_sabl/sabl_polygons.geoparquet
+    snapshot:
+      tag: input-layers-2026-10-16
+      asset: swrcb_sabl-156ebf616134.geoparquet
+    sha256: 156ebf616134e1a6dd747fdd2b2ecf33c4927730a16466c12bf1f304b27876f8
+    bytes: 4100234
+    feature_count: 4984
+    fetched_utc: '2026-10-13T18:23:58Z'
+    source_url: https://gispublic.waterboards.ca.gov/portalserver/rest/services/Drinking_Water/California_Drinking_Water_System_Area_Boundaries/FeatureServer/0/query
+    pinned_by_commit: 0394d8559ee5bebca955c9a10e9ee390a28f3013
+    note: snapshot of an existing cache (--from-cache); fetched_utc is its mtime

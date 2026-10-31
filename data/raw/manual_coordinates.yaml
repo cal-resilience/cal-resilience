@@ -1,0 +1,36 @@
+# Manual coordinates for facilities where Nominatim geocoding failed or
+# returned incorrect results. Bldg ID is the key; coordinates must
+# include both lat and lon. Include a 'source' field describing where the
+# coordinates came from (e.g. "Google Maps hand-verified, 2026-04-24")
+# so the choice is auditable.
+#
+# Usage: the portfolio geocoder reads this file (when present) before
+# calling Nominatim, and facilities listed here bypass the network
+# entirely. Delete or comment out an entry to fall back to Nominatim.
+#
+# Keys must match the bldg_id the loader emits to Facility.bldg_id
+# (the raw Bldg ID from the source workbook).
+#
+# To add a new entry after a Nominatim failure, look up the address in
+# Google Maps, right-click the pin, copy the "lat, lon" values, and paste
+# them below with a source note.
+
+facilities:
+  # example:
+  # "19-B1":
+  #   lat: 34.0549
+  #   lon: -118.2426
+  #   source: "Google Maps hand-verified, 2026-04-24"
+  #   verified_by: "initial prototype run"
+
+  "33-F3":
+    lat: 33.681768
+    lon: -117.18072
+    source: "Mapbox forward-geocode of 'Town Center Dr and City Hall Dr, Menifee, CA' (relevance 1.0); matches the address field on the source property list"
+    verified_by: "run 007b no-drought analysis 2026-05-18 — original geocode put it in Nebraska (41.01, -95.89) at 0.44 confidence"
+
+  "SPI-637-59678":
+    lat: 41.702186
+    lon: -122.641156
+    source: "DGS SPI coordinate with the longitude sign corrected (+122.641156 -> -122.641156); reverse-geocodes to Fairlane Road, Yreka, Siskiyou County, CA 96097, matching the County field on the SPI record"
+    verified_by: "statewide run 008 2026-09-03 — the positive longitude placed STORAGE SHED in northeastern China, so every Pattern-A hazard reported it off-grid and the USGS NSHM query failed with 'Location [122.6412, 41.7022] out of bounds'"

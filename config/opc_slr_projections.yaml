@@ -1,0 +1,78 @@
+# Projected sea-level rise in feet above 2000 MSL, California coast.
+#
+# Values derived from the 2024 update to the California Ocean Protection
+# Council's State of California Sea-Level Rise Guidance (OPC 2024). The
+# guidance publishes separate projections for north-of-Cape Mendocino and
+# south-of-Cape Mendocino; the values here reflect the south-of-Cape
+# Mendocino column (applicable to the vast majority of California coastal sites).
+#
+# Each scenario name matches the OPC 2024 label verbatim:
+#   low              — 17th-percentile trajectory, low-emissions pathway
+#   intermediate     — central tendency, middle-of-the-road emissions
+#   intermediate_high — 83rd-percentile, planning-recommended for new
+#                      capital projects with long design life
+#   high             — 99th-percentile, used for tail-risk / critical
+#                      infrastructure stress tests
+#
+# Callers should prefer ``intermediate_high`` for screening — it is
+# the OPC's recommended planning scenario for facilities with service
+# lives of 50 years or more.
+#
+# TODO: reconcile against the OPC 2024 Table 1 appendix once the
+# authoritative PDF has been reviewed. Values below are first-order
+# approximations from publicly available OPC 2024 summaries and should be
+# treated as draft until signed off.
+
+vintage: "OPC 2024 Science and Policy Update"
+units: feet
+baseline: "Mean sea level, year 2000"
+region: "south_of_cape_mendocino"
+
+scenarios:
+  - low
+  - intermediate
+  - intermediate_high
+  - high
+
+# Year → scenario → feet above 2000 MSL
+projections:
+  2030:
+    low: 0.3
+    intermediate: 0.4
+    intermediate_high: 0.5
+    high: 0.7
+  2040:
+    low: 0.4
+    intermediate: 0.6
+    intermediate_high: 0.8
+    high: 1.1
+  2050:
+    low: 0.5
+    intermediate: 0.8
+    intermediate_high: 1.1
+    high: 1.8
+  2060:
+    low: 0.6
+    intermediate: 1.1
+    intermediate_high: 1.5
+    high: 2.5
+  2070:
+    low: 0.7
+    intermediate: 1.4
+    intermediate_high: 2.1
+    high: 3.5
+  2080:
+    low: 0.9
+    intermediate: 1.7
+    intermediate_high: 2.7
+    high: 4.7
+  2090:
+    low: 1.0
+    intermediate: 2.1
+    intermediate_high: 3.4
+    high: 6.0
+  2100:
+    low: 1.1
+    intermediate: 2.5
+    intermediate_high: 4.1
+    high: 7.4

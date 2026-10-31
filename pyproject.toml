@@ -1,0 +1,149 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cal-resilience"
+version = "0.1.0"
+description = "Open-source climate and natural-hazard resilience screening for California building portfolios, built on Cal-Adapt and California's 5th Climate Change Assessment."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.14"
+authors = [
+    { name = "Cal Resilience contributors", email = "calresilience@gmail.com" },
+]
+keywords = [
+    "climate-resilience",
+    "natural-hazard-risk",
+    "california",
+    "cal-adapt",
+    "leed",
+    "resilience",
+    "geospatial",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+
+# Core runtime dependencies. climakitae is the main Cal-Adapt Analytics Engine
+# client; it pulls in xarray, dask, zarr, s3fs, intake-esm, and cartopy.
+dependencies = [
+    "climakitae>=1.5.0",
+    "climate-indices>=1.0.13",
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "geopandas>=0.14",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "xarray>=2024.1",
+    # Called directly for the antecedent-precipitation sum: its moving sum works
+    # on each 1-D slice, so a cell in a grid equals the cell alone (proposal 0012).
+    "bottleneck>=1.3",
+    "h5netcdf>=1.0",  # read Noah-MP Summarized_Basins.nc as an fsspec S3 file object
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "rich>=13.7",
+    "typer>=0.12",
+    "tenacity>=8.2",
+    "platformdirs>=4.2",
+]
+
+[project.optional-dependencies]
+cimis = [
+    # SFTP access to the DWR CIMIS archive, used only by the ETo validation
+    # scripts (validate_eto_sftp_archive, validate_loca2_eto_at_cimis,
+    # compare_eto_hourly_vs_daily, make_cimis_station_portfolio). Optional
+    # because nothing in cal_resilience/ imports it -- the framework never
+    # touches CIMIS, only the validation of its ETo implementation does.
+    "paramiko>=3.4",
+]
+geocoding = [
+    # Reverse/forward geocoding. Nominatim is free with rate limits; paid providers
+    # supported through geopy's generic interface.
+    "geopy>=2.4",
+]
+viz = [
+    "matplotlib>=3.8",
+    "folium>=0.15",
+    "contextily>=1.5",
+    "plotly>=5.18",
+]
+notebooks = [
+    "jupyterlab>=4.0",
+    "ipywidgets>=8.1",
+]
+weather-validation = [
+    # EPW reader for the weather-library sanity/horizon comparison
+    # (scripts/compare_epw.py). See docs/weather_library_validation.md.
+    "pvlib>=0.11",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    # Pin ruff and black to a narrow range so local and CI agree
+    # exactly on lint behaviour. New ruff versions periodically add
+    # rules; without this pin, local-vs-CI drift produces failures
+    # like the UP042/UP046/RUF002/RUF003 cluster on 2026-04-27 (see
+    # commit message of the lint-modernization commit). Loosen
+    # cautiously and re-run pre-commit hooks across the repo before
+    # merging any version bump.
+    "black>=26.0,<27.0",
+    "ruff>=0.15.0,<0.16.0",
+    "mypy>=1.8",
+    "pre-commit>=4.0",
+    "types-PyYAML",
+]
+all = [
+    "cal-resilience[cimis,geocoding,viz,notebooks,weather-validation,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/cal-resilience/cal-resilience"
+Issues = "https://github.com/cal-resilience/cal-resilience/issues"
+
+[project.scripts]
+cal-resilience = "cal_resilience.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cal_resilience*"]
+exclude = ["tests*", "notebooks*", "scripts*"]
+
+[tool.setuptools.package-data]
+cal_resilience = ["py.typed"]
+"cal_resilience.weather_library" = ["data/*.yaml"]
+
+# Black - enforce single line length matching climakitae upstream
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]  # Black handles line length
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+markers = [
+    "slow: tests that hit the Cal-Adapt API or load large datasets",
+    "integration: end-to-end tests requiring external services",
+]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false  # TODO: tighten as the codebase matures

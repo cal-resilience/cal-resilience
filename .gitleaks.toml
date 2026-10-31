@@ -1,0 +1,14 @@
+# gitleaks configuration: the default rules, plus one allowlist.
+#
+# The generic-api-key rule reads CMIP6 run labels such as
+# "LOCA2_ACCESS-CM2_r3i1p1f1" in the golden test fixtures as high-entropy
+# keys. The allowlist below matches only that label shape, so a real key in
+# the same files is still caught.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "LOCA2 / CMIP6 run labels (model + variant id), not secrets"
+regexTarget = "match"
+regexes = ['''LOCA2_[A-Za-z0-9-]+_r\d+i\d+p\d+f\d+''']

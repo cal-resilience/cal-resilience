@@ -1,0 +1,478 @@
+# Title 24 64-city manifest (CEC Building Climate Zones guide)
+#
+# Bundled fixture for the cal_resilience.weather_library package.
+# Each row carries a Title 24 climate zone reference or secondary
+# city per proposal 0003 v2 lines 40-57
+# (docs/proposals/0003-future-weather-library-and-site-screening.md)
+# with city centroid coordinates from Mapbox forward geocoding.
+#
+# Source: Mapbox Geocoding API v5
+#   Endpoint: https://api.mapbox.com/geocoding/v5/mapbox.places/
+#   Bounded to California bbox (-124.5, 32.5, -114.0, 42.0)
+#   Country filter: us
+#   Types: place, locality, neighborhood, address, poi
+#   Limit: 1 (highest-relevance result)
+#   Retrieved: 2026-05-24
+#   Rows: 64 (16 zones x 4 cities, but CZ 3 has 4 = 2 ref + 2 sec)
+#
+# Schema per row:
+#   zone_id             Title 24 climate zone (1..16)
+#   city_name           Canonical name as it appears in proposal 0003 v2
+#   tier                'reference' or 'secondary' per the CEC guide
+#   latitude, longitude City centroid from Mapbox forward geocoding (5dp)
+#   mapbox_place_name   Full place_name string Mapbox returned (audit)
+#   mapbox_relevance    Mapbox confidence score (0..1); >= 0.8 acceptable
+#
+# Rebuild: scripts/build_t24_city_coords.py re-runs the geocoding
+# and overwrites this file. Hard-fails if any city resolves with
+# relevance < 0.5 or outside the California bounding box.
+
+cities:
+  - zone_id: 1
+    city_name: "Eureka"
+    tier: reference
+    latitude: 40.79142
+    longitude: -124.16789
+    mapbox_place_name: "Eureka, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 1
+    city_name: "Scotia"
+    tier: secondary
+    latitude: 40.48417
+    longitude: -124.10197
+    mapbox_place_name: "Scotia, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 1
+    city_name: "Klamath"
+    tier: secondary
+    latitude: 41.53118
+    longitude: -124.04011
+    mapbox_place_name: "Klamath, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 1
+    city_name: "Fort Bragg"
+    tier: secondary
+    latitude: 39.4455
+    longitude: -123.80593
+    mapbox_place_name: "Fort Bragg, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 2
+    city_name: "Napa"
+    tier: reference
+    latitude: 38.2986
+    longitude: -122.28819
+    mapbox_place_name: "Napa, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 2
+    city_name: "Ukiah"
+    tier: secondary
+    latitude: 39.15003
+    longitude: -123.20766
+    mapbox_place_name: "Ukiah, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 2
+    city_name: "Willits"
+    tier: secondary
+    latitude: 39.41242
+    longitude: -123.35453
+    mapbox_place_name: "Willits, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 2
+    city_name: "San Rafael"
+    tier: secondary
+    latitude: 37.97216
+    longitude: -122.52839
+    mapbox_place_name: "San Rafael, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 3
+    city_name: "Oakland"
+    tier: reference
+    latitude: 37.80531
+    longitude: -122.27058
+    mapbox_place_name: "Oakland, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 3
+    city_name: "San Francisco"
+    tier: reference
+    latitude: 37.77924
+    longitude: -122.41936
+    mapbox_place_name: "San Francisco, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 3
+    city_name: "Half Moon Bay"
+    tier: secondary
+    latitude: 37.46363
+    longitude: -122.42924
+    mapbox_place_name: "Half Moon Bay, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 3
+    city_name: "Redwood City"
+    tier: secondary
+    latitude: 37.48628
+    longitude: -122.23253
+    mapbox_place_name: "Redwood City, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 4
+    city_name: "San Jose"
+    tier: reference
+    latitude: 37.33616
+    longitude: -121.89061
+    mapbox_place_name: "San Jose, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 4
+    city_name: "Gilroy"
+    tier: secondary
+    latitude: 37.0068
+    longitude: -121.56869
+    mapbox_place_name: "Gilroy, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 4
+    city_name: "Sunnyvale"
+    tier: secondary
+    latitude: 37.3773
+    longitude: -122.02878
+    mapbox_place_name: "Sunnyvale, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 4
+    city_name: "Paso Robles"
+    tier: secondary
+    latitude: 35.62781
+    longitude: -120.68893
+    mapbox_place_name: "Paso Robles, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 5
+    city_name: "Santa Maria"
+    tier: reference
+    latitude: 34.95307
+    longitude: -120.43597
+    mapbox_place_name: "Santa Maria, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 5
+    city_name: "San Luis Obispo"
+    tier: secondary
+    latitude: 35.27987
+    longitude: -120.66287
+    mapbox_place_name: "San Luis Obispo, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 5
+    city_name: "Lompoc"
+    tier: secondary
+    latitude: 34.63894
+    longitude: -120.45281
+    mapbox_place_name: "Lompoc, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 5
+    city_name: "Pismo Beach"
+    tier: secondary
+    latitude: 35.14066
+    longitude: -120.64136
+    mapbox_place_name: "Pismo Beach, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 6
+    city_name: "LAX"
+    tier: reference
+    latitude: 33.9425
+    longitude: -118.4081
+    mapbox_place_name: "[override] LAWA airport reference point (Los Angeles International, USAF 722950)"
+    mapbox_relevance: 1.0
+  - zone_id: 6
+    city_name: "Santa Barbara"
+    tier: secondary
+    latitude: 34.42335
+    longitude: -119.70343
+    mapbox_place_name: "Santa Barbara, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 6
+    city_name: "Long Beach"
+    tier: secondary
+    latitude: 33.7693
+    longitude: -118.19367
+    mapbox_place_name: "Long Beach, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 6
+    city_name: "Torrance"
+    tier: secondary
+    latitude: 33.83717
+    longitude: -118.34134
+    mapbox_place_name: "Torrance, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 7
+    city_name: "San Diego"
+    tier: reference
+    latitude: 32.71362
+    longitude: -117.16016
+    mapbox_place_name: "San Diego, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 7
+    city_name: "Oceanside"
+    tier: secondary
+    latitude: 33.1959
+    longitude: -117.37952
+    mapbox_place_name: "Oceanside, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 7
+    city_name: "Chula Vista"
+    tier: secondary
+    latitude: 32.64128
+    longitude: -117.07996
+    mapbox_place_name: "Chula Vista, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 7
+    city_name: "La Mesa"
+    tier: secondary
+    latitude: 32.76605
+    longitude: -117.0209
+    mapbox_place_name: "La Mesa, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 8
+    city_name: "Long Beach"
+    tier: reference
+    latitude: 33.7693
+    longitude: -118.19367
+    mapbox_place_name: "Long Beach, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 8
+    city_name: "Anaheim"
+    tier: secondary
+    latitude: 33.83334
+    longitude: -117.91319
+    mapbox_place_name: "Anaheim, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 8
+    city_name: "Tustin"
+    tier: secondary
+    latitude: 33.7421
+    longitude: -117.82366
+    mapbox_place_name: "Tustin, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 8
+    city_name: "El Toro"
+    tier: secondary
+    latitude: 33.62317
+    longitude: -117.69713
+    mapbox_place_name: "El Toro, Lake Forest, California, United States"
+    mapbox_relevance: 0.852
+  - zone_id: 9
+    city_name: "LA Civic Center"
+    tier: reference
+    latitude: 34.054
+    longitude: -118.2453
+    mapbox_place_name: "[override] Los Angeles City Hall published coordinate (downtown LA Civic Center)"
+    mapbox_relevance: 1.0
+  - zone_id: 9
+    city_name: "Pasadena"
+    tier: secondary
+    latitude: 34.14578
+    longitude: -118.15048
+    mapbox_place_name: "Pasadena, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 9
+    city_name: "Burbank"
+    tier: secondary
+    latitude: 34.18207
+    longitude: -118.30811
+    mapbox_place_name: "Burbank, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 9
+    city_name: "Pomona"
+    tier: secondary
+    latitude: 34.05784
+    longitude: -117.75017
+    mapbox_place_name: "Pomona, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 10
+    city_name: "Riverside"
+    tier: reference
+    latitude: 33.98251
+    longitude: -117.37428
+    mapbox_place_name: "Riverside, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 10
+    city_name: "Redlands"
+    tier: secondary
+    latitude: 34.05557
+    longitude: -117.1826
+    mapbox_place_name: "Redlands, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 10
+    city_name: "El Cajon"
+    tier: secondary
+    latitude: 32.79495
+    longitude: -116.96236
+    mapbox_place_name: "El Cajon, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 10
+    city_name: "San Bernardino"
+    tier: secondary
+    latitude: 34.10646
+    longitude: -117.29189
+    mapbox_place_name: "San Bernardino, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 11
+    city_name: "Red Bluff"
+    tier: reference
+    latitude: 40.1766
+    longitude: -122.23415
+    mapbox_place_name: "Red Bluff, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 11
+    city_name: "Auburn"
+    tier: secondary
+    latitude: 38.8969
+    longitude: -121.07594
+    mapbox_place_name: "Auburn, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 11
+    city_name: "Grass Valley"
+    tier: secondary
+    latitude: 39.21914
+    longitude: -121.06207
+    mapbox_place_name: "Grass Valley, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 11
+    city_name: "Marysville"
+    tier: secondary
+    latitude: 39.14046
+    longitude: -121.58753
+    mapbox_place_name: "Marysville, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 12
+    city_name: "Stockton"
+    tier: reference
+    latitude: 37.95286
+    longitude: -121.2884
+    mapbox_place_name: "Stockton, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 12
+    city_name: "Merced"
+    tier: secondary
+    latitude: 37.30398
+    longitude: -120.48371
+    mapbox_place_name: "Merced, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 12
+    city_name: "Concord"
+    tier: secondary
+    latitude: 37.97713
+    longitude: -122.03294
+    mapbox_place_name: "Concord, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 12
+    city_name: "Lafayette"
+    tier: secondary
+    latitude: 37.89188
+    longitude: -122.1203
+    mapbox_place_name: "Lafayette, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 13
+    city_name: "Fresno"
+    tier: reference
+    latitude: 36.73608
+    longitude: -119.78708
+    mapbox_place_name: "Fresno, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 13
+    city_name: "Bakersfield"
+    tier: secondary
+    latitude: 35.37434
+    longitude: -119.01893
+    mapbox_place_name: "Bakersfield, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 13
+    city_name: "Visalia"
+    tier: secondary
+    latitude: 36.33107
+    longitude: -119.29234
+    mapbox_place_name: "Visalia, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 13
+    city_name: "Porterville"
+    tier: secondary
+    latitude: 36.07055
+    longitude: -119.01619
+    mapbox_place_name: "Porterville, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 14
+    city_name: "Barstow"
+    tier: reference
+    latitude: 34.89861
+    longitude: -117.02445
+    mapbox_place_name: "Barstow, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 14
+    city_name: "Trona"
+    tier: secondary
+    latitude: 35.75798
+    longitude: -117.37689
+    mapbox_place_name: "Trona, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 14
+    city_name: "Palmdale"
+    tier: secondary
+    latitude: 34.57947
+    longitude: -118.11659
+    mapbox_place_name: "Palmdale, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 14
+    city_name: "Twentynine Palms"
+    tier: secondary
+    latitude: 34.13555
+    longitude: -116.06017
+    mapbox_place_name: "Twentynine Palms, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 15
+    city_name: "Brawley"
+    tier: reference
+    latitude: 32.97863
+    longitude: -115.53361
+    mapbox_place_name: "Brawley, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 15
+    city_name: "Blythe"
+    tier: secondary
+    latitude: 33.61404
+    longitude: -114.59691
+    mapbox_place_name: "Blythe, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 15
+    city_name: "El Centro"
+    tier: secondary
+    latitude: 32.79177
+    longitude: -115.56356
+    mapbox_place_name: "El Centro, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 15
+    city_name: "Needles"
+    tier: secondary
+    latitude: 34.83978
+    longitude: -114.60693
+    mapbox_place_name: "Needles, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 16
+    city_name: "Bishop"
+    tier: reference
+    latitude: 37.36144
+    longitude: -118.39526
+    mapbox_place_name: "Bishop, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 16
+    city_name: "Sierra City"
+    tier: secondary
+    latitude: 39.56566
+    longitude: -120.63545
+    mapbox_place_name: "Sierra City, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 16
+    city_name: "Mount Shasta"
+    tier: secondary
+    latitude: 41.31325
+    longitude: -122.31231
+    mapbox_place_name: "Mount Shasta, California, United States"
+    mapbox_relevance: 1.0
+  - zone_id: 16
+    city_name: "Hetch Hetchy"
+    tier: secondary
+    latitude: 37.9463
+    longitude: -119.7868
+    mapbox_place_name: "[override] USGS GNIS feature ID 252608 (Hetch Hetchy Reservoir, Tuolumne Co.)"
+    mapbox_relevance: 1.0

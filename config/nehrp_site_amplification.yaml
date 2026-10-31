@@ -1,0 +1,43 @@
+# NEHRP / ASCE 7 site-class amplification of peak ground acceleration (PGA).
+#
+# calibratable: true — a reviewer edits the factors here and the accompanying
+# methods memo; the earthquake assessor reads this file, it is not hard-coded.
+#
+# The USGS NSHM adapter (cal_resilience/data_sources/usgs_nshm.py) queries the
+# design PGA (`pgam`) at siteClass=BC (Vs30 = 760 m/s, the NEHRP B/C boundary).
+# That value therefore reflects firm ground; a facility on softer soil (NEHRP
+# D/E) experiences a HIGHER PGA and is under-screened at the BC reference. When
+# a Tier 2 record supplies `building.site_class_asce_7`, the assessor multiplies
+# the BC-reference PGA by the site coefficient F_PGA for that class before
+# classifying:  pga_site = fpga[site_class][bin(pga_bc)] * pga_bc
+#
+# Values are the ASCE 7-16 Table 11.8-1 site coefficient F_PGA (short-period /
+# PGA site factor), the most widely-cited simple PGA site-amplification set,
+# used here as a screening-tier approximation relative to the Vs30 = 760 m/s
+# reference. Site class F (special soils — liquefiable, sensitive clays, peats)
+# requires a site-specific ground-motion study per ASCE 7 §11.4.8 / §20.3.1 and
+# is NOT amplified by a table lookup; the assessor flags it for Class 2 instead.
+#
+# This refines the Class-1 shaking SCORE only. It never feeds LEED columns 5-7
+# (Sensitivity / Adaptive Capacity / Potential Impact), which stay detail-driven
+# via the pipeline's generic path (docs/methods/tier2_leed_columns.md).
+
+calibratable: true
+source: "ASCE 7-16 Table 11.8-1 (site coefficient F_PGA)"
+reference_site_class: "BC boundary, Vs30 = 760 m/s (USGS NSHM pgam datum)"
+
+# PGA-level column breakpoints (g). A pga_bc value is binned to the first column
+# whose breakpoint it does not exceed; a value above the last breakpoint uses
+# the last column. ASCE 7 permits straight-line interpolation between columns;
+# for a screening tier we step to the tabulated bin (conservative rounding).
+pga_breakpoints_g: [0.10, 0.20, 0.30, 0.40, 0.50]
+
+# F_PGA[site_class] = one factor per breakpoint column (5 values).
+# Site class keys match the lowercase values of tier2.enums.SiteClassASCE7.
+fpga:
+  a: [0.8, 0.8, 0.8, 0.8, 0.8]   # hard rock — de-amplifies
+  b: [0.9, 0.9, 0.9, 0.9, 0.9]   # rock
+  c: [1.3, 1.2, 1.2, 1.2, 1.2]   # very dense soil / soft rock
+  d: [1.6, 1.4, 1.3, 1.2, 1.1]   # stiff soil (ASCE 7 default when unknown)
+  e: [2.4, 1.9, 1.6, 1.4, 1.2]   # soft clay soil — strong amplification
+  # f: site-specific study required — handled in code, not amplified here.

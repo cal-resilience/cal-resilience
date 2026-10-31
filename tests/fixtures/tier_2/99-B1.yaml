@@ -1,0 +1,69 @@
+bldg_id: 99-B1
+schema_version: '0.1'
+last_record_review: '2026-04-26'
+building:
+  stories_above_grade:
+    value: 3
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  building_height_category:
+    value: low_rise
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  last_major_renovation_year:
+    value: 1998
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  construction_type_ibc:
+    value: type_ii_a
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  risk_category_asce_7:
+    value: iii
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+operational:
+  operational_pattern:
+    value: court_hours
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  serves_detained_populations:
+    value: false
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  peak_daily_occupancy:
+    value: 450
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  business_continuity_plan_status:
+    value: stale
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+earthquake:
+  seismic_design_code_year:
+    value: 1985
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  asce_41_evaluation_status:
+    value: none
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+flood: {}
+wildfire: {}
+envelope:
+  hvac_system_type:
+    value: package_rtu
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  hvac_age_years:
+    value: 18
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  cooling_capacity_redundancy:
+    value: n
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+resilience_systems: {}
+operations: {}
+insurance_history: {}
+interventions: []

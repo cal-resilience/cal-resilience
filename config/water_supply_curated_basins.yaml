@@ -1,0 +1,82 @@
+# Curated PWSID/seller -> Noah-MP basin GageID map (A5, R3 #93).
+#
+# The human-reviewed crosswalk that the automated derivation (eAR + UWMP) cannot
+# produce on its own, because Noah-MP's basin set is reservoir-centric and the
+# NLDI site-number crosswalk is near-empty (see A3 #110). Two lookups:
+#
+#   surface_basins:    PWSID -> [GageID, ...]  — the utility's own surface supply
+#                      (its local rivers / owned aqueduct), keyed by PWSID.
+#   wholesale_sellers: seller-name substring -> GageID — when a UWMP "purchased"
+#                      row names a modellable wholesale seller (an intra-utility
+#                      or neighbouring-utility surface transfer), the seller's
+#                      ultimate Noah-MP basin. Matched case-insensitively on the
+#                      UWMP ADDITIONAL_WATER_SUPPLY_DETAIL string.
+#
+# Everything not resolved here (imports, unmapped wholesale, groundwater) stays
+# `modelled: false` and is surfaced as the unassessed fraction. Grow this file
+# as the portfolio scales; each entry is a reviewable line citing its basis.
+
+surface_basins:
+  CA3810011: [TLG]                 # SFPUC City Distribution — Hetch Hetchy / Tuolumne @ La Grange
+  CA3410020: [FOL]                 # City of Sacramento — American River @ Folsom
+  CA1910067: [MtnBishop, MtnBigPine]  # LADWP — local Owens headwater reaches (aqueduct water is UWMP "purchased")
+  # --- Phase 2 (proposal 0009): surface-direct utilities, agent-researched + reviewed ---
+  CA0910013: [FOL]   # Georgetown Divide PUD — Pilot Creek/Stumpy Meadows, American R watershed
+  CA5710003: [SHA]   # West Sacramento — Sacramento R, Bryte Bend intake
+  CA5510009: [TLG]   # Groveland CSD — Hetch Hetchy/Tuolumne R via SFPUC
+  CA0110012: [TLG]   # SFPUC Peninsula — Hetch Hetchy/Tuolumne R
+  CA0110018: [TLG]   # SFPUC Peninsula — Hetch Hetchy/Tuolumne R
+  CA3410014: [FOL]   # Folsom — American R / Folsom Lake
+  CA3410030: [FOL]   # Folsom (Ashland via San Juan WD) — American R / Folsom Lake
+  CA5110002: [ORO]   # Yuba City — Feather R below Oroville
+  CA2910004: [YRS]   # Nevada Irrigation District — Yuba R (New Bullards Bar) primary
+  CA2910006: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA2910007: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA2910014: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA2910023: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA3110026: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA5810005: [YRS]   # Nevada Irrigation District — Yuba R primary
+  CA0300002: [MKM]   # Amador Water Agency — upper Mokelumne R (Tiger Creek/CAWP); MKM not PAR (above Pardee)
+  CA0310002: [MKM]   # Amador Water Agency — upper Mokelumne R
+  CA0310012: [MKM]   # Amador Water Agency — upper Mokelumne R
+  CA0310019: [MKM]   # Amador Water Agency — upper Mokelumne R
+  CA5500363: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R (Lyons/Pinecrest); NML not TLG
+  CA5510001: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510002: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510003: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510012: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510013: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510015: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA5510021: [NML]   # Tuolumne Utilities District — S. Fork Stanislaus R
+  CA0510004: [NML]   # Calaveras County WD — Stanislaus R primary (N.Fork/McKays + Tulloch); Jenny Lind = Calaveras/NHG
+  CA0510005: [NML]   # Calaveras County WD — Stanislaus R primary
+  CA0510006: [NML]   # Calaveras County WD — Stanislaus R primary
+  CA0510016: [NML]   # Calaveras County WD — Stanislaus R primary
+  CA0510017: [NML]   # Calaveras County WD — Stanislaus R primary
+  CA0510019: [NML]   # Calaveras County WD — Stanislaus R primary
+  CA4010009: ["11143500"]  # San Luis Obispo — Nacimiento + Salinas Reservoir, Salinas R basin (USGS 11143500)
+
+wholesale_sellers:
+  # SFPUC retail buys its supply from the SFPUC Regional Water System = Hetch Hetchy
+  # (Tuolumne @ La Grange). The bare "SFPUC" / "SFPUC RWS" details resolve here too
+  # (proposal 0009 Phase 1 — cascades to the Peninsula/South-Bay wholesale customers).
+  "sfpuc": TLG
+  "regional water system": TLG
+  "hetch hetchy": TLG
+  # Modesto & Turlock Irrigation Districts divert the Tuolumne at La Grange (they
+  # jointly own Don Pedro upstream). "Purchases from MID" and the ID names -> TLG.
+  "purchases from mid": TLG
+  "modesto irrigation": TLG
+  "turlock irrigation": TLG
+  # Placer County Water Agency diverts the Middle Fork American (French Meadows /
+  # Hell Hole), which drains to Folsom -> FOL (American). Screening-level.
+  "placer county water": FOL
+  "pcwa": FOL
+  # LADWP's own Los Angeles Aqueduct = Owens Valley (a modellable surface source
+  # that the UWMP files under "purchased/imported").
+  "los angeles aqueduct": MtnBishop
+  #
+  # --- Documented coverage gaps (proposal 0009): Noah-MP has no gage, so these
+  #     wholesale sellers stay unresolved -> unassessed, never forced ---
+  #   Sonoma County Water Agency / SCWA -> Russian River (no Noah-MP gage)
+  #   Solano Water Project -> Lake Berryessa / Putah Creek (no Noah-MP gage)

@@ -1,0 +1,22 @@
+bldg_id: 99-C1
+schema_version: '0.1'
+last_record_review: '2026-04-26'
+building:
+  stories_above_grade:
+    value: 2
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  risk_category_asce_7:
+    value: ii
+    source: Synthetic — sample dummy facility for documentation
+    confidence: low
+    notes: Inferred from property type
+operational: {}
+earthquake: {}
+flood: {}
+wildfire: {}
+envelope: {}
+resilience_systems: {}
+operations: {}
+insurance_history: {}
+interventions: []

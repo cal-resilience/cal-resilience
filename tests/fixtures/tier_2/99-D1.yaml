@@ -1,0 +1,13 @@
+bldg_id: 99-D1
+schema_version: '0.1'
+last_record_review: '2026-04-26'
+building: {}
+operational: {}
+earthquake: {}
+flood: {}
+wildfire: {}
+envelope: {}
+resilience_systems: {}
+operations: {}
+insurance_history: {}
+interventions: []

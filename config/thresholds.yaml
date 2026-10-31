@@ -1,0 +1,479 @@
+# Scoring thresholds for each hazard indicator.
+#
+# These thresholds translate continuous indicator values into the LEED v5
+# low / medium / high scoring categories. The defaults here are calibrated
+# against the CDCR and DSH sustainability roadmaps and commonly-cited
+# California climate planning guidance, but they are **first-order** values
+# and should be reviewed by a domain expert before any public release.
+#
+# Convention: a threshold range is specified as
+#   [lower_bound, upper_bound]   inclusive on the left, exclusive on the right
+# An indicator value X is classified:
+#   low     if  X <  medium_lower_bound
+#   medium  if  medium_lower_bound <= X < high_lower_bound
+#   high    if  high_lower_bound <= X
+#
+# If "direction: descending" is set, the comparison is inverted (e.g. for
+# indicators where a lower value means higher risk). Categorical indicators
+# (FHSZ class, FEMA flood zone, tsunami zone, SLR exposure) are mapped by
+# explicit lookup.
+
+thresholds:
+
+  # ------------------------------------------------------------------
+  # EXTREME HEAT
+  # ------------------------------------------------------------------
+  extreme_heat:
+    days_above_threshold:
+      # Days per year above the location-specific Extreme Heat Threshold
+      # (98th percentile of 1961-1990 daily max temperature), so the baseline
+      # is ~7.3 days everywhere by construction.
+      #
+      #   low      < 15   fewer than twice the baseline count
+      #   medium  >= 15   2x the baseline
+      #   high    >= 30   4x the baseline
+      #
+      # RECALIBRATED 2026-10-07 (#362) from 10/20. The change is
+      # MULTIPLICATIVE (median 7.3 -> 23.5 -> 44.5 days, baseline -> mid ->
+      # end century, SSP3-7.0), so the additive 10/20 put 88.9% of facilities
+      # high and 100% medium+ at end-century and set the heat score almost
+      # everywhere through worst-of. Same failure, and same fitting criterion,
+      # as drought (#275): baseline stays 100% low, usable spread at both
+      # horizons. A SCREENING CONVENTION, not an external standard.
+      # docs/methods/extreme_heat_thresholds.md states this.
+      medium_lower_bound: 15
+      high_lower_bound: 30
+      direction: ascending
+      units: days_per_year
+    heatwave_count:
+      # Number of 3+ consecutive-day events above local EHT per year.
+      medium_lower_bound: 2
+      high_lower_bound: 5
+      direction: ascending
+      units: events_per_year
+    cdd_65f:
+      # Annual cooling degree days, base 65°F. Representative California
+      # ranges: Sierra ~500, Central Valley ~2500, Imperial Valley ~4000+.
+      # Bumped 2026-05-18 (run 007b no-drought review): the original
+      # medium=1500 / high=3000 put 92% of facilities in cdd-driven "high"
+      # because 1500 CDD is comfortable-Bay-Area and 3000 CDD is most of
+      # inland CA. Raised bands so the indicator differentiates Imperial /
+      # Bakersfield / Redding (true hot) from Santa Rosa / San Jose (warming
+      # but temperate).
+      medium_lower_bound: 2500
+      high_lower_bound: 4500
+      direction: ascending
+      units: degree_days
+    # --- Absolute-temperature indicators ---
+    # Added 2026-04-24 to complement the location-relative days_above_threshold
+    # so a Tahoe "50 days over the local 82 °F EHT" and a Riverside "50 days
+    # over the local 103 °F EHT" no longer land the same score. These are
+    # first-order defaults requiring climate-scientist review (same caveat as
+    # every other band in this file). The bands anchor loosely to OES
+    # extreme-heat-event thresholds and NWS heat-advisory criteria.
+    days_above_95f:
+      # Days per year with tasmax > 95 °F absolute.
+      medium_lower_bound: 15
+      high_lower_bound: 45
+      direction: ascending
+      units: days_per_year
+    days_above_100f:
+      # Days per year with tasmax > 100 °F absolute.
+      medium_lower_bound: 5
+      high_lower_bound: 20
+      direction: ascending
+      units: days_per_year
+
+  # ------------------------------------------------------------------
+  # EXTREME COLD
+  # ------------------------------------------------------------------
+  extreme_cold:
+    days_below_32f:
+      medium_lower_bound: 15
+      high_lower_bound: 60
+      direction: ascending
+      units: days_per_year
+    hdd_65f:
+      # California ranges: coastal ~2000, inland ~2800, Sierra ~6000+.
+      medium_lower_bound: 3500
+      high_lower_bound: 5500
+      direction: ascending
+      units: degree_days
+
+  # ------------------------------------------------------------------
+  # DROUGHT
+  # ------------------------------------------------------------------
+  drought:
+    # The indicator: fraction of horizon months at SPEI-12 below the
+    # configured cutoff (-1.5, McKee "severe"; hazards.yaml). See
+    # docs/methods/drought_spei.md for the methodology and
+    # docs/hazards/drought.md for operational meaning.
+    spei_drought_fraction_12mo:
+      # Fraction of a 30-year horizon (360 months) spent strictly below the
+      # SPEI cutoff. At the adopted -1.5 bar, "in drought" means McKee
+      # "severe"; a standardised index puts 6.7% of baseline months there.
+      #
+      #   low      < 0.13   fewer than ~47 of 360 months (under 2x baseline)
+      #   medium  >= 0.13   ~47-97 months
+      #   high    >= 0.27   ~97+ months, four times the baseline rate
+      #
+      # RECALIBRATED 2026-10-13 (#383) with the cutoff, on corrected
+      # precipitation: twice and four times the baseline share, the rule the
+      # extreme-heat bands use. Statewide (run 019 sweep): baseline 100% low;
+      # mid-century 29.6 / 50.5 / 19.9; end-century 23.6 / 46.3 / 30.1.
+      # Everything below this line in the comment describes the pre-#383
+      # index (precipitation in kg m-2 s-1) and is kept as history.
+      #
+      # RECALIBRATED 2026-09-10 (#1) from 0.20/0.30. Those were set as an
+      # ADDITIVE shift on a ~16% baseline -- medium at +5 percentage points,
+      # high at +15. Run 013 measured the projected change as MULTIPLICATIVE:
+      # the median moves 0.017 -> 0.832 at -2.0, a 49x shift, so no additive
+      # rule survives at any cutoff. At 0.20/0.30 the end-century column read
+      # 97.7% high even at -2.0.
+      #
+      # These are SCREENING CONVENTIONS. No California or LEED guidance defines
+      # how much time in extreme drought is "medium". They were chosen as the
+      # only pair giving a usable spread at BOTH horizons while keeping the
+      # 1961-1990 baseline at 100% low -- a fitting criterion, not an external
+      # standard. docs/methods/drought_spei.md states this.
+      #
+      # CONFIRMED 2026-10-05 (proposal 0010 M1, run 016): Penman-Monteith PET at
+      # the standard -1.0 cutoff saturates too (79-98% high), so the fit does not
+      # compensate for Hargreaves. Hargreaves at -2.0 with these bands stays the
+      # scored primary.
+      medium_lower_bound: 0.13
+      high_lower_bound: 0.27
+      direction: ascending
+      units: fraction
+    spei_12mo:
+      # Raw SPEI band — kept as a reserved indicator for future work
+      # that reports the median SPEI value rather than a fraction.
+      # Threshold aligns with the US Drought Monitor's D2 (severe) /
+      # D3 (extreme) cut-offs.
+      medium_lower_bound: -1.0
+      high_lower_bound: -1.5
+      direction: descending
+      units: dimensionless
+    consecutive_dry_days:
+      medium_lower_bound: 60
+      high_lower_bound: 120
+      direction: ascending
+      units: days
+
+  # ------------------------------------------------------------------
+  # WATER SUPPLY DROUGHT (v0.3) — source-basin attributed, expected-impact
+  # ------------------------------------------------------------------
+  water_supply_drought:
+    # Block 9 (R4 #94) found NO codified California agency SWE/runoff drought
+    # thresholds exist — no DWR/CDFW cutoff, no tiered low/med/high framework
+    # (34 sources, 1990-2025; closest analog USDM D0-D4, itself never mapped to
+    # CA percentiles). So these cutoffs are retained as internal SCREENING
+    # CONVENTIONS, not agency-derived triggers — a re-stated basis, not a value
+    # change. See docs/methods/water_supply_drought_calibration.md (Q9.5).
+    # The indicator is the B2 expected deficit as a fraction of TOTAL supply, so
+    # a diversified/import-heavy utility's score is bounded by its modelled
+    # fraction (a deliberate lower-bound property). Impact-calibration against the
+    # CDCR/DSH roadmaps (Q9.7) is a deferred document-review task.
+    #   > 25% of total supply at deficit = high; 10-25% = medium; < 10% = low.
+    annual_runoff_deficit:
+      medium_lower_bound: 0.10
+      high_lower_bound: 0.25
+      direction: ascending
+      units: fraction_of_total_supply
+    # April-1 SWE percentile — a DIAGNOSTIC SECONDARY alongside the runoff-deficit
+    # headline (#152 "thicken"; proposal 0007). April-1 snowpack is the
+    # conventional California water-supply measure (DWR snow surveys, USGS
+    # Cooperative Snow Surveys, the CDCR/DSH roadmaps). It does NOT set the
+    # hazard score — the B2 runoff deficit remains the headline — because
+    # promoting it would be a scoring change needing its own decision.
+    #
+    # Descending: a LOW percentile is a dry year, so it is the bad end.
+    #   >= 70th = low; 30-70th = medium; < 30th = high.
+    # (The shared NumericThreshold compares strictly, so exactly 70.0 lands in
+    # medium and exactly 30.0 in high, one band stricter than proposal 0007's
+    # inclusive wording. Immaterial on a continuous ensemble median, and not
+    # worth changing shared threshold semantics for every hazard to fix.)
+    #
+    # Same status as the runoff cutoffs above: Block 9 (Q9.5) found NO codified
+    # California agency SWE threshold exists, so these are internal SCREENING
+    # CONVENTIONS taken from proposal 0007, not agency-derived triggers. The
+    # CDCR/DSH roadmap crosswalk that would ground them (Q9.7) is a deferred
+    # document-review task — its Elicit pass screened 500 papers and found none
+    # referencing the roadmaps. See docs/methods/water_supply_drought_calibration.md.
+    april1_swe_percentile:
+      medium_lower_bound: 70.0
+      high_lower_bound: 30.0
+      direction: descending
+      units: percentile_of_1953_2014_april1_swe
+    # KGE model-skill bands (Block 9 Q9.2/Q9.3). A DESCRIPTIVE skill label, NEVER
+    # an accept/reject gate: no band excludes a basin from the B2 sum, and a
+    # non-calibrated (NaN) basin is retained with a flag, never suppressed. No CA
+    # agency KGE cutoff exists (Q9.2); the only published western-US Noah-MP/VIC
+    # edges are Su, Lettenmaier, Pan & Bass (2024), HESS 28:3079.
+    kge_bands:
+      good_lower_bound: 0.5      # project convention; just above the post-calibration median (0.54, Su et al. 2024)
+      marginal_lower_bound: 0.3  # Su et al. (2024) donor-basin regionalization-exclusion line
+      weak_lower_bound: -0.41    # Su et al. (2024) mean-flow benchmark; below it the model is worse than predicting the long-term mean
+      # KGE < weak_lower_bound -> "poor"; KGE = NaN -> "non-calibrated"
+      # Q9.3: non-calibrated basins are RETAINED with a flag, never suppressed
+      # (Molin et al. 2023: ~+38% predictive uncertainty / -17% NSE vs calibrated,
+      # still preferable to exclusion).
+      non_calibrated_policy: retain_with_flag
+      direction: descending
+
+  # ------------------------------------------------------------------
+  # FLOODING
+  # ------------------------------------------------------------------
+  flooding:
+    extreme_precip_1day:
+      # Inches of precipitation in the single wettest day of the year.
+      # California references: San Francisco ~2.5", LA ~3.5", orographic
+      # coast >5" in wet years.
+      medium_lower_bound: 2.0
+      high_lower_bound: 4.0
+      direction: ascending
+      units: inches
+    fema_sfha:
+      # Categorical mapping by flood zone code
+      categorical:
+        X: low         # minimal risk
+        D: low         # undetermined
+        A: high        # Special Flood Hazard Area, 1% annual chance, no base flood elevation
+        AE: high
+        AH: high
+        AO: high
+        AR: high
+        A99: high
+        V: high        # Coastal High Hazard Area
+        VE: high
+        B: medium      # 0.2% annual chance
+        "500_year": medium
+    # Round 3 (v0.1) flooding hazard reports two separate boolean
+    # indicators so a reviewer sees which physical driver triggered
+    # the high. Quoted "false"/"true" so PyYAML treats them as strings
+    # (CategoricalThreshold requires string keys). Same pattern as
+    # tsunami.in_tsunami_hazard_area.
+    fema_sfha_coastal_vve:
+      # Storm-surge / wave-action / coastal-erosion driven flooding.
+      # Concentrated on California's immediate Pacific coast and
+      # parts of SF Bay frontage.
+      categorical:
+        "false": low
+        "true": high
+    fema_sfha_riverine_ae:
+      # River flooding, lake inundation, sheet flow on alluvial fans.
+      # Spans every California county with significant rivers — the
+      # Central Valley flood plain dominates the count.
+      categorical:
+        "false": low
+        "true": high
+
+  # ------------------------------------------------------------------
+  # HIGH WIND
+  # ------------------------------------------------------------------
+  high_wind:
+    # Annual maximum of daily-mean wind speed at 10 m, m/s. The
+    # framework's high_wind hazard uses this indicator (computed
+    # from Cal-Adapt's `wspeed` variable). Daily-mean wind is not
+    # the same beast as 3-second peak gust used in ASCE 7 design
+    # — see docs/methods/wind_variable_choice.md and
+    # docs/hazards/high_wind.md for the caveat. Values calibrated
+    # against typical California daily-mean ranges (12 m/s = ~27
+    # mph, sustained Diablo / Santa Ana events 18-22 m/s).
+    annual_max_daily_wind:
+      # Tightened 2026-05-18 (run 007b no-drought review): the original
+      # medium=20 / high=30 m/s thresholds expected daily-MEAN wind to
+      # reach hurricane-scale before flagging — none of California ever
+      # does, so 100% of facilities scored low. 12 m/s (~27 mph) daily
+      # mean is the lower edge of what's notable; 18 m/s (~40 mph) is
+      # genuinely concerning for civic infrastructure. Methodology
+      # limitation acknowledged in docs/methods/wind_variable_choice.md:
+      # daily-mean wind is not 3-second peak gust used in ASCE 7 design.
+      medium_lower_bound: 12
+      high_lower_bound: 18
+      direction: ascending
+      units: m_per_s
+
+  # ------------------------------------------------------------------
+  # WILDFIRE
+  # ------------------------------------------------------------------
+  wildfire:
+    fhsz_class:
+      # CAL FIRE Fire Hazard Severity Zones (2024 update).
+      categorical:
+        non_classified: low
+        moderate: medium
+        high: high
+        very_high: high
+    # Near-field (0-500 m) exposure score, 2026-10-16 (#375). Replaces the
+    # 0-20 km multi-ring score: building-scale exposure operates within
+    # ~500 m (docs/methods/wildfire_methodology.md, Indicator 2 and
+    # Commitment 2). Tiers follow Beverly et al. (2010) as disjoint annuli.
+    near_field_exposure_500m:
+      # The score is the weighted average FHSZ class weight of the land
+      # around the building, in [0, 1]. Bands are anchored to the classes,
+      # not fitted: 0.20 = land entirely Moderate, 0.50 = entirely High.
+      medium_lower_bound: 0.20
+      high_lower_bound: 0.50
+      direction: ascending
+      units: dimensionless
+      rings:
+        - id: radiant_0_30m
+          inner_km: 0.0
+          outer_km: 0.03
+          weight: 0.5     # direct flame radiation
+        - id: short_spot_30_100m
+          inner_km: 0.03
+          outer_km: 0.1
+          weight: 0.3     # short-range ember spotting
+        - id: long_spot_100_500m
+          inner_km: 0.1
+          outer_km: 0.5
+          weight: 0.2     # long-range ember spotting
+      # Per-class weights inside each tier. very_high is the worst.
+      class_weights:
+        very_high: 1.0
+        high: 0.5
+        moderate: 0.2
+        non_classified: 0.0
+      max_search_km: 0.5
+    hectares_burned:
+      # Mean annual modeled hectares burned within a 10 km buffer.
+      medium_lower_bound: 5
+      high_lower_bound: 20
+      direction: ascending
+      units: hectares
+    compound_fire_weather_days:
+      # Pattern-A climate indicator (docs/methods/wildfire_methodology.md
+      # "Commitment 1"). Mean annual count of days on which at least
+      # `n_required` of the fire-weather variables concurrently exceed their
+      # location-specific baseline percentile: tasmax, vapour-pressure deficit
+      # (from tasmax + relative humidity), 10 m wind speed, and a fuel-dryness
+      # flag (antecedent precipitation below its baseline low percentile).
+      # Single-variable thresholds are deliberately NOT used — concurrent
+      # exceedance of moderate thresholds predicts severe fire weather far
+      # better (Khorshidi 2020). Computed per GCM member, then the 17/50/83
+      # (+ 5/95 overlay) bracket is reported per the ensemble convention.
+      #
+      # Score-to-category bands (days per year). First-cut calibratable
+      # defaults requiring climate-scientist review, like every band in this
+      # file; anchored loosely to the Khorshidi tripling of concurrence days.
+      medium_lower_bound: 15
+      high_lower_bound: 30
+      direction: ascending
+      units: days_per_year
+      # --- computation parameters (read from this block, not the classify) ---
+      percentile: 85            # baseline percentile each variable must exceed
+      n_required: 3             # >= this many of the 4 variables, concurrently
+      antecedent_precip_days: 30  # trailing window for the fuel-dryness flag
+      precip_deficit_percentile: 15  # dry when trailing precip < this baseline pct
+
+  wildfire_smoke:
+    smoke_days:
+      # Days/year with PM2.5 above 35 µg/m³. CA Central Valley averages have
+      # recently run 10-30 days/year during active fire seasons.
+      medium_lower_bound: 7
+      high_lower_bound: 21
+      direction: ascending
+      units: days_per_year
+
+  # ------------------------------------------------------------------
+  # LANDSLIDES
+  # ------------------------------------------------------------------
+  landslides:
+    susceptibility_class:
+      categorical:
+        low: low
+        moderate: medium
+        high: high
+        very_high: high
+
+  # ------------------------------------------------------------------
+  # SEA LEVEL RISE
+  # ------------------------------------------------------------------
+  sea_level_rise:
+    # Storm-surge buffer (feet) added to the OPC mean-sea-level projection
+    # before comparing against ground elevation. Captures the height of a
+    # design-event surge riding on top of SLR. 6 ft brackets the 1-2% annual
+    # exceedance Pacific surge atlas for California's exposed coast and is
+    # the OPC walkthrough notebook's documented alternative to the original
+    # 3 ft starting value. Reviewed 2026-05-18 (run 007b no-drought analysis).
+    storm_surge_buffer_ft: 6.0
+    # OPC 2024 scenario the hazard module looks up. The "High" track is
+    # OPC's recommendation for assets with very long design lives and low
+    # risk tolerance — applies to courthouses and similar civic buildings
+    # (50-100+ year design lives, relocation essentially impossible). The
+    # earlier value
+    # (intermediate_high) is appropriate for typical capital projects but
+    # under-conservative for critical civic infrastructure.
+    opc_scenario: high
+    exposure_at_2050:
+      # Site ground elevation below Intermediate-High SLR projection (OPC 2024)
+      # for 2050 = 0.8 ft above 2000 MSL, plus the storm-surge buffer above.
+      categorical:
+        not_exposed: low
+        exposed_over_design_life: high
+    exposure_at_2100:
+      # 2100 Intermediate-High = 3.5 ft above 2000 MSL, plus storm-surge.
+      categorical:
+        not_exposed: low
+        exposed_over_design_life: high
+
+  # ------------------------------------------------------------------
+  # TSUNAMI
+  # ------------------------------------------------------------------
+  tsunami:
+    in_tsunami_hazard_area:
+      # Quoted so PyYAML treats these as strings, not booleans, so
+      # CategoricalThreshold (which requires string keys) can validate.
+      categorical:
+        "false": low
+        "true": high
+
+  # ------------------------------------------------------------------
+  # EARTHQUAKE (non-climate, included for completeness)
+  # ------------------------------------------------------------------
+  # First-order calibration. ASCE 7-22 design PGA at the BC site class
+  # (Vs30=760 m/s); the indicator is `pgam` from the USGS designmaps
+  # endpoint, equal to min(pgauh, pga84th). California's seismic
+  # hazard is genuinely high across most of the state, so most urban
+  # facilities will land in `high` under these bands — that is a feature
+  # of the indicator, not a calibration artifact. Tier 2 (v0.2) will
+  # apply NEHRP site-class amplification factors when site_class_asce_7
+  # is populated; until then the BC reference value is the published
+  # authority. See docs/hazards/earthquake.md and
+  # docs/methods/earthquake_indicator_choice.md.
+  earthquake:
+    pga_2pct_50yr:
+      medium_lower_bound: 0.10
+      high_lower_bound: 0.40
+      direction: ascending
+      units: g
+      # physical_basis: Peak Ground Acceleration at 2% probability of
+      # exceedance in 50 years (~2,475-year return period; 475 years is 10% in 50),
+      # USGS NSHM 2018 via ASCE 7-22 designmaps, reference Vs30=760 m/s.
+
+# ------------------------------------------------------------------
+# Adaptive-capacity heuristic — DEPRECATED in v0.1
+# ------------------------------------------------------------------
+# This block is no longer consulted by cal_resilience.scoring.leed_v5
+# (the LEED Adaptive Capacity column is emitted as the placeholder
+# "requires_site_assessment" until Tier 2 building-detail data is
+# available in v0.2). The block is retained so existing callers that
+# reference cfg.thresholds.adaptive_capacity_heuristic — and unit
+# tests that exercise apply_adaptive_capacity directly — continue to
+# load. v0.2 will replace it with a per-facility data layer; see
+# docs/architecture/tier_2_schema.md for the plan and docs/scope.md
+# for the Class 1 / Class 2 boundary that motivated the change.
+adaptive_capacity_heuristic:
+  default: high
+  downgrades:
+    - condition: construction_year_before
+      value: 1970
+      capacity: medium
+    - condition: construction_year_before
+      value: 1950
+      capacity: low
+    - condition: property_type_in
+      value: [Modular, Parking Lot, Parking Structure, Warehouse/Storage]
+      capacity: low

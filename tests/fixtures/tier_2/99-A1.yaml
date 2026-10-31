@@ -1,0 +1,295 @@
+bldg_id: 99-A1
+schema_version: '0.1'
+last_record_review: '2026-04-26'
+building:
+  stories_above_grade:
+    value: 6
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  stories_below_grade:
+    value: 1
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  building_height_category:
+    value: mid_rise
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  last_major_renovation_year:
+    value: 2014
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  construction_type_ibc:
+    value: type_i_b
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  risk_category_asce_7:
+    value: iii
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  lateral_system_type:
+    value: moment_frame
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  foundation_type:
+    value: mat
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  site_class_asce_7:
+    value: d
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+operational:
+  operational_pattern:
+    value: court_hours
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  serves_detained_populations:
+    value: false
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  serves_vulnerable_populations:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  peak_daily_occupancy:
+    value: 800
+    source: Synthetic — sample dummy facility for documentation
+    confidence: medium
+  essential_services_classification:
+    value: judicial_continuity
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  critical_data_systems_present:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  business_continuity_plan_status:
+    value: current
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  backup_facility_designated:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+earthquake:
+  liquefaction_zone_status:
+    value: outside
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  surface_fault_rupture_zone_status:
+    value: outside
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  seismic_design_code_year:
+    value: 2010
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  asce_41_evaluation_status:
+    value: tier_2
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  asce_41_performance_level:
+    value: immediate_occupancy
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  seismic_retrofit_completed:
+    value: false
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  non_structural_bracing_status:
+    value: compliant
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+flood:
+  finish_floor_elevation_navd88_feet:
+    value: 28.5
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  basement_present:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  critical_equipment_elevation_feet:
+    value: 35.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  distance_from_floodway_feet:
+    value: 2400.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  stormwater_management_design_return_period_years:
+    value: 100
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+wildfire:
+  wui_classification:
+    value: urban
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  chapter_7a_compliant:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  roof_class:
+    value: a
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  eaves_construction:
+    value: enclosed
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  vent_screening:
+    value: ember_resistant
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  exterior_cladding_fire_resistance:
+    value: noncombustible
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+envelope:
+  wall_insulation_r_value:
+    value: 19.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  roof_insulation_r_value:
+    value: 30.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  glazing_type:
+    value: double_low_e
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  glazing_u_value:
+    value: 0.32
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  window_to_wall_ratio:
+    value: 0.4
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  building_envelope_ach50:
+    value: 0.4
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  hvac_system_type:
+    value: central_vav
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  hvac_age_years:
+    value: 11
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  hvac_remaining_useful_life_estimate:
+    value: 8
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  cooling_capacity_redundancy:
+    value: n_plus_1
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  heating_system_type:
+    value: boiler
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  humidity_control_capability:
+    value: full_rh_control
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+resilience_systems:
+  backup_generator_present:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  backup_generator_capacity_kw:
+    value: 500.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  backup_generator_runtime_hours:
+    value: 72.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  backup_generator_fuel:
+    value: diesel
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  solar_pv_installed:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  solar_pv_capacity_kw:
+    value: 125.0
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  battery_storage_present:
+    value: false
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  microgrid_capable:
+    value: false
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  potable_water_storage_gallons:
+    value: 2000
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+operations:
+  dedicated_facilities_staff:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  building_management_system_sophistication:
+    value: bms_with_analytics
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  commissioning_status:
+    value: recent_recommissioning
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  last_commissioning_year:
+    value: 2023
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  maintenance_budget_per_sf_per_year_usd:
+    value: 4.5
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  last_major_capital_improvement_year:
+    value: 2014
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  energy_audit_completed:
+    value: true
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  energy_audit_year:
+    value: 2022
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  energy_audit_level:
+    value: 2
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+insurance_history:
+  current_insurance_status:
+    value: fully_insured
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+  prior_climate_or_hazard_incidents:
+    value:
+    - incident_date: '2020-08-19'
+      incident_type: wildfire smoke
+      downtime_hours: 12.0
+      cost_usd: 8500.0
+      narrative: HVAC filtration overloaded during Bay Area smoke event.
+    source: Synthetic — sample dummy facility for documentation
+    confidence: high
+interventions:
+- intervention_id: HVAC-FILT-01
+  intervention_type: hardening
+  target_hazard: wildfire_smoke
+  status: complete
+  aace_cost_class: class_3
+  estimated_cost_usd_low: 120000.0
+  estimated_cost_usd_high: 180000.0
+  estimated_benefit_qualitative: MERV-13 filters + variable-air mode for smoke events.
+  implementation_timeline_year: 2022

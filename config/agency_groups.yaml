@@ -1,0 +1,123 @@
+# Parent-agency banners that aggregate SPI Agency strings.
+#
+# California's State Property Inventory (SPI) lists agencies at the
+# institution level: CDCR appears as 25+ per-prison rows, DSH as 5
+# per-hospital rows, CSU as ~23 per-campus rows, and so on. Users
+# naturally think in parent-agency terms ("CDCR", "DSH", "the UC
+# system"); this file bridges that gap so `cal-resilience assess
+# --agency CDCR` resolves to all 25+ CDCR institutions rather than
+# requiring the literal SPI string.
+#
+# Format:
+#   <banner_name>:
+#     strategy: literal | prefix
+#     match: <pattern>            # used only by 'prefix'
+#     institutions: [<strings>]   # explicit institution list
+#
+# Resolution semantics (see cal_resilience.portfolio.agency_groups):
+#
+#   literal  -> the resolver returns ``institutions`` verbatim.
+#               Use for banners where the SPI strings are known and
+#               stable (UC, Caltrans, single-row agencies).
+#
+#   prefix   -> the resolver returns every Agency string from a live
+#               SPI snapshot that startswith(match). ``institutions``
+#               is kept as a documented fallback for offline /
+#               cache-cold scenarios. Use for banners whose member
+#               institutions evolve over time (CDCR adds and renames
+#               prisons, DSH renames hospitals).
+#
+# Updating this file:
+#
+#   - To refresh a 'prefix' banner's fallback list, run
+#       cal-resilience list-agencies | grep "^CDCR -"
+#     and paste the output into the institutions block.
+#
+#   - To add a new banner, add a new top-level key with strategy +
+#     institutions. No code change required.
+#
+# Cross-references:
+#   - docs/proposals/0005-spi-repositioning.md §"config/agency_groups.yaml"
+#   - docs/cloud_architecture.md §"Studio Lab viability per agency"
+
+CDCR:
+  strategy: prefix
+  match: "CDCR -"
+  # ~25 institutions, expected to grow. The list below is a
+  # documented fallback used when no live SPI snapshot is available;
+  # the resolver normally rebuilds it from list_agencies() at
+  # runtime.
+  institutions:
+    - "CDCR - CSP, SAN QUENTIN"
+    - "CDCR - CORRECTIONAL TRAINING FACILITY"
+    - "CDCR - AVENAL STATE PRISON"
+    - "CDCR - CA INSTITUTION FOR MEN"
+    - "CDCR - CA SUBSTANCE ABUSE TREATMENT FAC"
+    - "CDCR - CA CORRECTIONAL INSTITUTION"
+    - "CDCR - CA CORRECTIONAL CENTER"
+    - "CDCR - FOLSOM STATE PRISON"
+    - "CDCR - CSP, CORCORAN"
+    - "CDCR - CA REHABILITATION CENTER"
+    - "CDCR - NORTHERN YOUTH REGION"
+
+DSH:
+  strategy: prefix
+  match: "STATE HOSPITALS -"
+  institutions:
+    - "STATE HOSPITALS - NAPA"
+    - "STATE HOSPITALS - PATTON"
+    - "STATE HOSPITALS - METROPOLITAN"
+    - "STATE HOSPITALS - ATASCADERO"
+    - "STATE HOSPITALS - COALINGA"
+
+CSU:
+  strategy: literal
+  # 23 CSU campuses. Stable; literal works.
+  institutions:
+    - "CPSU, POMONA"
+    - "CSU, BAKERSFIELD"
+    - "CSU, CHANNEL ISLANDS"
+    - "CSU, CHICO"
+    - "CSU, DOMINGUEZ HILLS"
+    - "CSU, EAST BAY"
+    - "CSU, FRESNO"
+    - "CSU, FULLERTON"
+    - "CSU, HUMBOLDT"
+    - "CSU, LONG BEACH"
+    - "CSU, LOS ANGELES"
+    - "CSU, MARITIME ACADEMY"
+    - "CSU, MONTEREY BAY"
+    - "CSU, NORTHRIDGE"
+    - "CSU, SACRAMENTO"
+    - "CSU, SAN BERNARDINO"
+    - "CSU, SAN DIEGO"
+    - "CSU, SAN FRANCISCO"
+    - "CSU, SAN JOSE"
+    - "CSU, SAN LUIS OBISPO"
+    - "CSU, SAN MARCOS"
+    - "CSU, SONOMA"
+    - "CSU, STANISLAUS"
+
+UC:
+  strategy: literal
+  # SPI lists UC under one umbrella row. Per-campus filtering is a
+  # v0.2 capability per proposal 0006 §"Agency name aliases".
+  institutions:
+    - "UNIVERSITY OF CALIFORNIA"
+
+Caltrans:
+  strategy: literal
+  # SPI lists Caltrans as one row. District-level scoping (D1-D12)
+  # is a v0.2.x ergonomic refinement per cloud_architecture.md.
+  institutions:
+    - "TRANSPORTATION, DEPT OF"
+
+Parks:
+  strategy: literal
+  institutions:
+    - "PARKS & RECREATION, DEPT OF"
+
+Forestry:
+  strategy: literal
+  institutions:
+    - "FORESTRY AND FIRE PROTECTION"

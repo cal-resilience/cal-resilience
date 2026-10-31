@@ -1,0 +1,127 @@
+name: Methodology research
+description: Bounded research question about cal-resilience methodology
+title: "[Methods] "
+labels: ["methods-review"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Methodology research issues are bounded research questions
+        about cal-resilience's design choices that benefit from
+        focused academic investigation. Most originate from gaps
+        surfaced in the literature review (see
+        `docs/literature_review.md` and
+        `docs/contributor_research_workflow.md` for context).
+
+        Each issue follows a consistent structure so that
+        contributors can quickly assess fit and effort. Please
+        fill in all sections; the maintainer will refine wording
+        before assignment if needed.
+
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: Why this question matters for the framework. What methodology choice does it bear on? What does the existing literature establish (or fail to establish)? Reference relevant `docs/methods/*.md` files or literature review sections.
+      placeholder: |
+        Cal-resilience uses [methodology choice]. Literature review
+        [section X.Y] found [finding]. The question is whether
+        [open question].
+    validations:
+      required: true
+
+  - type: textarea
+    id: research_question
+    attributes:
+      label: Research question
+      description: The specific question to answer. Should be precise enough that a contributor can know when they're done.
+      placeholder: |
+        Does [methodology A] produce systematically different
+        results than [methodology B] when applied to [California
+        context]? At what magnitude, in what conditions?
+    validations:
+      required: true
+
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Specific deliverables
+      description: What the contributor produces. Be concrete about format, length, and content.
+      placeholder: |
+        1. [First deliverable, e.g. analysis output]
+        2. [Second deliverable, e.g. comparison tables]
+        3. ~[wordcount] memo at `docs/contributor_research/[topic].md`
+    validations:
+      required: true
+
+  - type: textarea
+    id: maintainer_action
+    attributes:
+      label: What the maintainer does with the output
+      description: What happens after the contributor delivers. This makes the path from research to framework refinement explicit.
+      placeholder: |
+        - If [finding A]: [framework change in v0.X]
+        - If [finding B]: [different framework change]
+        - If [finding C]: [current choice strengthened with citation]
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Maintainer's assessment of how consequential this question is for the framework
+      options:
+        - high
+        - medium
+        - low
+    validations:
+      required: true
+
+  - type: dropdown
+    id: contributor_level
+    attributes:
+      label: Suitable contributor level
+      description: Estimated background needed
+      options:
+        - undergraduate
+        - graduate
+        - graduate or domain expert
+        - undergraduate or graduate
+    validations:
+      required: true
+
+  - type: input
+    id: estimated_effort
+    attributes:
+      label: Estimated effort
+      description: Rough wall-clock estimate for someone with the right background
+      placeholder: "e.g. 25-40 hours, ~80-150 hours, ~10-20 hours"
+    validations:
+      required: true
+
+  - type: textarea
+    id: relevant_references
+    attributes:
+      label: Key references
+      description: Papers or sections of `docs/literature_review.md` that frame the question. Helps the contributor get up to speed quickly.
+      placeholder: |
+        - Author Year (DOI link)
+        - `docs/literature_review.md` § X.Y
+        - `docs/methods/[doc].md`
+    validations:
+      required: false
+
+  - type: dropdown
+    id: publication_candidate
+    attributes:
+      label: Publication candidate
+      description: Could this work produce a publishable methods paper if completed at high quality?
+      options:
+        - "yes — methods paper candidate"
+        - "no — internal documentation only"
+        - "uncertain — depends on results"
+    validations:
+      required: true

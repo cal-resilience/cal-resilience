@@ -1,0 +1,100 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Linters / type checkers
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# climakitae's TMY workflow writes per-simulation EPWs at the
+# working-directory root as a side-effect (e.g.,
+# tmy_none_wrf_ec-earth3_r1i1p1f1.epw). The cal-resilience EPW
+# pipeline writes its real outputs to data/processed/weather_files/
+# (already gitignored). Block the side-effect ones at the repo root.
+/tmy_*.epw
+
+# Cal-Adapt / climakitae caches
+.intake/
+.dask-cache/
+local_cache/
+
+# Project data — only raw inputs are tracked (through Git LFS or released alongside)
+data/interim/*
+data/processed/*
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# data/notes/ holds runtime + internal dev artifacts (prefetch status,
+# validation reports, cache-wipe logs, step7b outputs). Its contents are
+# NOT tracked — the internal notes were removed 2026-07-14; the directory
+# is kept (via .gitkeep) for runtime writes.
+data/notes/*
+!data/notes/.gitkeep
+
+# Large / ephemeral model outputs
+*.nc
+*.zarr/
+*.parquet
+!tests/fixtures/**/*.parquet
+
+# Secrets / credentials
+.env.local
+*.secret
+.aws/
+config/local.yaml
+notebooks/data/interim/
+
+# climakitae per-simulation TMY exports written to CWD
+# (these are intermediate outputs from climakitae's export_tmy_data();
+# cal-resilience pipeline writes canonical EPWs to data/processed/weather_files/)
+tmy_none_wrf_*.epw
+tmy_*.epw
+
+# Generated analysis reports / sample outputs (e.g. analyze county-map PNGs,
+# prototype scratch). Regenerated on demand; not source.
+reports/

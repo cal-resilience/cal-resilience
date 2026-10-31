@@ -1,0 +1,1425 @@
+{
+ "all_nan": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "NA",
+  "current_score_p17": "NA",
+  "current_score_p5": "NA",
+  "current_score_p83": "NA",
+  "current_score_p95": "NA",
+  "ensemble_agreement": {
+   "baseline": "na",
+   "end_century": "na",
+   "mid_century": "na"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": null
+   },
+   {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": null
+   },
+   {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": null
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "NA",
+  "service_life_score_p17": "NA",
+  "service_life_score_p5": "NA",
+  "service_life_score_p83": "NA",
+  "service_life_score_p95": "NA"
+ },
+ "alpine": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:9.334610939025879",
+     "float:9.29450798034668",
+     "float:9.28824234008789",
+     "float:9.520437240600586",
+     "float:8.855191230773926",
+     "float:8.94063949584961",
+     "float:8.969938278198242",
+     "float:9.26073932647705",
+     "float:9.309592247009277",
+     "float:9.066232681274414",
+     "float:9.115351676940918"
+    ],
+    "ensemble_mean": "float:9.17777122150768",
+    "ensemble_size": 11,
+    "ensemble_std": "float:0.1935156581178392",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.961148643493653",
+    "p5": "float:8.897915363311768",
+    "p50": "float:9.26073932647705",
+    "p83": "float:9.317097854614257",
+    "p95": "float:9.427524089813232",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 13,
+     "ensemble_size": 11,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:9.26073932647705"
+   },
+   {
+    "ensemble": [
+     "float:9.008173942565918",
+     "float:9.321913719177246",
+     "float:8.709202766418457",
+     "float:9.411983489990234",
+     "float:9.495302200317383",
+     "float:8.60544490814209",
+     "float:9.2645845413208",
+     "float:9.161211967468262",
+     "float:9.447460174560547",
+     "float:9.3985013961792"
+    ],
+    "ensemble_mean": "float:9.182377910614013",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.2968817776323053",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.867657489776612",
+    "p5": "float:8.652135944366455",
+    "p50": "float:9.293249130249023",
+    "p83": "float:9.428657531738281",
+    "p95": "float:9.473773288726807",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:9.293249130249023"
+   },
+   {
+    "ensemble": [
+     "float:9.406209945678711",
+     "float:9.452675819396973",
+     "float:9.312967300415039",
+     "float:9.261199951171875",
+     "float:9.36546516418457",
+     "float:9.617955207824707",
+     "float:8.87476921081543",
+     "float:9.522185325622559",
+     "float:8.867060661315918",
+     "float:8.88520336151123"
+    ],
+    "ensemble_mean": "float:9.256569194793702",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.2669200576631418",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.880299310684205",
+    "p5": "float:8.870529508590698",
+    "p50": "float:9.339216232299805",
+    "p83": "float:9.485345287322998",
+    "p95": "float:9.57485876083374",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:9.339216232299805"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "low",
+  "service_life_score_p17": "low",
+  "service_life_score_p5": "low",
+  "service_life_score_p83": "low",
+  "service_life_score_p95": "low"
+ },
+ "desert": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:8.305062294006348",
+     "float:8.694305419921875",
+     "float:8.78802490234375",
+     "float:8.672043800354004",
+     "float:8.064447402954102",
+     "float:8.871260643005371",
+     "float:8.567289352416992",
+     "float:8.773412704467773",
+     "float:9.076523780822754",
+     "float:8.871515274047852",
+     "float:8.445733070373535"
+    ],
+    "ensemble_mean": "float:8.648147149519486",
+    "ensemble_size": 11,
+    "ensemble_std": "float:0.274203047547646",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.40353183746338",
+    "p5": "float:8.184754848480225",
+    "p50": "float:8.694305419921875",
+    "p83": "float:8.871337032318115",
+    "p95": "float:8.974019527435303",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 13,
+     "ensemble_size": 11,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:8.694305419921875"
+   },
+   {
+    "ensemble": [
+     "float:8.588446617126465",
+     "float:8.777555465698242",
+     "float:8.428763389587402",
+     "float:9.550158500671387",
+     "float:8.54451847076416",
+     "float:9.149094581604004",
+     "float:8.827670097351074",
+     "float:8.303263664245605",
+     "float:8.937212944030762",
+     "float:8.904976844787598"
+    ],
+    "ensemble_mean": "float:8.80116605758667",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.34789328554108506",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.490113582611084",
+    "p5": "float:8.359738540649413",
+    "p50": "float:8.802612781524658",
+    "p83": "float:9.036797313690185",
+    "p95": "float:9.369679737091063",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:8.802612781524658"
+   },
+   {
+    "ensemble": [
+     "float:8.361767768859863",
+     "float:7.87729549407959",
+     "float:8.722869873046875",
+     "float:8.895902633666992",
+     "float:8.950702667236328",
+     "float:8.585468292236328",
+     "float:8.673046112060547",
+     "float:8.880009651184082",
+     "float:8.937514305114746",
+     "float:9.300172805786133"
+    ],
+    "ensemble_mean": "float:8.718474960327148",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.36775686881419456",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:8.48032904624939",
+    "p5": "float:8.095308017730712",
+    "p50": "float:8.801439762115479",
+    "p83": "float:8.94371283531189",
+    "p95": "float:9.14291124343872",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:8.801439762115479"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "low",
+  "service_life_score_p17": "low",
+  "service_life_score_p5": "low",
+  "service_life_score_p83": "low",
+  "service_life_score_p95": "low"
+ },
+ "nan_runs_and_days": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:7.898354530334473",
+     "float:7.602323532104492",
+     "float:7.927276134490967",
+     "float:7.515565872192383",
+     "float:7.359066963195801",
+     "float:7.25042724609375",
+     "float:8.183313369750977",
+     "float:8.086217880249023"
+    ],
+    "ensemble_mean": "float:7.727818191051483",
+    "ensemble_size": 8,
+    "ensemble_std": "float:0.32199997047952617",
+    "gcm_labels": [
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.388801755905152",
+    "p5": "float:7.288451147079468",
+    "p50": "float:7.750339031219482",
+    "p83": "float:8.056018948554993",
+    "p95": "float:8.149329948425294",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.750339031219482"
+   },
+   {
+    "ensemble": [
+     "float:7.795684814453125",
+     "float:7.588160037994385",
+     "float:8.090485572814941",
+     "float:7.864816665649414",
+     "float:7.983251094818115",
+     "float:7.514274597167969",
+     "float:7.3582305908203125",
+     "float:8.19005012512207"
+    ],
+    "ensemble_mean": "float:7.7981191873550415",
+    "ensemble_size": 8,
+    "ensemble_std": "float:0.27293974596259585",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.528312830924988",
+    "p5": "float:7.4128459930419925",
+    "p50": "float:7.8302507400512695",
+    "p83": "float:8.070111021995544",
+    "p95": "float:8.155202531814576",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.8302507400512695"
+   },
+   {
+    "ensemble": [
+     "float:7.326825141906738",
+     "float:7.630152702331543",
+     "float:7.333767890930176",
+     "float:7.8005690574646",
+     "float:7.4735798835754395",
+     "float:8.093396186828613",
+     "float:7.741291522979736",
+     "float:6.948550224304199"
+    ],
+    "ensemble_mean": "float:7.543516576290131",
+    "ensemble_size": 8,
+    "ensemble_std": "float:0.32880277176563644",
+    "gcm_labels": [
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.328144264221192",
+    "p5": "float:7.080946445465088",
+    "p50": "float:7.551866292953491",
+    "p83": "float:7.7893063259124755",
+    "p95": "float:7.990906691551208",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.551866292953491"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "low",
+  "service_life_score_p17": "low",
+  "service_life_score_p5": "low",
+  "service_life_score_p83": "low",
+  "service_life_score_p95": "low"
+ },
+ "pr_spike_at_window_start": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:7.605704307556152",
+     "float:7.650143623352051",
+     "float:7.289288520812988",
+     "float:7.645048141479492",
+     "float:7.7025346755981445",
+     "float:7.788473129272461",
+     "float:7.267828941345215",
+     "float:7.805164813995361",
+     "float:7.954351902008057",
+     "float:8.125591278076172",
+     "float:7.184342384338379"
+    ],
+    "ensemble_mean": "float:7.638042883439497",
+    "ensemble_size": 11,
+    "ensemble_std": "float:0.2793249034277172",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.282850646972657",
+    "p5": "float:7.226085662841797",
+    "p50": "float:7.650143623352051",
+    "p83": "float:7.84992094039917",
+    "p95": "float:8.039971590042114",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 13,
+     "ensemble_size": 11,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.650143623352051"
+   },
+   {
+    "ensemble": [
+     "float:7.3302435874938965",
+     "float:7.710400104522705",
+     "float:8.097696304321289",
+     "float:8.414593696594238",
+     "float:7.798630714416504",
+     "float:8.150690078735352",
+     "float:8.429600715637207",
+     "float:8.149823188781738",
+     "float:8.188179969787598",
+     "float:7.717506408691406"
+    ],
+    "ensemble_mean": "float:7.998736476898193",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.33156198058870107",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.714166445732117",
+    "p5": "float:7.50131402015686",
+    "p50": "float:8.123759746551514",
+    "p83": "float:8.29459442138672",
+    "p95": "float:8.422847557067872",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:8.123759746551514"
+   },
+   {
+    "ensemble": [
+     "float:8.327950477600098",
+     "float:7.816624641418457",
+     "float:8.019994735717773",
+     "float:7.870419025421143",
+     "float:7.33177375793457",
+     "float:8.54810905456543",
+     "float:7.829692363739014",
+     "float:7.625617504119873",
+     "float:7.684578895568848",
+     "float:7.898698806762695"
+    ],
+    "ensemble_mean": "float:7.89534592628479",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.3278282324959198",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.656867041587829",
+    "p5": "float:7.4640034437179565",
+    "p50": "float:7.850055694580078",
+    "p83": "float:8.164733934402467",
+    "p95": "float:8.44903769493103",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.850055694580078"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "low",
+  "service_life_score_p17": "low",
+  "service_life_score_p5": "low",
+  "service_life_score_p83": "low",
+  "service_life_score_p95": "low"
+ },
+ "valley": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:8.163796424865723",
+     "float:8.019183158874512",
+     "float:7.264922142028809",
+     "float:7.992445945739746",
+     "float:7.641685485839844",
+     "float:7.750677108764648",
+     "float:8.202436447143555",
+     "float:7.421056747436523",
+     "float:7.872469425201416",
+     "float:7.815542697906494",
+     "float:7.85277795791626"
+    ],
+    "ensemble_mean": "float:7.817908503792503",
+    "ensemble_size": 11,
+    "ensemble_std": "float:0.27659179208695206",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.575496864318848",
+    "p5": "float:7.342989444732666",
+    "p50": "float:7.85277795791626",
+    "p83": "float:8.062567138671875",
+    "p95": "float:8.183116436004639",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 13,
+     "ensemble_size": 11,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.85277795791626"
+   },
+   {
+    "ensemble": [
+     "float:7.21004581451416",
+     "float:7.9427666664123535",
+     "float:7.856860637664795",
+     "float:7.606903076171875",
+     "float:8.068401336669922",
+     "float:7.674016952514648",
+     "float:8.578664779663086",
+     "float:7.34243106842041",
+     "float:8.101816177368164",
+     "float:7.690908432006836"
+    ],
+    "ensemble_mean": "float:7.807281494140625",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.3761662879222398",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.482601232528687",
+    "p5": "float:7.269619178771973",
+    "p50": "float:7.773884534835815",
+    "p83": "float:8.084106311798095",
+    "p95": "float:8.36408290863037",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.773884534835815"
+   },
+   {
+    "ensemble": [
+     "float:7.756591320037842",
+     "float:7.8090338706970215",
+     "float:7.955224990844727",
+     "float:8.150508880615234",
+     "float:7.925602436065674",
+     "float:8.027726173400879",
+     "float:8.019376754760742",
+     "float:7.704283237457275",
+     "float:7.395127773284912",
+     "float:7.218182563781738"
+    ],
+    "ensemble_mean": "float:7.796165800094604",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.27859042998833444",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:7.558980169296265",
+    "p5": "float:7.297807908058166",
+    "p50": "float:7.867318153381348",
+    "p83": "float:8.023300981521606",
+    "p95": "float:8.095256662368774",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:7.867318153381348"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "low",
+  "service_life_score_p17": "low",
+  "service_life_score_p5": "low",
+  "service_life_score_p83": "low",
+  "service_life_score_p95": "low"
+ },
+ "windy_ridge": {
+  "adaptive_capacity": null,
+  "adaptive_capacity_provenance": null,
+  "current_score": "medium",
+  "current_score_p17": "medium",
+  "current_score_p5": "medium",
+  "current_score_p83": "medium",
+  "current_score_p95": "medium",
+  "ensemble_agreement": {
+   "baseline": "robust",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "facility_bldg_id": "GOLDEN-001",
+  "hazard_id": "high_wind",
+  "indicator_results": [
+   {
+    "ensemble": [
+     "float:15.639713287353516",
+     "float:15.947606086730957",
+     "float:15.80693531036377",
+     "float:15.598380088806152",
+     "float:15.824533462524414",
+     "float:15.742387771606445",
+     "float:15.530302047729492",
+     "float:15.369656562805176",
+     "float:15.607532501220703",
+     "float:15.353296279907227",
+     "float:16.085163116455078"
+    ],
+    "ensemble_mean": "float:15.68231877413663",
+    "ensemble_size": 11,
+    "ensemble_std": "float:0.2165010954706407",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:15.482108402252198",
+    "p5": "float:15.361476421356201",
+    "p50": "float:15.639713287353516",
+    "p83": "float:15.861455249786378",
+    "p95": "float:16.016384601593018",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 13,
+     "ensemble_size": 11,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:15.639713287353516"
+   },
+   {
+    "ensemble": [
+     "float:16.095727920532227",
+     "float:15.601633071899414",
+     "float:15.860218048095703",
+     "float:15.881440162658691",
+     "float:15.820586204528809",
+     "float:15.82442855834961",
+     "float:15.783713340759277",
+     "float:14.989500045776367",
+     "float:15.771241188049316",
+     "float:16.03912925720215"
+    ],
+    "ensemble_mean": "float:15.766761779785156",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.2902104770656543",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:15.691525373458862",
+    "p5": "float:15.264959907531738",
+    "p50": "float:15.822507381439209",
+    "p83": "float:15.955554037094116",
+    "p95": "float:16.07025852203369",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:15.822507381439209"
+   },
+   {
+    "ensemble": [
+     "float:15.753969192504883",
+     "float:16.213151931762695",
+     "float:16.020023345947266",
+     "float:15.205263137817383",
+     "float:15.479958534240723",
+     "float:15.811727523803711",
+     "float:15.534435272216797",
+     "float:15.54887866973877",
+     "float:16.085960388183594",
+     "float:15.587166786193848"
+    ],
+    "ensemble_mean": "float:15.724053478240966",
+    "ensemble_size": 10,
+    "ensemble_std": "float:0.2967286239258725",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "IPSL-CM6A-LR",
+     "MIROC6",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "annual_max_daily_wind",
+    "p17": "float:15.508831205368041",
+    "p5": "float:15.328876066207886",
+    "p50": "float:15.670567989349365",
+    "p83": "float:16.05101375579834",
+    "p95": "float:16.1559157371521",
+    "source_metadata": {
+     "caveat": "daily-mean wind, not 3-second gust",
+     "ensemble_runs": 10,
+     "ensemble_size": 10,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "indicator": "annual_max_daily_wind",
+     "percentiles": [
+      17,
+      50,
+      83
+     ],
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: LOCA2 publishes wspeed for 11 GCMs historical and 10 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, KACE-1-0-G and TaiESM1 do not publish it; HadGEM3-GC31-LL has no SSP3-7.0). There is no all-model alternative for wind, so the indicator is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "variable": "wspeed (daily mean, 10 m)",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "m_per_s",
+    "value": "float:15.670567989349365"
+   }
+  ],
+  "metadata": {},
+  "notes": "Annual max of daily-mean wind (m/s, 10 m); captures trend in sustained-wind exposure, not ASCE 7 design-level gust statistics.",
+  "potential_impact": null,
+  "potential_impact_provenance": null,
+  "risk_class": 1,
+  "sensitivity": null,
+  "sensitivity_provenance": null,
+  "service_life_score": "medium",
+  "service_life_score_p17": "medium",
+  "service_life_score_p5": "medium",
+  "service_life_score_p83": "medium",
+  "service_life_score_p95": "medium"
+ }
+}

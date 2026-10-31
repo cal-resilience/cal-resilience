@@ -1,0 +1,37 @@
+# Water-supply NOT-ASSESSABLE REGISTER (#279 Stage 5)
+#
+# Human decisions about utilities the framework will not score -- each with a
+# named reason, so a facility on one of these systems reads "not assessed,
+# because ..." rather than an undifferentiated NA (#347).
+#
+# Precedence: this register beats every automatic classification and the
+# generated reject ledger (config/water_supply_unmapped_reasons.yaml). It is
+# consulted only for a PWSID with NO curated source mix; a PWSID must never be in
+# both this file and water_supply_sources*.yaml (CI checks this).
+#
+# Schema:
+#   PWSID:
+#     category: <one of cal_resilience.water_supply.na_reasons.NA_REASONS>
+#     note: <why, with the issue/PR that recorded the decision>
+#
+# Every entry here is a decision someone can disagree with. Remove an entry (and
+# curate the utility) when the decision changes.
+
+# --- Stage 2 near-basin holds (#279 decision 2, 2026-10-04; measured in #302) ---
+CA4010832:
+  category: pending_review
+  note: >-
+    Atascadero State Hospital: service area 352 m from Salinas Valley (3-004.11)
+    with no polygon overlap. Whether the wells draw that basin is a
+    hydrogeological call, not a measurement; held until one is made (#279).
+CA2800516:
+  category: pending_review
+  note: >-
+    Tucker Acres Mutual: every facility is nearest-matched and the service area
+    does not overlap the adjacent basin (2-002.01) -- facility->utility and
+    utility->basin are both inferred. Held (#279 / #302).
+CA3710318:
+  category: pending_review
+  note: >-
+    San Pasqual Battlefield State Park: nearest-matched facilities, no basin
+    overlap (9-010); stacked inference. Held (#279 / #302).

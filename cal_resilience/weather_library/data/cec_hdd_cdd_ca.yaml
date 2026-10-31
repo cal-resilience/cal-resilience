@@ -1,0 +1,685 @@
+# CEC Building Climate Zones — HDD/CDD lookup table (PEC 2006 guide)
+#
+# Bundled fixture for cal_resilience.weather_library validators. Holds
+# published Heating and Cooling Degree-Day values for the same 64-city
+# manifest defined in t24_cities_ca.yaml (16 Title 24 climate zones x
+# 4 cities each; CZ 3 has 2 reference + 2 secondary, all others 1 + 3).
+#
+# Source: Pacific Energy Center's Guide to California Climate Zones
+# and Bioclimatic Design (October 2006). Distributed by the CEC.
+# Mirror used for retrieval (canonical PG&E vanity URLs only host
+# CZ 04 as of 2026-05-26):
+#   https://web.archive.org/web/2024/https://bravenewclimate.com/files/includes/docs/pdfs/about/edusafety/training/pec/toolbox/arch/climate/california_climate_zones_01-16.pdf
+#   Retrieved: 2026-05-26 (68 pages PDF)
+#   Local snapshot used during extraction: /tmp/_pec_wayback.pdf
+#
+# Schema per row:
+#   zone_id        Title 24 climate zone (1..16)
+#   city_name      Canonical name aligned with t24_cities_ca.yaml
+#   tier           'reference' or 'secondary' per the CEC guide
+#   hdd_f          Heating Degree-Days at base 65 F
+#   cdd_f          Cooling Degree-Days at base 65 F
+#   base_f         65.0 (Title 24 / ASHRAE convention)
+#   source_page    PDF page number in the PEC guide (1-indexed)
+#   data_quality   'ok', 'suspect_duplicate', or 'suspect_outlier'
+#   duplicate_of   When suspect_duplicate: 'zone N <City Name>' it
+#                  pairs with; null otherwise
+#
+# CDD base 65 F note:
+#   The PDF footnote on zones 1, 2, 3 reads "CDD = Cooling Degree
+#   Days (base 80F)". This is a typo in the original PEC guide. The
+#   value magnitudes across all 16 zones are internally consistent
+#   with base 65 F (e.g. Brawley CDD 6565, LA Civic Center CDD 1537,
+#   Fresno CDD 1470). At base 80 F these would be roughly one order
+#   of magnitude lower. Zones 4-16 omit the bracketed base in the
+#   footnote, leaving it implied. This fixture records every value
+#   at base 65 F per the value magnitudes, which is also the
+#   convention compute_hdd_cdd_f uses by default.
+#
+# Suspect entries (6 of 64):
+#   The PDF lists 4 cross-zone HDD+CDD pairs that are climatologically
+#   implausible (different cities ~280 mi apart with identical
+#   degree-day counts), almost certainly column-clone errors in the
+#   source spreadsheet. Cross-validation against NREL TMY3 1976-2005
+#   and TMYx 2007-2021 EPWs from climate.onebuilding.org plus NOAA
+#   1981-2010 climate normals identified which side of each pair is
+#   the wrong one. validate_hdd_cdd_for_city() returns None targets
+#   for any suspect entry so the comparison is skipped:
+#
+#     CZ 5 Santa Maria  (HDD 2844, CDD 456)  duplicate of CZ 2 Napa
+#         (real Santa Maria CDD: ~30-60 / TMY3: ~17 -- value off ~10x)
+#     CZ 5 SLO          (HDD 2954, CDD 894)  duplicate of CZ 2 Ukiah
+#         (real SLO CDD: ~100-200 / TMY3: ~100 -- value off ~5x)
+#     CZ 5 Lompoc       (HDD 2266, CDD 332)  standalone outlier
+#         (real Lompoc CDD: ~5-15 / TMY3: ~7 -- value off ~20x)
+#     CZ 12 Merced      (HDD 2430, CDD 995)  duplicate of CZ 13 Bakersfield
+#         (real Merced CDD: ~1400-1700 -- value ~30% low; weak signal)
+#     CZ 13 Fresno      (HDD 2702, CDD 1470) duplicate of CZ 12 Stockton
+#         (real Fresno CDD: ~1700-1900 / TMY3 +44% / TMYx +60%)
+#     CZ 13 Bakersfield (HDD 2430, CDD 995)  duplicate of CZ 12 Merced
+#         (real Bakersfield CDD: ~1900-2100 / TMY3 +123% / TMYx +181%)
+#
+#   The complementary CZ 2 / CZ 12 entries (Napa, Ukiah, Stockton) are
+#   recorded as 'ok' because their values cross-validate within
+#   ~10-20% of the corresponding TMY3 / NOAA-normals targets. Lompoc
+#   has no duplicate partner -- its CDD 332 is simply wrong by an
+#   order of magnitude for a foggy cool coastal site and is flagged
+#   'suspect_outlier' on its own merits.
+#
+# Long Beach appears twice (CZ 6 secondary, CZ 8 reference) with
+# identical HDD 1430, CDD 1201 -- same city listed in two adjacent
+# coastal zones and not flagged.
+#
+# Cross-validation reproducibility:
+#   scripts/validate_pec_hdd_cdd_against_onebuilding.py re-runs the
+#   TMY3/TMYx comparison and writes its report to
+#   data/notes/pec_hdd_cdd_validation_report.json.
+
+cities:
+  # ---- CZ 1 (ref Eureka) ----
+  - zone_id: 1
+    city_name: "Eureka"
+    tier: reference
+    hdd_f: 4496
+    cdd_f: 0
+    base_f: 65.0
+    source_page: 5
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 1
+    city_name: "Scotia"
+    tier: secondary
+    hdd_f: 3828
+    cdd_f: 47
+    base_f: 65.0
+    source_page: 5
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 1
+    city_name: "Klamath"
+    tier: secondary
+    hdd_f: 4554
+    cdd_f: 5
+    base_f: 65.0
+    source_page: 5
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 1
+    city_name: "Fort Bragg"
+    tier: secondary
+    hdd_f: 4301
+    cdd_f: 6
+    base_f: 65.0
+    source_page: 5
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 2 (ref Napa) ----
+  - zone_id: 2
+    city_name: "Napa"
+    tier: reference
+    hdd_f: 2844
+    cdd_f: 456
+    base_f: 65.0
+    source_page: 9
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 2
+    city_name: "Ukiah"
+    tier: secondary
+    hdd_f: 2954
+    cdd_f: 894
+    base_f: 65.0
+    source_page: 9
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 2
+    city_name: "Willits"
+    tier: secondary
+    hdd_f: 4195
+    cdd_f: 202
+    base_f: 65.0
+    source_page: 9
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 2
+    city_name: "San Rafael"
+    tier: secondary
+    hdd_f: 2581
+    cdd_f: 449
+    base_f: 65.0
+    source_page: 9
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 3 (refs Oakland + San Francisco) ----
+  - zone_id: 3
+    city_name: "Oakland"
+    tier: reference
+    hdd_f: 2909
+    cdd_f: 128
+    base_f: 65.0
+    source_page: 13
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 3
+    city_name: "San Francisco"
+    tier: reference
+    hdd_f: 3042
+    cdd_f: 108
+    base_f: 65.0
+    source_page: 13
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 3
+    city_name: "Half Moon Bay"
+    tier: secondary
+    hdd_f: 3770
+    cdd_f: 11
+    base_f: 65.0
+    source_page: 13
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 3
+    city_name: "Redwood City"
+    tier: secondary
+    hdd_f: 2563
+    cdd_f: 486
+    base_f: 65.0
+    source_page: 13
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 4 (ref San Jose) ----
+  - zone_id: 4
+    city_name: "San Jose"
+    tier: reference
+    hdd_f: 2335
+    cdd_f: 574
+    base_f: 65.0
+    source_page: 17
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 4
+    city_name: "Gilroy"
+    tier: secondary
+    hdd_f: 2278
+    cdd_f: 913
+    base_f: 65.0
+    source_page: 17
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 4
+    city_name: "Sunnyvale"
+    tier: secondary
+    hdd_f: 2643
+    cdd_f: 220
+    base_f: 65.0
+    source_page: 17
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 4
+    city_name: "Paso Robles"
+    tier: secondary
+    hdd_f: 2934
+    cdd_f: 956
+    base_f: 65.0
+    source_page: 17
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 5 (ref Santa Maria) ----
+  - zone_id: 5
+    city_name: "Santa Maria"
+    tier: reference
+    hdd_f: 2844
+    cdd_f: 456
+    base_f: 65.0
+    source_page: 21
+    data_quality: suspect_duplicate
+    duplicate_of: "zone 2 Napa"
+  - zone_id: 5
+    city_name: "San Luis Obispo"
+    tier: secondary
+    hdd_f: 2954
+    cdd_f: 894
+    base_f: 65.0
+    source_page: 21
+    data_quality: suspect_duplicate
+    duplicate_of: "zone 2 Ukiah"
+  - zone_id: 5
+    city_name: "Lompoc"
+    tier: secondary
+    hdd_f: 2266
+    cdd_f: 332
+    base_f: 65.0
+    source_page: 21
+    data_quality: suspect_outlier
+    duplicate_of: null
+  - zone_id: 5
+    city_name: "Pismo Beach"
+    tier: secondary
+    hdd_f: 2552
+    cdd_f: 173
+    base_f: 65.0
+    source_page: 21
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 6 (ref LAX) ----
+  - zone_id: 6
+    city_name: "LAX"
+    tier: reference
+    hdd_f: 1458
+    cdd_f: 727
+    base_f: 65.0
+    source_page: 25
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 6
+    city_name: "Santa Barbara"
+    tier: secondary
+    hdd_f: 1902
+    cdd_f: 470
+    base_f: 65.0
+    source_page: 25
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 6
+    city_name: "Long Beach"
+    tier: secondary
+    hdd_f: 1430
+    cdd_f: 1201
+    base_f: 65.0
+    source_page: 25
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 6
+    city_name: "Torrance"
+    tier: secondary
+    hdd_f: 742
+    cdd_f: 568
+    base_f: 65.0
+    source_page: 25
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 7 (ref San Diego) ----
+  - zone_id: 7
+    city_name: "San Diego"
+    tier: reference
+    hdd_f: 1256
+    cdd_f: 984
+    base_f: 65.0
+    source_page: 29
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 7
+    city_name: "Oceanside"
+    tier: secondary
+    hdd_f: 2009
+    cdd_f: 505
+    base_f: 65.0
+    source_page: 29
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 7
+    city_name: "Chula Vista"
+    tier: secondary
+    hdd_f: 1321
+    cdd_f: 862
+    base_f: 65.0
+    source_page: 29
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 7
+    city_name: "La Mesa"
+    tier: secondary
+    hdd_f: 1400
+    cdd_f: 1110
+    base_f: 65.0
+    source_page: 29
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 8 (ref Long Beach) ----
+  - zone_id: 8
+    city_name: "Long Beach"
+    tier: reference
+    hdd_f: 1430
+    cdd_f: 1201
+    base_f: 65.0
+    source_page: 33
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 8
+    city_name: "Anaheim"
+    tier: secondary
+    hdd_f: 1286
+    cdd_f: 1294
+    base_f: 65.0
+    source_page: 33
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 8
+    city_name: "Tustin"
+    tier: secondary
+    hdd_f: 1794
+    cdd_f: 1102
+    base_f: 65.0
+    source_page: 33
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 8
+    city_name: "El Toro"
+    tier: secondary
+    hdd_f: 1413
+    cdd_f: 691
+    base_f: 65.0
+    source_page: 33
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 9 (ref LA Civic Center) ----
+  - zone_id: 9
+    city_name: "LA Civic Center"
+    tier: reference
+    hdd_f: 1154
+    cdd_f: 1537
+    base_f: 65.0
+    source_page: 37
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 9
+    city_name: "Pasadena"
+    tier: secondary
+    hdd_f: 1398
+    cdd_f: 1558
+    base_f: 65.0
+    source_page: 37
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 9
+    city_name: "Burbank"
+    tier: secondary
+    hdd_f: 1575
+    cdd_f: 1455
+    base_f: 65.0
+    source_page: 37
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 9
+    city_name: "Pomona"
+    tier: secondary
+    hdd_f: 1713
+    cdd_f: 1273
+    base_f: 65.0
+    source_page: 37
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 10 (ref Riverside) ----
+  - zone_id: 10
+    city_name: "Riverside"
+    tier: reference
+    hdd_f: 1678
+    cdd_f: 1456
+    base_f: 65.0
+    source_page: 41
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 10
+    city_name: "Redlands"
+    tier: secondary
+    hdd_f: 1904
+    cdd_f: 1714
+    base_f: 65.0
+    source_page: 41
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 10
+    city_name: "El Cajon"
+    tier: secondary
+    hdd_f: 1560
+    cdd_f: 1371
+    base_f: 65.0
+    source_page: 41
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 10
+    city_name: "San Bernardino"
+    tier: secondary
+    hdd_f: 1599
+    cdd_f: 1937
+    base_f: 65.0
+    source_page: 41
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 11 (ref Red Bluff) ----
+  - zone_id: 11
+    city_name: "Red Bluff"
+    tier: reference
+    hdd_f: 2688
+    cdd_f: 1904
+    base_f: 65.0
+    source_page: 45
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 11
+    city_name: "Auburn"
+    tier: secondary
+    hdd_f: 3095
+    cdd_f: 1292
+    base_f: 65.0
+    source_page: 45
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 11
+    city_name: "Grass Valley"
+    tier: secondary
+    hdd_f: 4287
+    cdd_f: 612
+    base_f: 65.0
+    source_page: 45
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 11
+    city_name: "Marysville"
+    tier: secondary
+    hdd_f: 2524
+    cdd_f: 1607
+    base_f: 65.0
+    source_page: 45
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 12 (ref Stockton) ----
+  - zone_id: 12
+    city_name: "Stockton"
+    tier: reference
+    hdd_f: 2702
+    cdd_f: 1470
+    base_f: 65.0
+    source_page: 49
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 12
+    city_name: "Merced"
+    tier: secondary
+    hdd_f: 2430
+    cdd_f: 995
+    base_f: 65.0
+    source_page: 49
+    data_quality: suspect_duplicate
+    duplicate_of: "zone 13 Bakersfield"
+  - zone_id: 12
+    city_name: "Concord"
+    tier: secondary
+    hdd_f: 2751
+    cdd_f: 860
+    base_f: 65.0
+    source_page: 49
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 12
+    city_name: "Lafayette"
+    tier: secondary
+    hdd_f: 2602
+    cdd_f: 1578
+    base_f: 65.0
+    source_page: 49
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 13 (ref Fresno) ----
+  - zone_id: 13
+    city_name: "Fresno"
+    tier: reference
+    hdd_f: 2702
+    cdd_f: 1470
+    base_f: 65.0
+    source_page: 53
+    data_quality: suspect_duplicate
+    duplicate_of: "zone 12 Stockton"
+  - zone_id: 13
+    city_name: "Bakersfield"
+    tier: secondary
+    hdd_f: 2430
+    cdd_f: 995
+    base_f: 65.0
+    source_page: 53
+    data_quality: suspect_duplicate
+    duplicate_of: "zone 12 Merced"
+  - zone_id: 13
+    city_name: "Visalia"
+    tier: secondary
+    hdd_f: 2588
+    cdd_f: 1685
+    base_f: 65.0
+    source_page: 53
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 13
+    city_name: "Porterville"
+    tier: secondary
+    hdd_f: 2053
+    cdd_f: 2246
+    base_f: 65.0
+    source_page: 53
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 14 (ref Barstow) ----
+  - zone_id: 14
+    city_name: "Barstow"
+    tier: reference
+    hdd_f: 2581
+    cdd_f: 4239
+    base_f: 65.0
+    source_page: 57
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 14
+    city_name: "Trona"
+    tier: secondary
+    hdd_f: 2492
+    cdd_f: 2922
+    base_f: 65.0
+    source_page: 57
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 14
+    city_name: "Palmdale"
+    tier: secondary
+    hdd_f: 2704
+    cdd_f: 1998
+    base_f: 65.0
+    source_page: 57
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 14
+    city_name: "Twentynine Palms"
+    tier: secondary
+    hdd_f: 1910
+    cdd_f: 3064
+    base_f: 65.0
+    source_page: 57
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 15 (ref Brawley) ----
+  - zone_id: 15
+    city_name: "Brawley"
+    tier: reference
+    hdd_f: 1106
+    cdd_f: 6565
+    base_f: 65.0
+    source_page: 61
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 15
+    city_name: "Blythe"
+    tier: secondary
+    hdd_f: 1295
+    cdd_f: 3977
+    base_f: 65.0
+    source_page: 61
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 15
+    city_name: "El Centro"
+    tier: secondary
+    hdd_f: 1080
+    cdd_f: 3952
+    base_f: 65.0
+    source_page: 61
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 15
+    city_name: "Needles"
+    tier: secondary
+    hdd_f: 1227
+    cdd_f: 4545
+    base_f: 65.0
+    source_page: 61
+    data_quality: ok
+    duplicate_of: null
+
+  # ---- CZ 16 (ref Bishop) ----
+  - zone_id: 16
+    city_name: "Bishop"
+    tier: reference
+    hdd_f: 4313
+    cdd_f: 1037
+    base_f: 65.0
+    source_page: 65
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 16
+    city_name: "Sierra City"
+    tier: secondary
+    hdd_f: 5183
+    cdd_f: 492
+    base_f: 65.0
+    source_page: 65
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 16
+    city_name: "Mount Shasta"
+    tier: secondary
+    hdd_f: 5991
+    cdd_f: 235
+    base_f: 65.0
+    source_page: 65
+    data_quality: ok
+    duplicate_of: null
+  - zone_id: 16
+    city_name: "Hetch Hetchy"
+    tier: secondary
+    hdd_f: 4740
+    cdd_f: 619
+    base_f: 65.0
+    source_page: 65
+    data_quality: ok
+    duplicate_of: null

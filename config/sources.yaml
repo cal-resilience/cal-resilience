@@ -1,0 +1,510 @@
+# Registry of external data sources referenced by the framework.
+#
+# Each entry provides enough metadata for the output to cite the source
+# transparently. When a source is updated (e.g. a new CAL FIRE FHSZ release,
+# a new Cal-Adapt data catalog entry), edit this file — code reads the URLs
+# and descriptions from here.
+
+sources:
+
+  cal_adapt_analytics_engine:
+    name: "Cal-Adapt Analytics Engine"
+    url: "https://analytics.cal-adapt.org"
+    data_catalog: "https://analytics.cal-adapt.org/data/catalog"
+    citation: >
+      Krantz, W., et al. (2024). Cal-Adapt Analytics Engine. Eagle Rock Analytics,
+      Scripps Institution of Oceanography, and UCLA, with support from the
+      California Energy Commission.
+    supports_climate_assessment: 5
+    downscaling_methods: [LOCA2-Hybrid, WRF]
+    access: climakitae
+
+  cal_adapt_legacy:
+    name: "Cal-Adapt (legacy) — cal-adapt.org"
+    url: "https://cal-adapt.org"
+    citation: >
+      California Energy Commission. Cal-Adapt (2018). California's Fourth
+      Climate Change Assessment.
+    supports_climate_assessment: 4
+    downscaling_methods: [LOCA]
+    access: cal_adapt_api  # https://api.cal-adapt.org/api/
+
+  climakitae:
+    name: "climakitae"
+    url: "https://github.com/cal-adapt/climakitae"
+    docs: "https://climakitae.readthedocs.io/en/latest/"
+    pypi: "https://pypi.org/project/climakitae/"
+    license: BSD-3-Clause
+
+  noah_mp_basins:
+    name: "Cal-Adapt Noah-MP/VIC basin-aggregated hydrology (CEC 3 km)"
+    url: "https://analytics.cal-adapt.org"
+    # Bulk anonymous S3; per-year netCDF + a pre-aggregated Summarized_Basins
+    # file per realization. NOT a climakitae catalog store — bespoke adapter.
+    s3_root: "s3://wrf-cmip6-noversioning/ben_temp/d03_3km/CEC/2_NOAH_MP_SIMULATIONS/GCMs"
+    citation: >
+      California Energy Commission 5th Climate Change Assessment, Noah-MP/VIC
+      hybrid hydrology at 3 km, basin-aggregated to 142 California water-supply
+      gauges (USGS GAGES-II + DWR/CALFEWS reservoir-inflow + LADWP Owens Valley
+      subbasins), per-basin Kling-Gupta Efficiency vs observed natural flow.
+    supports_climate_assessment: 5
+    downscaling_methods: [LOCA2-Hybrid, WRF]
+    access: direct_s3
+    # In-file variable `units` attrs are empty (see issue R2); units are taken
+    # from CEC_Noah_MP_VIC_Hydrology_Output_Description.pdf and encoded in the
+    # adapter's VARIABLE_UNITS map.
+    variable_units_reference: "CEC_Noah_MP_VIC_Hydrology_Output_Description.pdf"
+
+  swrcb_sabl:
+    name: "SWRCB State Drinking Water System Area Boundaries Layer (SABL)"
+    url: "https://www.waterboards.ca.gov/drinking_water/certlic/drinkingwater/"
+    rest_service: "https://gispublic.waterboards.ca.gov/portalserver/rest/services/Drinking_Water/California_Drinking_Water_System_Area_Boundaries/FeatureServer/0"
+    citation: >
+      California State Water Resources Control Board, Division of Drinking Water.
+      State Drinking Water System Area Boundaries Layer (SABL) — verified
+      service-area polygons for California public water systems (one per PWSID).
+    download:
+      # ~4,985 service-area polygons; cache the full layer once, refresh
+      # annually. No source-attribution field — PWSID -> basin is the curated
+      # config/water_supply_sources.yaml (issue R3). Only the /query path is
+      # public; the metadata/Hub pages are Incapsula-gated (issue R7). Sonoma
+      # County mirror is the failover host.
+      files: []
+      processor: swrcb_sabl
+      processor_config:
+        layer_url: "https://gispublic.waterboards.ca.gov/portalserver/rest/services/Drinking_Water/California_Drinking_Water_System_Area_Boundaries/FeatureServer/0/query"
+        failover_url: "https://socogis.sonomacounty.ca.gov/map/rest/services/OWTSPublic/California_Drinking_Water_System_Area_Boundaries/FeatureServer/0/query"
+        page_size: 1000
+      processed:
+        path: "data/interim/swrcb_sabl/sabl_polygons.geoparquet"
+
+  swrcb_ear:
+    name: "SWRCB electronic Annual Report (eAR) — water produced by source"
+    url: "https://data.ca.gov/dataset/urban-water-data-drought"
+    ckan_datastore: "https://data.ca.gov/api/3/action/datastore_search"
+    citation: >
+      California State Water Resources Control Board. Electronic Annual Report
+      (eAR) — Urban Water Produced and Delivered, by month and water source
+      (2013-2022). data.ca.gov, CC-BY.
+    # Structured PWSID -> produced-water source split (Groundwater / Surface /
+    # Purchased / Recycled) — the source-share cross-check for
+    # config/water_supply_sources.yaml (issue R3). NB: "Purchased" is ambiguous
+    # (true import vs modellable intra-utility wholesale transfer) — see the
+    # _swrcb_ear module docstring. One DataStore resource per year.
+    access: ckan_datastore
+
+  cnra_uwmp:
+    name: "CNRA Urban Water Management Plan (UWMP) supply tables"
+    url: "https://data.cnra.ca.gov/dataset/urban-water-management-plans-uwmp-2015"
+    ckan_datastore: "https://data.cnra.ca.gov/api/3/action/datastore_search"
+    citation: >
+      California Department of Water Resources. Urban Water Management Plan data
+      export tables (WUEdata), via CNRA open data (CKAN), CC-BY. Table 2-1
+      (PWSID <-> ORG_ID) and Table 6-8 (Water Supplies - Actual).
+    # Disambiguates the eAR "purchased" fraction (import vs modellable wholesale)
+    # for the B2 allocation shares (A2 #109 / R3 #93). "Purchased or Imported
+    # Water" rows are classified by ADDITIONAL_WATER_SUPPLY_DETAIL.
+    access: ckan_datastore
+
+  usgs_nldi:
+    name: "USGS Network-Linked Data Index (NLDI) / NHDPlus"
+    url: "https://api.water.usgs.gov/nldi/linked-data"
+    citation: >
+      U.S. Geological Survey. Network-Linked Data Index (NLDI), NHDPlus. Public
+      domain (US federal government work).
+    # Surface-water tracing (A3 #110): point -> COMID -> upstream USGS sites ->
+    # match to a Noah-MP basin GageID (surface sub-branch of the B2 shares, R3).
+    # Traces the LOCAL watershed only; distant-aqueduct sources come from the
+    # UWMP detail (A2) / curated map (A5).
+    access: rest
+
+  dwr_sgma:
+    name: "DWR SGMA 2019 basin prioritization / Bulletin 118 groundwater basins"
+    url: "https://gis.water.ca.gov/arcgis/rest/services/Geoscientific/i08_B118_SGMA_2019_Basin_Prioritization/MapServer"
+    rest_service: "https://gis.water.ca.gov/arcgis/rest/services/Geoscientific/i08_B118_SGMA_2019_Basin_Prioritization/MapServer/1"
+    citation: >
+      California Department of Water Resources. SGMA 2019 Basin Prioritization,
+      joined to Bulletin 118 groundwater basins. Public.
+    # The groundwater branch (v0.4, R8 #105): facility -> B118 basin
+    # (Basin_Subbasin_Number) + SGMA Priority -> a Pattern-B current-
+    # sustainability band (High->high, Medium->medium, Low/Very Low->low). Not
+    # an ensemble projection. Corroborating GW-level decline + subsidence and the
+    # Noah-MP recharge overlay are follow-up increments.
+    access: rest
+
+  calfire_fhsz:
+    name: "CAL FIRE Fire Hazard Severity Zones"
+    url: "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones"
+    # SRA: refreshed 2026-04-25 to the 2024 update via a public ArcGIS
+    #      Online FeatureServer (republished by Alpine County Wildfire
+    #      Coordinator from CAL FIRE OSFM, ~18,400 polygons including
+    #      classes Moderate / High / Very High).
+    # LRA: still on the 2011 statewide layer published through the
+    #      California State Geoportal. CAL FIRE's 2025 LRA recommendation
+    #      is published per-county rather than as a statewide layer; no
+    #      public single-URL statewide LRA-2025 mirror exists at this
+    #      vintage. The mixed-vintage choice is recorded in
+    #      docs/data_vintages/calfire_fhsz_2024_investigation.md.
+    vintage: "SRA 2024 + LRA 2011 (mixed)"
+    vintage_status: "sra_refreshed_2024_lra_pending_2025_statewide_mirror"
+    citation: >
+      California Department of Forestry and Fire Protection (CAL FIRE),
+      Office of the State Fire Marshal. Fire Hazard Severity Zones — State
+      Responsibility Areas, effective April 1, 2024. Local Responsibility
+      Areas, recommended 2007–2011, via the California State Geoportal.
+    download:
+      # CAL FIRE FHSZ is paged out of two ArcGIS REST FeatureServer/
+      # MapServer layers rather than a single zip; the calfire_fhsz
+      # processor below pages both, normalises HAZ_CLASS, and writes a
+      # unified GeoParquet.
+      files: []
+      processor: calfire_fhsz
+      processor_config:
+        sra_layer_url: "https://services1.arcgis.com/9z9tEfqo0TExR9C8/arcgis/rest/services/CALFIRE_Fire_Hazard_Severity_Zones_2024/FeatureServer/0"
+        lra_layer_url: "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/1"
+        page_size: 1000
+      processed:
+        path: "data/interim/calfire_fhsz/fhsz_combined.geoparquet"
+        sha256: "37c620f471be8d9857d19ed89beea68db51dd9bb217fda143a7666b7d2aad99e"
+
+  ca_land_mask:
+    name: "California state boundary (Census TIGER)"
+    url: "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+    vintage: 2023
+    citation: >
+      U.S. Census Bureau (2023). 2023 Cartographic Boundary File:
+      States (1:500,000 scale).
+      https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html
+    download:
+      files:
+        - url: "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_state_500k.zip"
+          target: "data/interim/ca_land_mask/cb_2023_us_state_500k.zip"
+          unpack_to: "data/interim/ca_land_mask/raw/"
+          sha256: "4a9b4f5cf993cd23738ac49b58fbb556f1f097fcf5e404a9dc10348dd41f7432"
+      processor: ca_land_mask
+      processed:
+        # The processor filters the national states layer to STATEFP=='06'
+        # (California's FIPS code) and reprojects to EPSG:3310 (CA Albers,
+        # metres). Used by the wildfire near-field exposure to clip ring
+        # annuli to the land surface so coastal facilities do not have
+        # ocean inflating their ring denominators.
+        path: "data/interim/ca_land_mask/california.geoparquet"
+        sha256: "64dc791e5db6bd7100dd75fceff04e07fb6568521c4f71b25ee33efce44a2038"
+
+  census_tracts_2020:
+    name: "California census tracts, 2020 (Census TIGER/Line)"
+    url: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html"
+    vintage: 2020
+    citation: >
+      U.S. Census Bureau (2020). 2020 TIGER/Line Shapefiles: Census Tracts,
+      California. https://www2.census.gov/geo/tiger/TIGER2020/TRACT/
+    download:
+      files:
+        - url: "https://www2.census.gov/geo/tiger/TIGER2020/TRACT/tl_2020_06_tract.zip"
+          target: "data/interim/census_tracts_2020/tl_2020_06_tract.zip"
+          unpack_to: "data/interim/census_tracts_2020/raw/"
+          sha256: "eb070567eb8777ac78af73df80643b70168330d8bf8c67722fdfcc2519f08ced"
+      processor: census_tracts_2020
+      processed:
+        # The tract-surface unit of analysis (docs/methods/tract_surface.md
+        # section 1): 9,129 tracts, native NAD83 (EPSG:4269), with GEOID,
+        # county FIPS and Census land / water area.
+        path: "data/interim/census_tracts_2020/tracts.geoparquet"
+        sha256: "0e21a531bb22d7932a2e80a2c89b2dd9ace5a213f4ca53ab37f92958b81f427a"
+
+  census_blocks_2020:
+    name: "California census blocks with 2020 population (Census TIGER/Line)"
+    url: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html"
+    vintage: 2020
+    citation: >
+      U.S. Census Bureau (2020). 2020 TIGER/Line Shapefiles: 2020 Tabulation
+      (Census) Blocks, California, with P.L. 94-171 population (POP20).
+      https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/
+    download:
+      files:
+        - url: "https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_06_tabblock20.zip"
+          target: "data/interim/census_blocks_2020/tl_2020_06_tabblock20.zip"
+          unpack_to: "data/interim/census_blocks_2020/raw/"
+          sha256: "154ffb979e4d1f8cae4ff2676cbba9030ef39a92d4620644bc8aa7f7be2ad85f"
+      processor: census_blocks_2020
+      processed:
+        # 519,723 blocks; those with land or residents are kept (ALAND20 > 0
+        # or POP20 > 0; 71 water-only blocks hold 979 residents). Their
+        # population and land area are what the tract weights split across
+        # LOCA2 cells (tract_surface.md section 3). POP20 sums to 39,538,223.
+        path: "data/interim/census_blocks_2020/blocks.geoparquet"
+        sha256: "11715a79033815fc151f170b4e17fa9953592ac214babc02bd3312c223e6146a"
+
+  fema_nfhl:
+    name: "FEMA National Flood Hazard Layer"
+    url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer"
+    rest_service: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
+    vintage: 2025
+    citation: >
+      Federal Emergency Management Agency. National Flood Hazard Layer.
+      Public domain (US federal government work).
+    download:
+      # The full national NFHL is multi-GB; we filter to California's
+      # bbox and to Special Flood Hazard Areas only (SFHA_TF='T'),
+      # keeping the v0.1 flooding hazard's V/VE and A/AE indicators
+      # well-served while keeping the runtime parquet small. Layer 28
+      # is "Flood Hazard Zones" — the polygon layer we want.
+      files: []
+      processor: fema_nfhl
+      processor_config:
+        layer_url: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28"
+        bbox: [-124.5, 32.5, -114.0, 42.0]
+        where: "SFHA_TF='T'"
+        out_fields: "FLD_ZONE,FLD_AR_ID,STATIC_BFE"
+        # FEMA NFHL returns intermittent HTTP 500 at offset=1000 with
+        # page_size=1000 against the California bbox. Pagination by
+        # explicit OBJECTID batches succeeds reliably; the trade-off is
+        # more batches but each completes in a few seconds.
+        #
+        # Some SFHA polygons carry hundreds of thousands of vertices
+        # (e.g. OBJECTID 902813 ≈ 591k), so a batch can exceed FEMA's
+        # server-side response-serialisation limit and 500 deterministically
+        # even though each id serialises fine alone. The acquisition bisects
+        # such a batch down to single features (see geometry_precision_fallback
+        # below), so the run always completes regardless of page_size. We keep
+        # page_size at 100 (belt-and-suspenders) to make giant-polygon clusters
+        # landing in one batch less likely, which keeps bisecting rare.
+        page_size: 100
+        # When a batch still 500s after retries, bisect down to single
+        # features, retrying a lone giant at reduced coordinate precision
+        # (geometryPrecision) before, as a last resort, skipping and
+        # logging its OBJECTID. Set to null to disable the reduced-
+        # precision salvage and skip straight to logging.
+        geometry_precision_fallback: 4
+      processed:
+        path: "data/interim/fema_nfhl/nfhl_ca.geoparquet"
+        # sha256 is stamped after the first successful run. FEMA NFHL is
+        # published with vintages, so the bytes are stable *within* a
+        # vintage; a new vintage (different OBJECTID set / feature count)
+        # legitimately changes the hash — re-acquire with --force to
+        # re-stamp it. Any OBJECTIDs the acquisition had to skip are
+        # recorded in data/interim/fema_nfhl/skipped_objectids.json.
+        sha256: "b7208ea0975e0633349a5fc0e03acf69a3f995e695554e8337f838a1f9a20645"
+
+  usgs_nshm:
+    name: "USGS National Seismic Hazard Model"
+    url: "https://www.usgs.gov/programs/earthquake-hazards/national-seismic-hazard-model"
+    vintage: 2018
+    citation: >
+      Petersen, M.D., et al. (2020). The 2018 update of the US National Seismic
+      Hazard Model: Overview of model and implications. Earthquake Spectra 36(1),
+      5-41. Values as published by the USGS ASCE 7-22 design-parameter service,
+      which is built on the 2018 model.
+
+  usgs_landslide_susceptibility:
+    name: "USGS US Landslide Susceptibility Map"
+    url: "https://www.sciencebase.gov/catalog/item/65ccea5bd34ef4b119cb3bac"
+    vintage: 2024
+    citation: >
+      Mirus, B. B., Belair, G. M., Wood, N. J., Jones, J., Martinez, S. N.
+      (2024). Slope-Relief Threshold Landslide Susceptibility Models for
+      the United States and Puerto Rico. AGU Advances, 5(5).
+      https://doi.org/10.1029/2024AV001214
+
+  cgs_landslide_ms58:
+    name: "CGS Map Sheet 58 — Deep-Seated Landslide Susceptibility"
+    url: "https://gis-cnra.hub.arcgis.com/maps/cadoc::cgs-map-sheet-58-deep-seated-landslide-susceptibility"
+    rest_service: "https://gis.conservation.ca.gov/server/rest/services/CGS/MS58_LandslideSusceptibility_Classes/MapServer"
+    vintage: 2011
+    citation: >
+      California Geological Survey (2011). Map Sheet 58 — Susceptibility to
+      Deep-Seated Landslides in California. Methodology after
+      Wilson and Keefer (1985) and Ponti et al. (2008).
+    # No download: block — the raster is ~2 GB, far too large to ship as a
+    # build artefact for a portfolio-screening use case. The CgsLandslideSource
+    # adapter samples per-facility via the ArcGIS REST identify endpoint
+    # and JSON-caches the results under data/interim/cgs_landslide/.
+
+  cgs_tsunami:
+    name: "California Geological Survey Tsunami Hazard Areas"
+    url: "https://www.conservation.ca.gov/cgs/tsunami/maps"
+    rest_service: "https://services.gis.ca.gov/arcgis/rest/services/Oceans/Tsunami/MapServer"
+    vintage: 2022
+    citation: >
+      California Geological Survey. California Tsunami Hazard Areas (2022).
+      Statewide compilation produced collectively by tsunami modelers,
+      geologic hazard mapping scientists, and emergency-planning specialists
+      from CGS and the California Governor's Office of Emergency Services
+      (Cal OES).
+    download:
+      files:
+        # Canonical statewide shapefile bundle published by CGS at
+        # the 2022 Statewide Tsunami Hazard Area release. The ArcGIS
+        # REST mirror at services.gis.ca.gov/arcgis/.../Oceans/Tsunami
+        # publishes the same data but its largest counties (Mendocino,
+        # Marin, Sonoma) consistently fail to page through the
+        # FeatureServer so we use the canonical zip instead.
+        - url: "https://www.conservation.ca.gov/cgs/Documents/Publications/Tsunami-Maps/CGS_Tsunami_Hazard_Area_for_Emergency_Planning.zip"
+          target: "data/interim/cgs_tsunami/CGS_Tsunami_Hazard_Area_for_Emergency_Planning.zip"
+          unpack_to: "data/interim/cgs_tsunami/raw/"
+          sha256: "7ad4072b2a279b605ea082571e50fe8f115108b98899492595ad6ff26895e294"
+      processor: cgs_tsunami
+      processed:
+        # Reads the unpacked CA_Tsunami_Hazard_Area.shp, reprojects to
+        # EPSG:4326, and writes a GeoParquet keyed on (County, Evacuate,
+        # Label, geometry).
+        path: "data/interim/cgs_tsunami/tsunami_hazard_areas.geoparquet"
+        sha256: "4a1d347588897d45adb44ca5e244b17af04717040f79ca2f6fa38c8b753784e8"
+
+  noaa_slr_connected:
+    name: "NOAA Sea Level Rise Viewer — ocean-connected inundation extent (California)"
+    url: "https://coast.noaa.gov/slrdata/"
+    vintage: 2022
+    citation: >
+      NOAA Office for Coastal Management. Sea Level Rise Viewer: ocean-connected
+      inundation extent rasters, California regions, 10 ft above mean higher high
+      water. Produced from the NOAA Sea Level Rise Viewer digital elevation models
+      with local and regional tidal variability derived from VDatum.
+    # Used as the coastal-connectivity GATE for sea_level_rise, not as an
+    # inundation model. NOAA performs the hydrologic connectivity analysis
+    # itself -- the files are named connectRaster because they distinguish water
+    # that can reach a cell from low-lying ground that merely sits below a
+    # level. That is precisely the question the CA_TIDAL_COUNTIES allowlist
+    # proxied, answered by the agency that publishes the DEM.
+    #
+    # Only the 10 ft level is fetched, of the 21 published (0-10 ft in half-foot
+    # steps). The gate needs a superset: 10 ft above MHHW is roughly 12.5-14.5 ft
+    # above MSL in California, bracketing this framework's own 13.4 ft ceiling
+    # (OPC High 2100 + 6 ft surge). Lower levels would gate out facilities that
+    # the elevation comparison would have flagged. See
+    # docs/methods/sea_level_rise.md.
+    #
+    # ~393 MB across seven regions, comparable to the FEMA NFHL layer already
+    # carried. No processor: the rasters are sampled directly, because at ~3 m
+    # resolution a statewide vectorization would carry more vertices than the
+    # rasters carry pixels.
+    download:
+      files:
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_Catalina_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_Catalina_connectRaster_10_0.tif"
+          sha256: "b75ff8fa322b443eecf672a3b5967f504e3620bee0b4b21ac604874975bc128b"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_Central_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_Central_connectRaster_10_0.tif"
+          sha256: "1efd0180085166523c6c8ba829852d8c037c36a17a7e2c01af63ec8de26fbd49"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_Delta_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_Delta_connectRaster_10_0.tif"
+          sha256: "feb43d6bd96d50ccbb65ee87a8343427b40de1ae5242ccdd0294e012951a7551"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_North1_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_North1_connectRaster_10_0.tif"
+          sha256: "fbfa8ee664f53411042d32edbebaba92be91d67189d4b2c481a2b3a70212f080"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_North2_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_North2_connectRaster_10_0.tif"
+          sha256: "31421294de6dae79ae5170b558cffaf0a1105698732764cdf9c21ed3532b571a"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_SFBay_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_SFBay_connectRaster_10_0.tif"
+          sha256: "92c664d34c5084daf1b529cedf87f97bf4bb773deccf6ff7b0246c879274bb2a"
+        - url: "https://coast.noaa.gov/slrdata/Extent_Rasters/CA/CA_South_connectRaster_10_0.tif"
+          target: "data/interim/noaa_slr/CA_South_connectRaster_10_0.tif"
+          sha256: "da688e95cfc0746501c223d474ac14008ff9d19c9273efbdc4cddc5b5d0c0878"
+
+  opc_slr_guidance:
+    name: "California Ocean Protection Council State Sea-Level Rise Guidance"
+    url: "https://www.opc.ca.gov/2024/04/state-of-california-sea-level-rise-guidance-2024-science-and-policy-update/"
+    vintage: 2024
+    citation: >
+      California Ocean Protection Council (2024). State of California Sea-Level
+      Rise Guidance: 2024 Science and Policy Update.
+
+  our_coast_our_future:
+    name: "Our Coast, Our Future"
+    url: "https://ourcoastourfuture.org"
+    citation: >
+      Point Blue Conservation Science and USGS. Our Coast, Our Future (OCOF)
+      coastal flooding and erosion projections.
+
+  nidis_drought_portal:
+    name: "NIDIS Drought.gov"
+    url: "https://www.drought.gov"
+    citation: >
+      National Integrated Drought Information System. U.S. Drought Portal.
+
+  nominatim:
+    name: "OpenStreetMap Nominatim"
+    url: "https://nominatim.openstreetmap.org"
+    citation: >
+      OpenStreetMap contributors. Data © OpenStreetMap contributors,
+      available under the Open Database Licence.
+    usage_policy: "https://operations.osmfoundation.org/policies/nominatim/"
+
+  leed_v5:
+    name: "LEED v5 Climate Resilience Assessment (CR p1)"
+    url: "https://www.usgbc.org/resources/leed-v5-climate-resilience-assessment-template"
+    citation: >
+      U.S. Green Building Council. LEED v5 for Building Design and
+      Construction: Climate Resilience Assessment Template.
+
+  arup_taxonomy:
+    name: "Arup / AECOM / OFB Universal Taxonomy for Natural Hazard and Climate Risk and Resilience Assessments"
+    url: "https://www.arup.com/insights/universal-taxonomy-natural-hazard-climate-risk-resilience-assessments"
+    vintage: 2024
+    citation: >
+      Arup (2024). A Universal Taxonomy for Natural Hazard and Climate Risk
+      and Resilience Assessments.
+
+  jpmorgan_tipping_points:
+    name: "J.P. Morgan Tipping Points: Decision making under deep uncertainty"
+    vintage: 2026
+    citation: >
+      Kapnick, S. J.P. Morgan Climate Advisory (2026). Tipping Points:
+      Decision making under deep uncertainty.
+
+  dgs_spi:
+    name: "DGS Statewide Property Inventory"
+    url: "https://spigis.apps.dgs.ca.gov/"
+    service_url: "https://services8.arcgis.com/a4GMqC2tQHvYiVtK/arcgis/rest/services/SPIPublicMapViewer/FeatureServer"
+    vintage: "live (DGS publishes incremental updates daily-to-weekly)"
+    citation: >
+      California Department of General Services. Statewide Property
+      Inventory (SPI). Public ArcGIS REST FeatureServer at
+      services8.arcgis.com/a4GMqC2tQHvYiVtK/arcgis/rest/services/SPIPublicMapViewer.
+    layers:
+      structure: "FeatureServer/1 - every state-owned structure (~26,000 records)"
+      real_property: "FeatureServer/2 - parent parcels (~2,750 records)"
+      lease: "FeatureServer/0 - leased structures (~1,910 records)"
+    coverage: "California statewide, 107 agencies, 58 counties"
+    license: "Public; no auth, no API key. Read-only Query capability."
+    access: "cal_resilience.data_sources.dgs_spi.SpiSource"
+
+  cdec:
+    name: "California Data Exchange Center (CDEC) — operational reservoirs"
+    url: "https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet"
+    citation: >
+      California Department of Water Resources, California Data Exchange Center
+      (CDEC). Public operational reservoir data.
+    # Imported-water CONTEXT (v0.4, R9 #106): operational storage of the SWP/CVP
+    # reservoirs (Oroville, San Luis, Shasta, Folsom) behind a utility's
+    # unmodellable import fraction. Context only, NOT a projected score; SWP/CVP
+    # delivery allocation needs CalSim (out of scope, proposal 0007 deferral #4).
+    access: rest
+
+  usbr_rise:
+    name: "U.S. Bureau of Reclamation RISE — CVP reservoirs"
+    url: "https://data.usbr.gov/rise/api"
+    citation: >
+      U.S. Bureau of Reclamation. Reclamation Information Sharing Environment
+      (RISE) API. Public domain (US federal government work).
+    # Imported-water CONTEXT (v0.4, R9 #106): CVP reservoir operational storage
+    # (Shasta, Folsom, Millerton, New Melones) behind a utility's unmodellable
+    # CVP import fraction. Context only, NOT a projected score. REQUIRES the
+    # Accept: application/vnd.api+json header (plain application/json -> 406).
+    access: rest
+
+  nasa_power:
+    name: NASA POWER (Prediction of Worldwide Energy Resources)
+    url: https://power.larc.nasa.gov
+    citation: >
+      NASA Langley Research Center POWER Project. Prediction of Worldwide Energy
+      Resources. Meteorology from MERRA-2 (0.5 x 0.625 deg); solar from CERES
+      SYN1deg / GEWEX SRB / FLASHFlux (1.0 deg). Licensed CC BY 4.0.
+    access: anonymous S3 Zarr, us-west-2, no AWS account required
+    # NOT a scoring input. ~55 km meteorology and ~100 km solar against the
+    # ~3 km LOCA2 grid the framework scores on -- roughly 300x and 1000x
+    # coarser by area. Present as an independent cross-check of LOCA2's
+    # historical fields (#247) and to measure the FAO-56 10 m -> 2 m wind
+    # adjustment, which POWER can do because it publishes both WS10M and WS2M.
+    scoring_eligible: false

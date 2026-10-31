@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+title: >-
+  cal-resilience: climate and natural-hazard resilience screening for California
+  building portfolios
+message: >-
+  If you use this software or its published data products, please cite them using
+  the metadata below.
+type: software
+authors:
+  - name: cal-resilience
+contact:
+  - name: cal-resilience
+    email: calresilience@gmail.com
+repository-code: "https://github.com/cal-resilience/cal-resilience"
+license: BSD-3-Clause
+keywords:
+  - climate risk
+  - resilience screening
+  - California
+  - Cal-Adapt
+  - LOCA2-Hybrid
+  - CMIP6
+  - evapotranspiration
+  - EnergyPlus weather files
+references:
+  - type: dataset
+    title: "California Future Weather Library v0.1.1 (207 EPW files)"
+    authors:
+      - name: cal-resilience
+    doi: "10.5281/zenodo.21361854"
+    license: CC-BY-4.0
+    year: 2026
+  - type: dataset
+    title: >-
+      Projected reference evapotranspiration at CIMIS station locations
+      (California, LOCA2-Hybrid, ASCE-EWRI 2005)
+    authors:
+      - name: cal-resilience
+    doi: "10.5281/zenodo.22906386"
+    license: CC-BY-4.0
+    year: 2026

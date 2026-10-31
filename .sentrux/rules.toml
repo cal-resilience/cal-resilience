@@ -1,0 +1,207 @@
+# Sentrux architectural rules for cal-resilience.
+#
+# These constraints are checked by `sentrux check` (CLI) and the
+# `check_rules` MCP tool. They encode the import-graph subset of the
+# invariants in ARCHITECTURE.md so future PRs that
+# violate the design surface in CI rather than in code review.
+#
+# What is *not* expressible here:
+#   - "hazards must subclass HazardAssessor" — class hierarchy, not graph.
+#     Enforced by the assessor registry at runtime.
+#   - "hazards must never import climakitae" — external-package rule, not
+#     internal-graph. Enforced today by convention; ruff custom check
+#     would be a v0.1.x follow-up.
+#   - "config/thresholds.yaml is the only source of low/medium/high
+#     cutoffs" — content rule, not graph.
+#
+# What IS expressible: layer ordering between cal_resilience submodules,
+# explicit deny-edges between specific module pairs, structural caps.
+
+# ── Structural constraints ──
+[constraints]
+# Lock in what is currently true: no circular dependencies. Acyclicity
+# scored 10000/10000 in the 2026-05-01 baseline (`session_start`).
+max_cycles = 0
+min_acyclicity = 1.0
+
+# Quality regression guardrails — locks in the 2026-05-01 levels with
+# a safety margin so a future PR that meaningfully degrades the
+# import graph or modular structure trips CI rather than silently
+# eroding. Buffers chosen to absorb routine churn (added tests,
+# refactors that cross fewer-than-five module boundaries) without
+# false positives.
+#
+#   min_quality:    overall geometric mean of 5 root-cause scores.
+#                   Current 0.6447; gate at 0.60 = ~7% margin.
+#   min_modularity: weakest dimension today (228 of 299 imports
+#                   cross module boundaries — hazards each consuming
+#                   data_sources, config, portfolio is part of the
+#                   plugin design). Current 0.4379; gate at 0.40
+#                   = ~9% margin. A meaningful regression here would
+#                   indicate new tight coupling worth reviewing.
+#   max_upward_violations: locks in the clean layer hygiene we just
+#                   earned (0 violations after the 2026-05-01 layer
+#                   ordering fix). Future upward imports must be
+#                   carved into their own narrow layer in this file
+#                   before they merge.
+min_quality = 0.60
+min_modularity = 0.40
+max_upward_violations = 0
+
+# Allow large modules for now — the calibrated config + LEED scoring
+# files are intentionally long. Revisit in v0.1.x once the test
+# coverage push lands and refactoring opportunities surface.
+no_god_files = false
+
+
+# ── Layer hierarchy ──
+#
+# Sentrux convention: **lower `order` = higher in the stack** (presentation /
+# user-facing); **higher `order` = lower in the stack** (foundational /
+# infrastructure). The check enforces `from_ord > to_ord` ⇒ violation,
+# i.e. foundational layers cannot import from layers above them.
+#
+# The intent reflects the architecture in ARCHITECTURE.md
+# §1-§3, top-down:
+#
+#   cli           ← User-facing entry point (top of stack)
+#   pipeline      ← Top-level orchestrator
+#   scoring       ← LEED workbook builder; consumes hazards + portfolio
+#   analytics     ← Peer of scoring
+#   weather_files ← Cap-B EPW pipeline; consumes data_sources
+#   hazards       ← HazardAssessor subclasses
+#   tier2         ← FacilityDetail registry; peer of hazards
+#   data_sources  ← DataSource subclasses (Cal-Adapt, FEMA, USGS, ...)
+#   portfolio     ← Facility / Portfolio schema and loaders
+#   config        ← Pydantic config; no internal imports (bottom of stack)
+#
+# Two `portfolio/` files don't structurally belong to the foundational
+# portfolio layer and get carved out into their own narrow layers
+# (matched first via TOML ordering — sentrux's `find_layer` returns
+# the first matching glob):
+#
+# * `portfolio/detail.py` is a re-export shim for
+#   `cal_resilience.tier2.models.FacilityDetail`, kept so existing
+#   hazard signatures continue to work. It rides at the tier2 peer
+#   level (order 4) rather than at portfolio's order=6.
+#
+# * `portfolio/spi_loader.py` builds a `Portfolio` from the DGS SPI
+#   ArcGIS REST data source, so it depends structurally on the
+#   data_sources layer. It rides at order=5 alongside data_sources.
+
+[[layers]]
+name = "cli"
+paths = ["cal_resilience/cli.py", "cal_resilience/__main__.py"]
+order = 0
+
+[[layers]]
+name = "pipeline"
+paths = ["cal_resilience/pipeline.py"]
+order = 1
+
+[[layers]]
+name = "scoring"
+paths = ["cal_resilience/scoring/*"]
+order = 2
+
+[[layers]]
+name = "analytics"
+paths = ["cal_resilience/analytics/*"]
+order = 2
+
+[[layers]]
+name = "weather_library"
+paths = ["cal_resilience/weather_library/*"]
+order = 3
+
+[[layers]]
+name = "hazards"
+paths = ["cal_resilience/hazards/*"]
+order = 4
+
+[[layers]]
+name = "tier2"
+paths = ["cal_resilience/tier2/*"]
+order = 4
+
+# Carve-out: portfolio/detail.py re-exports tier2.models.FacilityDetail.
+# Placed BEFORE the broad portfolio/* glob so first-match wins.
+[[layers]]
+name = "portfolio_detail_shim"
+paths = ["cal_resilience/portfolio/detail.py"]
+order = 4
+
+# Carve-out: portfolio/spi_loader.py loads a Portfolio from a
+# DataSource (DGS SPI). It's structurally a data-source consumer.
+[[layers]]
+name = "portfolio_data_source_loaders"
+paths = ["cal_resilience/portfolio/spi_loader.py"]
+order = 5
+
+[[layers]]
+name = "data_sources"
+paths = ["cal_resilience/data_sources/*"]
+order = 5
+
+[[layers]]
+name = "portfolio"
+paths = ["cal_resilience/portfolio/*"]
+order = 6
+
+[[layers]]
+name = "config"
+paths = ["cal_resilience/config.py"]
+order = 7
+
+
+# ── Specific boundary rules ──
+#
+# Explicit deny-edges that are stronger than the layer hierarchy
+# alone. Every rule encodes a design choice from
+# ARCHITECTURE.md and breaking it should be a deliberate
+# architectural decision, not an accident.
+
+[[boundaries]]
+from = "cal_resilience/data_sources/*"
+to = "cal_resilience/hazards/*"
+reason = "Data sources are pluggable adapters; hazards consume them, never the reverse."
+
+[[boundaries]]
+from = "cal_resilience/data_sources/*"
+to = "cal_resilience/scoring/*"
+reason = "Data sources are foundational adapters; scoring consumes hazards (which consume data sources), not data sources directly."
+
+[[boundaries]]
+from = "cal_resilience/hazards/*"
+to = "cal_resilience/scoring/*"
+reason = "Hazards produce HazardResult; scoring aggregates HazardResults into the LEED workbook. Reverse direction would couple hazard logic to scoring layout."
+
+[[boundaries]]
+from = "cal_resilience/hazards/*"
+to = "cal_resilience/cli.py"
+reason = "Hazards must be invocable from any caller (CLI, notebook, Pipeline) without depending on the CLI surface."
+
+[[boundaries]]
+from = "cal_resilience/hazards/*"
+to = "cal_resilience/pipeline.py"
+reason = "Hazards must be reusable outside the Pipeline orchestrator."
+
+[[boundaries]]
+from = "cal_resilience/scoring/*"
+to = "cal_resilience/cli.py"
+reason = "Scoring is a library of workbook builders; the CLI is one of several callers."
+
+[[boundaries]]
+from = "cal_resilience/portfolio/schema.py"
+to = "cal_resilience/data_sources/*"
+reason = "The Facility / Portfolio schema is foundational; it must not depend on any data source. Loaders that bridge schema and data_sources live elsewhere in cal_resilience/portfolio/."
+
+[[boundaries]]
+from = "cal_resilience/weather_library/*"
+to = "cal_resilience/hazards/*"
+reason = "EPW generation (Capability B) and hazard assessment (Capability A) are peer capabilities that consume the same Cal-Adapt data; neither depends on the other."
+
+[[boundaries]]
+from = "cal_resilience/weather_library/*"
+to = "cal_resilience/scoring/*"
+reason = "EPW outputs are an end-product alongside the LEED workbook, not an input to it."

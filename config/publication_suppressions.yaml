@@ -1,0 +1,22 @@
+# Publication suppression list (proposal 0011, gate step 2).
+#
+# Before per-building results are published, the SPI publisher has a notice
+# period to name agencies or structure types that should not be shown building
+# by building. Each one named becomes a rule below, and
+# scripts/apply_publication_suppressions.py applies the list to every
+# per-building release file: CSVs, GeoJSON, workbook and run log.
+#
+# A withheld building is removed from every per-building output and is still
+# counted in county and statewide totals, which never identify a building.
+#
+# Match keys (all given keys must match; case-insensitive):
+#   agency, structure_type, real_property_number, bldg_id,
+#   agency_group (a banner from config/agency_groups.yaml, e.g. DSH, CDCR)
+# A rule that matches no SPI structure is an error.
+#
+# Example:
+#   rules:
+#     - match: {agency: "EXAMPLE AGENCY"}
+#       reason: "named by the publisher, notice of YYYY-MM-DD"
+
+rules: []

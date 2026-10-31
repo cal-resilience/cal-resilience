@@ -1,0 +1,303 @@
+# Roadmap
+
+This document describes cal-resilience's development trajectory: what is built and
+released, what is in flight, and the near-term milestones. It exists so that
+contributors, methodology reviewers, and external collaborators have clarity on the
+state of the framework and how work items depend on each other.
+
+Effort estimates are in contributor-weeks of focused work; calendar timing depends
+on contributor availability and is not committed here. Geographic expansion beyond
+California is scoped separately in
+[`ROADMAP_v2_v3_GEOGRAPHIC.md`](ROADMAP_v2_v3_GEOGRAPHIC.md); v0.x through v1.x
+remains California-only.
+
+## What cal-resilience is
+
+cal-resilience is an open-source California building-portfolio resilience screening
+framework. It produces LEED v5 climate-resilience workbook outputs for facility
+portfolios, with hazards covering temperature extremes, drought, wildfire, flooding,
+sea level rise, tsunami, landslides, high wind, and earthquake (wildfire smoke
+deferred). The methodology aligns with Arup's Universal Taxonomy for Natural Hazard
+and Climate Risk and Resilience Assessments at Risk Class 1 (basic risk screening)
+for portfolio screening and Risk Class 2 (enhanced risk assessment) for the Tier 2
+framework.
+
+The framework operates on California state-owned and -leased buildings via the DGS
+State Property Inventory (SPI) as the primary portfolio source. Any other portfolio
+can be supplied via `--portfolio <path>` (CSV / GeoJSON / XLSX / Parquet);
+judicial-branch facilities are reachable through SPI like any other agency
+(`--agency`). Climate data comes from Cal-Adapt's 5th Assessment LOCA2-Hybrid
+downscaling (1/32° ≈ 3 km) read directly from S3 (Architecture D).
+
+## Glossary
+
+**Pattern A — Continuous, ensemble-driven.** Hazards driven by per-GCM daily climate
+variables from the Cal-Adapt LOCA2-Hybrid 15-GCM ensemble. The ensemble structure is
+preserved through the whole pipeline (fetch → indicator → percentile reduction →
+categorical scoring), then a `robust`/`likely`/`contested` agreement label is
+computed from cross-GCM consensus. Reference: `extreme_heat.py`. Others: drought,
+extreme_cold, high_wind, plus the wildfire_smoke stub.
+
+**Pattern B — Deterministic, categorical.** Hazards from authoritative agency static
+layers — a geographic lookup returns a class or threshold-classified value, no
+ensemble. References: wildfire (CAL FIRE FHSZ), landslides (CGS Map Sheet 58),
+flooding (FEMA NFHL), earthquake (USGS NSHM 2018 PGA, via ASCE 7-22).
+
+**Pattern C — Deterministic, spatial (binary).** Single binary indicators per
+horizon. Same machinery as Pattern B with reduced output. References: tsunami,
+sea_level_rise.
+
+**Ensemble convention.** The standard bracket is 17/50/83 (primary) with a 5/95
+overlay, per [`methods/ensemble_handling.md`](methods/ensemble_handling.md). The
+choice of median vs 83rd percentile as the headline value is an open methodology
+question for the Phase C publication review.
+
+**Risk Class 1 / Class 2.** Arup taxonomy. Class 1 (basic screening) is the primary
+portfolio output; Class 2 (enhanced assessment) is the Tier 2 target.
+
+**Tier 2 framework.** Facility-specific assessment infrastructure at Risk Class 2 —
+building age, square footage, structure type, ownership, site elevation, and other
+characteristics beyond what location alone provides.
+
+**Capability A / Capability B** (proposal 0003 v2). **Capability B = California
+Future Weather Library** — published EPW files on Title 24 climate zones (released,
+see below). **Capability A = polygon-aware site screening** — v0.4 work; the
+point-based `screen-sites` prototype handles the practical case meanwhile.
+
+## Released
+
+The framework package is at **v0.1.0** and is feature-complete in `main`. Releases to
+date are published data artifacts and tagged statewide-run snapshots; the public
+source release is the next code milestone (see M2 below).
+
+**Hazard library + scoring (v0.1.0 scope).** Ten assessors across Patterns A/B/C:
+extreme_heat, extreme_cold, drought, high_wind (A); wildfire, landslides, flooding,
+earthquake (B); sea_level_rise, tsunami (C). LEED v5 workbook with low/medium/high
+scoring. Three horizons under SSP3-7.0. *(wildfire_smoke, the 11th hazard, remains a
+stub — see M6.)*
+
+**Tier 2 framework + LEED columns 5-7.** Schema, storage, registry, inference, and the
+detail-driven Sensitivity / Adaptive Capacity / Potential Impact columns derived from
+`FacilityDetail` records, with per-cell provenance/confidence badges. See
+[`methods/tier2_leed_columns.md`](methods/tier2_leed_columns.md).
+
+**SPI as primary portfolio** (proposal 0005). ~26,000 state structures, 107 agencies,
+`--agency`-first scoping with banner-aware resolution and an agency menu default. See
+[`methods/portfolio_sources.md`](methods/portfolio_sources.md).
+
+**Architecture D data acquisition.** Direct `xr.open_zarr` against `s3://cadcat/` at
+LOCA2-Hybrid native resolution, single-nearest-cell. climakitae 1.5.2 retained as the
+WRF/hourly fallback. See [`methods/cal_adapt_data_acquisition.md`](methods/cal_adapt_data_acquisition.md).
+
+**Portfolio analytics.** `analyze agency-dashboard` / `analyze portfolio-summary` /
+`analyze county-map` roll an assessed portfolio into per-hazard exposure
+distributions (never a composite score). See
+[`methods/portfolio_analytics.md`](methods/portfolio_analytics.md).
+
+**Site-screening prototype.** `screen-sites` ranks candidate sites by a transparent
+high-risk-flag tally (with `--rank-by <hazard>`), not a composite score. See
+[`methods/site_screening.md`](methods/site_screening.md).
+
+**California Future Weather Library (Capability B).** Published — `weather-library-v0.1.1`,
+207 EPWs (65 cities × 3 horizons × SSP3-7.0, plus Slate-C mid-century SSP2-4.5 / 5-8.5
+warming-level bridges), GitHub Release + **Zenodo DOI 10.5281/zenodo.21361854**
+(CC-BY-4.0). TMY-on-WRF via climakitae; 4-model median. See
+[`methods/tmy_methodology.md`](methods/tmy_methodology.md) and
+[`methods/weather_library_methodology.md`](methods/weather_library_methodology.md).
+
+**Projected reference-ETo library.** Published — `eto-library-v0.1.0`, daily ASCE-EWRI
+ETo at CIMIS station locations from LOCA2-Hybrid, GitHub Release + **Zenodo DOI
+10.5281/zenodo.22906386** (CC-BY-4.0). See
+[`methods/projected_eto_dataset.md`](methods/projected_eto_dataset.md).
+
+**Statewide-run snapshots.** Tagged full-state assessment runs (`statewide-run-011`,
+`statewide-run-014`) serve as empirical baselines and validation gates.
+
+**ETo driver-validation program.** A cross-check track validating the LOCA2 inputs to
+the projected-ETo chain against independent references: NASA POWER (temperature,
+solar, humidity, wind), then CIMIS **measured** station data as ground truth. The
+ground-truth attribution (109-station CIMIS run) **reversed** the earlier POWER-based
+reading — the FAO-56 10 m→2 m wind adjustment is accurate against measured 2 m wind
+(≈0% mean ETo effect), and the ETo high bias is instead a composite of warm, high-solar,
+and dry input biases. The memo errata are in
+[`methods/projected_eto_dataset.md`](methods/projected_eto_dataset.md) §1 and
+[`methods/nasa_power_assessment.md`](methods/nasa_power_assessment.md), with
+per-hazard exposure in [`methods/loca2_bias_exposure.md`](methods/loca2_bias_exposure.md).
+Follow-ups remain as a validation backlog (see below).
+
+**Water-supply drought (in flight).** A source-attributed water-supply drought hazard
+parallel to SPEI-12, built on Cal-Adapt Noah-MP basin runoff, SWRCB SABL service
+areas, and a curated UWMP source-basin map (proposal 0007). The v0.3 methodology
+(Block 9 verdicts, B2 share-weighted combination, SGMA groundwater band) has landed in
+[`methods/water_supply_drought.md`](methods/water_supply_drought.md) and
+[`methods/water_supply_drought_calibration.md`](methods/water_supply_drought_calibration.md);
+refinement continues (proposal 0008, M3 below).
+
+## Near-term milestones
+
+The milestones below are in execution order. The public source release (**M2**) is
+deliberately **gated on M1**: the drought column must rank correctly before the
+framework goes public, so the first published statewide assessment carries a working
+drought index rather than a saturated one. Remaining milestones are prioritized by
+value to the core product and by what unblocks external accountability. Versions are
+used loosely; the package is v0.1.0 and the source release coincides with M2.
+
+### M1 — Restore ranking discrimination (gate for the public release)
+
+The drought column once returned `high` for every California facility (dev#248),
+collapsing the site-screening tally to ~3 effective values across 26,206 facilities
+(dev#253). The dev#275 recalibration (SPEI cutoff −2.0, horizon-fraction thresholds 0.50 /
+0.85) resolved the saturation **operationally** — run 014 reports 2,865 `low` / 10,680
+`medium` / 12,661 `high`, with the 1961–1990 baseline still 100% `low`. This milestone
+converts that provisional fix into a **defensible** one before the public release:
+decide whether the primary drought indicator is Hargreaves-Samani PET at the −2.0 cutoff
+(status quo, fitted thresholds) or Penman-Monteith PET at the standard −1.0 cutoff
+(literature-preferred; PM validated against CIMIS this cycle), using the existing
+`diagnose_pm_vs_hargreaves` comparison; confirm the site-screening tally recovered
+(dev#253); add the continuous-SPEI presentation layer (dev#248); and re-run and publish the
+statewide assessment. The PM comparison requires a statewide prefetch of
+`rsds`/`hursmin`/`hursmax`/`wspeed` (EC2) — the Hargreaves inputs alone are cached today.
+
+**Status:** a units defect (dev#383) invalidated the drought column of runs 012–016:
+precipitation entered SPEI 86,400× too small. Fixed in dev#384; re-swept on corrected
+values ([run 019](prototype_runs/019_drought_resweep.md)): **cutoff −1.5, bands
+0.13 / 0.27**, Hargreaves still primary on ensemble grounds (15 GCMs against
+Penman-Monteith's 8–9). Ensemble weighting (dev#355) and the coordinate check (dev#353)
+are fixed. **statewide-run-018 is the current statewide run**
+([run 022 memo](prototype_runs/022_statewide_run_018.md)): drought as in run-017
+([run 020 memo](prototype_runs/020_statewide_run_017.md)), building-scale (0–500 m)
+wildfire exposure in place of the 0–20 km rings, and pinned input layers. Runs 015–017
+are superseded for wildfire, and 015 and 016 for drought. Remaining: publish it (GitHub Release +
+Zenodo DOI after the three-week DGS notice period, proposal 0011), then the presentation layer. Gates M2. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
+**Research:** dev#1 (SPEI goodness-of-fit), dev#3 (SSP3-7.0 threshold cross-validation).
+
+### M2 — Public source release (gated on M1)
+
+Flip the repository to public and cut the v0.1.0 source release. Repository hygiene is
+complete (secret scan clean across history, no private working-dir references,
+SECURITY.md + CITATION.cff present, stale branches removed) — but the launch is held
+until M1 lands so the public release ranks correctly. Post-flip: add the now-public
+repository URL as a related identifier to both Zenodo records (metadata edit, DOIs
+unchanged), and publish the corrected statewide assessment (below).
+
+**Status:** hygiene ready; held pending M1. **Effort:** <1 week once M1 lands.
+
+### M3 — Water-supply refinement (largest active workstream)
+
+Proposal 0008. Resolve the method/documentation divergence in dev#250 (the shipped column
+is ~81% SGMA groundwater band rather than the documented B2 method), close the coverage
+gaps in dev#277/dev#279 (~14.7k facilities across unmapped PWSIDs), and fix the statewide
+prefetch out-of-memory that blocks full-state runs (dev#266). Share-provenance and honest
+coverage surfacing are part of the same track.
+
+**Status:** in flight. **Effort:** 4-6 contributor-weeks.
+
+### M4 — Dual-path cloud architecture (reproducibility)
+
+The EC2 (us-west-2) path is operational and in use for statewide and large-basin runs.
+This milestone adds the SageMaker Studio Lab path (free, zero-AWS-account, ~99% of
+agencies), cell-deduplication review (1,528 unique cells across 26,152 facilities), a
+Docker image at GHCR, and `--cloud-path` ergonomics. The OOM fix (dev#266) lives here too.
+Makes statewide runs reproducible for external reviewers — a Phase C enabler. See
+[`cloud_architecture.md`](cloud_architecture.md).
+
+**Status:** EC2 path done; Studio Lab + Docker + dedup queued. **Effort:** 1-2
+contributor-weeks.
+
+### M5 — Phase C publication (external accountability)
+
+Proposal 0004, four parallel tracks: (1) **methods review** — six items including the
+GCM ensemble strategy (median vs 83rd), threshold calibration, site-screening
+confidence convention, EPW aggregation, and tipping-point treatment; (2) **crosswalk
+validation** against the CDCR 2023 and DSH 2024-25 roadmaps; (3) **LA County pilot**
+(reference facilities through the full hazard library + `screen-sites` + Future Weather
+Library EPWs); (4) **preprint** (EarthArXiv → target journal). The public launch (M2)
+and the ETo ground-truth rigor are direct inputs.
+
+**Status:** drafted. **Effort:** 10-14 contributor-weeks, splittable across tracks.
+**Prerequisite:** methods-review track gates the others.
+
+### M6 — wildfire_smoke, the eleventh hazard
+
+Cal-Adapt carries no PM2.5/smoke variables, so external integration is required. Block 8
+research scopes three options: (A) external PM2.5 dataset, (B) fire-weather/activity
+proxy, (C) statistical-spatial model. Implementation follows the Block 8 verdict.
+
+**Status:** stub in place; Block 8 prompt drafted, not yet run. **Effort:** 2-4
+contributor-weeks after the research decision.
+
+## v0.4+ — Generalization
+
+The framework's "production-ready" sequence, after the near-term milestones.
+
+- **Capability A — polygon-aware site screening** (proposal 0003 v2). Pattern A
+  centroid/aggregation options, Pattern B/C percentage-in-hazard-zone semantics, and
+  per-facility footprint analysis via Microsoft Building Footprints (~130M California
+  polygons, CC-BY). Depends on M3/M4 infrastructure and `screen-sites` user feedback.
+  Effort: 4-6 weeks.
+- **Polygon-aware SPI via MBF** (proposal 0006 capability 5). Match SPI points to MBF
+  polygons for sub-grid-cell Pattern B/C assessment. Effort: 2-3 weeks.
+- **SPI extensions** (proposal 0006). Tier 2 enrichment from SPI metadata (capability
+  3) remaining; agency aliases + cross-portfolio comparison + analytics first-landing
+  already shipped.
+- **Other agency portfolios** — CDCR, DSH, Caltrans, UC/CSU/CCC — via published lists
+  or contributor submission. Effort: 2-4 weeks each.
+- **XMY (Extreme Meteorological Year)** — integrate when Cal-Adapt ships XMY files.
+- **Belcher morphing for non-California portfolios** — reference: `epwshiftr`. Deferred.
+- **R port of the EPW reader/writer** — for R-based methodology reviewers. Deferred.
+
+## Methodology research backlog
+
+Research follows its own pace and informs implementation in a specific milestone.
+
+**Live research issues:** dev#1 SPEI distribution goodness-of-fit (→ M1); dev#2 CMIP5-vs-CMIP6
+heat comparison (→ M5 crosswalk); dev#3 SSP3-7.0 threshold cross-validation (→ M1); dev#4 WRF
+bias documentation; dev#5 LEED v5 case-study compilation; dev#6 optional SPI alongside SPEI.
+
+**Queued research blocks:** Block 8 — wildfire-smoke architecture (→ M6, prompt drafted);
+Block 11 — composite scoring for site selection (→ v0.4 Capability A). *Block 9 (water
+supply) is complete — verdicts landed in the water-supply calibration memo.*
+
+**ETo driver-validation follow-ups (validation backlog):** dev#341 reconcile the ETo
+high-bias magnitude (+5.5% matched annual vs +11.8% daily-mean); dev#338 HRRR 3 km
+resolution-matched solar/RH cross-check; dev#339 MRMS/IMERG observational ground truth for
+the LOCA2 frontal/atmospheric-river precip low bias; dev#334 multi-model NEX-GDDP projected-
+rsds cross-check. All validation-track, not scoring inputs.
+
+**Open architectural questions:** GCM ensemble headline (median vs 83rd); Pattern A
+polygon aggregation; Pattern B/C polygon overlap semantics; Class 0 vs Class 1 boundary;
+tipping-point treatment. The M5 methods-review track produces formal verdicts for the
+ensemble and tipping-point questions.
+
+## External engagement
+
+Engagement is documented at the institutional level.
+
+- **Cal-Adapt** — primary data source (Architecture D reads its S3 bucket); TMY/EPW
+  methodology mirrors its TMY3-equivalent approach; EPW-output methodology review by a
+  Cal-Adapt collaborating co-author.
+- **DWR CIMIS** — the station network behind the projected-ETo library and its
+  ground-truth validation.
+- **Arup** — the Universal Taxonomy the scoring maps to; review sought for LEED v5
+  threshold calibration in Phase C.
+- **Yale** — climate-science methodology review for Phase C (the six methods-review
+  items).
+- **USF** — opportunistic, item-specific regional methodology review (coastal/urban
+  microclimate).
+- **LEED v5 / USGBC** — standards alignment for the resilience credit category.
+
+## Cross-reference index
+
+- Proposals: [`proposals/`](proposals/) — 0003 v2 (Future Weather Library + Capability
+  A), 0004 (Phase C publication), 0005 (SPI repositioning), 0006 (SPI extensions), 0007
+  (water supply), 0008 (water-supply refinement), 0009 (surface-source crosswalk), 0010
+  (drought ranking / PET-method defensibility, M1).
+- Cloud architecture: [`cloud_architecture.md`](cloud_architecture.md).
+- Methods: [`methods/`](methods/) — per-hazard methodology, the operative source of
+  truth for every methodological decision.
+- Geographic expansion: [`ROADMAP_v2_v3_GEOGRAPHIC.md`](ROADMAP_v2_v3_GEOGRAPHIC.md).
+
+This roadmap is updated alongside major changes. Between updates, work items move
+through their statuses as implementation lands. For questions about a roadmap item or a
+methodology-research opportunity, open a repository issue; external methodology
+collaboration is welcomed.

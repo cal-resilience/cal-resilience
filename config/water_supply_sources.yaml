@@ -1,0 +1,3782 @@
+# California public water system (PWSID) -> Noah-MP source-basin mapping.
+#
+# The second link in the water-supply attribution chain:
+#   facility (lat,lon) --SABL--> PWSID --THIS FILE--> source basin(s) --Noah-MP--> drought
+#
+# There is no statewide structured PWSID->basin dataset; this mapping is
+# assembled by hand from each utility's Urban Water Management Plan (UWMP).
+# Each entry cites its `uwmp_reference` so any row is independently verifiable
+# (issue R3, #93). This is the substantive v0.3 data-assembly task.
+#
+# ---------------------------------------------------------------------------
+# ATTRIBUTION METHOD = "B2" (expected-impact; see docs/methods/water_supply_
+# drought.md and issue R5, #95).
+#
+# The hazard scores drought as a fraction of *total* supply:
+#     expected_deficit_total = Σ over MODELLED basins ( share_b × deficit_b )
+# The `share`s are therefore load-bearing weights on total supply, NOT
+# tie-breakers. Imported/unmodellable supply (Colorado River, State Water
+# Project — Noah-MP does not model these) is listed with `modelled: false`:
+# it is kept for the share accounting and surfaced as an explicit
+# `unassessed_fraction`, but excluded from scoring. The score is a LOWER BOUND
+# on true total risk. Shares are NOT renormalized within the modelled fraction.
+#
+# Groundwater supply is neither a surface Noah-MP basin nor an unassessable
+# import: flag it `kind: groundwater` (with `modelled: false`) and set `basin` to
+# its DWR Bulletin 118 basin number (e.g. "5-022.01"). It is assessed by the
+# parallel DWR SGMA branch (a current-sustainability band, never folded into the
+# B2 runoff sum — calibration memo Q9.6) and tracked in its own
+# `groundwater_fraction`, separate from `unassessed_fraction`.
+#
+# Schema per PWSID:
+#   utility_name:      human-readable system name
+#   sources:           list of {basin, share, modelled, kind?}
+#                      - basin:    a Noah-MP GageID (surface) / a B118 basin
+#                                  number (groundwater) / an import label like
+#                                  "Colorado" / "SWP"
+#                      - share:    fraction of total supply in [0,1];
+#                                  ALL shares (surface + groundwater + imports)
+#                                  must sum to 1.0
+#                      - modelled: true if `basin` is one of the 142 Noah-MP
+#                                  GageIDs and should be scored by B2
+#                      - kind:     surface | groundwater | import (optional;
+#                                  defaults to surface when modelled, else import.
+#                                  groundwater must be modelled: false)
+#   uwmp_reference:    the specific UWMP section the shares are drawn from
+#   source_mix_caveat: one-line human summary of covered vs uncovered supply
+#
+# ---------------------------------------------------------------------------
+# STATUS: PILOT SEED. The three canonical cases below are grounded in GageIDs
+# verified against Summarized_Basins (issues R1/R2, #91/#92); the PWSIDs are
+# verified via a live SABL /query point-in-polygon at each city (2026-07-24,
+# issue R7/#97). The allocation SHARES remain provisional pending per-UWMP
+# review (R3, #93) — and, per SWRCB eAR production-by-source data, can be
+# cross-checked against reported groundwater/surface/purchased volume splits.
+# Scaling to the full ~50-80-PWS portfolio happens under R3.
+# ---------------------------------------------------------------------------
+
+# --- SFPUC: snow-fed, effectively single-source (Hetch Hetchy / Tuolumne) ---
+CA3810011:  # verified via SABL /query — SFPUC CITY DISTRIBUTION DIVISION
+  utility_name: "City and County of San Francisco - SFPUC"
+  sources:
+    - {basin: "TLG", share: 0.97, modelled: true}   # Tuolumne @ La Grange (Hetch Hetchy); KGE 0.81
+    - {basin: "SF Bay Area local", share: 0.03, modelled: false}  # local watersheds; not a Noah-MP basin
+  uwmp_reference: "SFPUC 2020 UWMP, Section 6.2 (Regional Water System supply)"
+  source_mix_caveat: "~97% Hetch Hetchy/Tuolumne (modelled); ~3% local Bay Area (unassessed)"
+
+# --- LADWP: multi-source; Owens covered, Colorado + SWP imports unassessed ---
+CA1910067:  # verified via SABL /query — LOS ANGELES-CITY, DEPT. OF WATER & POWER
+  utility_name: "Los Angeles Department of Water and Power"
+  sources:
+    # Owens Valley aqueduct ~40% of supply, represented by two calibrated Owens
+    # headwater reaches (even split, provisional). The Owens supply is a cluster
+    # of Mtn* subbasins; the exact reach weighting is an R3/R5 refinement.
+    - {basin: "MtnBishop", share: 0.20, modelled: true}    # KGE 0.74
+    - {basin: "MtnBigPine", share: 0.20, modelled: true}   # KGE 0.57
+    - {basin: "Colorado", share: 0.30, modelled: false}    # MWD Colorado River import — unassessed
+    - {basin: "SWP", share: 0.30, modelled: false}         # State Water Project import — unassessed
+  uwmp_reference: "LADWP 2020 UWMP, Section 3 (Water Supply)"
+  source_mix_caveat: "~40% Owens Valley aqueduct (modelled); ~60% Colorado + SWP imports (unassessed)"
+
+# --- City of Sacramento: American River (the canonical SPEI-blind-spot case) ---
+CA3410020:  # verified via SABL /query — CITY OF SACRAMENTO MAIN
+  utility_name: "City of Sacramento"
+  sources:
+    - {basin: "FOL", share: 1.0, modelled: true}  # American River @ Folsom; KGE 0.77
+  uwmp_reference: "City of Sacramento 2020 UWMP, Section 6 (surface water rights)"
+  source_mix_caveat: "American River (Folsom) modelled; Sacramento River co-supply is an R3 refinement"
+
+# --- Auto-promoted groundwater-primary batch (231 utilities; provisional, R3 #93; see scripts/promote_water_supply_batch.py) ---
+CA0110001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 2-009.01
+    kind: groundwater
+    modelled: false
+    share: 0.3698
+  - basin: SWP Supplies (including previously banked SWP supplies from Semitropic)
+      Used at District Facilities
+    kind: import
+    modelled: false
+    share: 0.2974
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2008
+  - basin: SFPUC
+    kind: import
+    modelled: false
+    share: 0.132
+  utility_name: Alameda County Water District
+CA0410002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.57
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Chico District
+CA0710009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.19
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Discovery Bay Community Services District
+CA0810001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 1-001
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Crescent City
+CA1010001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 0.9579
+  - basin: For recharge only; no potable application
+    kind: import
+    modelled: false
+    share: 0.0421
+  utility_name: Bakman Water Company
+CA1010003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 0.5496
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.4332
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0172
+  utility_name: Clovis  City Of
+CA1010007:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 0.6518
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.3247
+  - basin: See Note 3
+    kind: import
+    modelled: false
+    share: 0.0235
+  utility_name: Fresno  City Of
+CA1010018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Kerman  City Of
+CA1010019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Kingsburg  City Of
+CA1010024:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Selma
+CA1010027:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Reedley  City Of
+CA1110002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.51
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Chico District
+CA1110003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.52
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Willows
+CA1210006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 1-010
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Fortuna  City Of
+CA1500333:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-046
+    kind: groundwater
+    modelled: false
+    share: 0.7985
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2015
+  utility_name: California Water Service Company Antelope Valley
+CA1510001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Arvin Community Service District
+CA1510003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.6067
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2271
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1662
+  utility_name: California Water Service Company Bakersfield
+CA1510012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.8085
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1915
+  utility_name: Lamont Public Utility District
+CA1510017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-054
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Indian Wells Valley Water District
+CA1510018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-044
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Rosamond Community Service District
+CA1510019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Shafter  City Of
+CA1510020:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-028
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Tehachapi  City Of
+CA1510021:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.7247
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2753
+  utility_name: Wasco  City Of
+CA1510022:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.6048
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.3333
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0619
+  utility_name: West Kern Water District
+CA1510026:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-025
+    kind: groundwater
+    modelled: false
+    share: 0.7791
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.2209
+  utility_name: California Water Service Company Kern River Valley
+CA1510029:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Vaughn Water Company
+CA1510031:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.863
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1166
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0204
+  utility_name: Bakersfield  City Of
+CA1510032:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-046
+    kind: groundwater
+    modelled: false
+    share: 0.7166
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1577
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1257
+  utility_name: California City
+CA1510043:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-025
+    kind: groundwater
+    modelled: false
+    share: 0.7791
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.2209
+  utility_name: California Water Service Company Kern River Valley
+CA1510045:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-028
+    kind: groundwater
+    modelled: false
+    share: 0.8876
+  - basin: Conjunctive Use through groundwater recharge
+    kind: import
+    modelled: false
+    share: 0.1124
+  utility_name: Golden Hills Community Services District
+CA1510049:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-025
+    kind: groundwater
+    modelled: false
+    share: 0.7791
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.2209
+  utility_name: California Water Service Company Kern River Valley
+CA1510055:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.14
+    kind: groundwater
+    modelled: false
+    share: 0.6067
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2271
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1662
+  utility_name: California Water Service Company Bakersfield
+CA1610003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.12
+    kind: groundwater
+    modelled: false
+    share: 0.7007
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2993
+  utility_name: Hanford  City Of
+CA1610004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.12
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Corcoran  City Of
+CA1910001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.728
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.272
+  utility_name: Alhambra  City Of
+CA1910003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Arcadia  City Of
+CA1910004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.9821
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0179
+  utility_name: Golden State Water Company - Artesia
+CA1910007:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.7242
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.2758
+  utility_name: Azusa Light and Water
+CA1910009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.9851
+  - basin: CIC
+    kind: import
+    modelled: false
+    share: 0.0149
+  utility_name: Valley County Water District
+CA1910010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-044
+    kind: groundwater
+    modelled: false
+    share: 0.7985
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2015
+  utility_name: California Water Service Company Antelope Valley
+CA1910011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.9734
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0266
+  utility_name: Golden State Water Company - Bell-Bell Gardens
+CA1910013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.7064
+  - basin: Purchased and Leased Groundwater
+    kind: import
+    modelled: false
+    share: 0.2696
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.024
+  utility_name: Bellflower - Somerset Mutual Water Company
+CA1910019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.7234
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2163
+  - basin: CBMWD
+    kind: import
+    modelled: false
+    share: 0.0603
+  utility_name: Cerritos  City Of
+CA1910024:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.5654
+  - basin: Three Valleys Municipal Water District
+    kind: import
+    modelled: false
+    share: 0.4346
+  utility_name: Golden State Water Company - Claremont
+CA1910026:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.8992
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1008
+  utility_name: Compton  City Of
+CA1910028:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-012
+    kind: groundwater
+    modelled: false
+    share: 0.5215
+  - basin: from FMWD
+    kind: import
+    modelled: false
+    share: 0.4785
+  utility_name: Crescenta Valley Community Water District
+CA1910036:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.6288
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.3712
+  utility_name: California Water Service Company East Los Angeles
+CA1910038:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: El Monte  City Of
+CA1910044:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.7467
+  - basin: Three Valleys Municipal Water District
+    kind: import
+    modelled: false
+    share: 0.2467
+  - basin: Covina Irrigating Company
+    kind: import
+    modelled: false
+    share: 0.0066
+  utility_name: Glendora  City Of
+CA1910049:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.7145
+  - basin: CBMWD
+    kind: import
+    modelled: false
+    share: 0.274
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0115
+  utility_name: Huntington Park  City Of
+CA1910052:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.9066
+  - basin: SM-MWD
+    kind: import
+    modelled: false
+    share: 0.0563
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0247
+  - basin: Baldwin Hills -WBMWD
+    kind: import
+    modelled: false
+    share: 0.0124
+  utility_name: California American Water Company - Los Angeles Division
+CA1910059:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.6968
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.3032
+  utility_name: Suburban Water Systems - Whittier/La Mirada
+CA1910063:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-023
+    kind: groundwater
+    modelled: false
+    share: 0.8568
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1432
+  utility_name: Lincoln Avenue Water Company
+CA1910077:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.8242
+  - basin: Central Basin Municipal Water District
+    kind: import
+    modelled: false
+    share: 0.1758
+  utility_name: Golden State Water Company - Florence Graham
+CA1910079:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.9818
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0182
+  utility_name: Lynwood  City Of
+CA1910090:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Monrovia  City Of
+CA1910091:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Montebello Land And Water Company
+CA1910101:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Orchard Dale Water District
+CA1910102:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-044
+    kind: groundwater
+    modelled: false
+    share: 0.6364
+  - basin: State Water Project
+    kind: import
+    modelled: false
+    share: 0.3295
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0284
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0057
+  utility_name: Palmdale Water District
+CA1910105:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.8648
+  - basin: State Water Project and Colorado River
+    kind: import
+    modelled: false
+    share: 0.085
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0502
+  utility_name: Paramount  City Of
+CA1910125:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.986
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.014
+  utility_name: Pico Water District
+CA1910126:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.6362
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.163
+  - basin: TVMWD & MWD
+    kind: import
+    modelled: false
+    share: 0.1618
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.039
+  utility_name: Pomona  City Of
+CA1910139:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.9066
+  - basin: SM-MWD
+    kind: import
+    modelled: false
+    share: 0.0563
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0247
+  - basin: Baldwin Hills -WBMWD
+    kind: import
+    modelled: false
+    share: 0.0124
+  utility_name: California American Water Company - Los Angeles Division
+CA1910140:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-023
+    kind: groundwater
+    modelled: false
+    share: 0.9495
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0505
+  utility_name: Rubio Canyon Land And Water Association
+CA1910143:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-012
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: San Fernando  City Of
+CA1910144:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: San Gabriel County Water District
+CA1910146:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.01
+    kind: groundwater
+    modelled: false
+    share: 0.7166
+  - basin: From MWD
+    kind: import
+    modelled: false
+    share: 0.2767
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0067
+  utility_name: Santa Monica  City Of
+CA1910152:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: South Gate  City Of
+CA1910154:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.9624
+  - basin: MWD USG-2
+    kind: import
+    modelled: false
+    share: 0.0376
+  utility_name: South Pasadena  City Of
+CA1910157:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Sunny Slope Water Company
+CA1910167:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.7975
+  - basin: CBMWD
+    kind: import
+    modelled: false
+    share: 0.1023
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1002
+  utility_name: Vernon  City Of
+CA1910174:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.6968
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.3032
+  utility_name: Suburban Water Systems - Whittier/La Mirada
+CA1910179:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-012
+    kind: groundwater
+    modelled: false
+    share: 0.4135
+  - basin: MWD untreated water for replenishment or LA exchange
+    kind: import
+    modelled: false
+    share: 0.2957
+  - basin: MWD treated water
+    kind: import
+    modelled: false
+    share: 0.1917
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0991
+  utility_name: Burbank  City Of
+CA1910186:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.9066
+  - basin: SM-MWD
+    kind: import
+    modelled: false
+    share: 0.0563
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0247
+  - basin: Baldwin Hills -WBMWD
+    kind: import
+    modelled: false
+    share: 0.0124
+  utility_name: California American Water Company - Los Angeles Division
+CA1910212:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Golden State Water Company - South Arcadia
+CA1910223:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-013
+    kind: groundwater
+    modelled: false
+    share: 0.9941
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0059
+  utility_name: Golden State Water Company - South San Gabriel
+CA1910239:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.9291
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0709
+  utility_name: Lakewood  City Of
+CA1910242:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-044
+    kind: groundwater
+    modelled: false
+    share: 0.7985
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2015
+  utility_name: California Water Service Company Antelope Valley
+CA1910243:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-044
+    kind: groundwater
+    modelled: false
+    share: 0.7985
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.2015
+  utility_name: California Water Service Company Antelope Valley
+CA2010001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.05
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Chowchilla, City of Water Department
+CA2010002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.06
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Madera  City Of
+CA2410004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Livingston  City Of
+CA2410005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.07
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Los Banos  City Of
+CA2410009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.04
+    kind: groundwater
+    modelled: false
+    share: 0.7851
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2149
+  utility_name: Merced  City Of
+CA2701202:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.01
+    kind: groundwater
+    modelled: false
+    share: 0.9799
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0201
+  utility_name: California American Water Company - Monterey District
+CA2702004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.09
+    kind: groundwater
+    modelled: false
+    share: 0.9799
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0201
+  utility_name: California American Water Company - Monterey District
+CA2710006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.10
+    kind: groundwater
+    modelled: false
+    share: 0.9799
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0201
+  utility_name: California American Water Company - Monterey District
+CA2710008:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Greenfield  City Of
+CA2710009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.05
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company King City
+CA2710010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.02
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Salinas District
+CA2710011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Soledad  City Of
+CA2710012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Salinas District
+CA2710013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-002.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Salinas District
+CA2710017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.10
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Marina Coast Water District
+CA2710019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Salinas District
+CA2710021:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-004.10
+    kind: groundwater
+    modelled: false
+    share: 0.9799
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0201
+  utility_name: California American Water Company - Monterey District
+CA2910003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-067
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Truckee - Donner Public Utilities District
+CA3010001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7573
+  - basin: Metropolitan
+    kind: import
+    modelled: false
+    share: 0.2427
+  utility_name: Anaheim  City Of
+CA3010003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7304
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2696
+  utility_name: Buena Park  City Of
+CA3010004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.9357
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0643
+  utility_name: Mesa Water District
+CA3010010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.6954
+  - basin: Metropolitan
+    kind: import
+    modelled: false
+    share: 0.3046
+  utility_name: Fullerton  City Of
+CA3010022:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.9913
+  - basin: Municipal Water District of Orange County
+    kind: import
+    modelled: false
+    share: 0.0087
+  utility_name: Golden State Water Company - West Orange
+CA3010027:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7113
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2274
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0613
+  utility_name: Orange  City Of
+CA3010035:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.524
+  - basin: Municipal Water District of Orange County
+    kind: import
+    modelled: false
+    share: 0.476
+  utility_name: Golden State Water Company - Placentia
+CA3010037:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7171
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2829
+  utility_name: Yorba Linda Water District
+CA3010038:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.712
+  - basin: Metropolitan
+    kind: import
+    modelled: false
+    share: 0.2785
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0095
+  utility_name: Santa Ana  City Of
+CA3010041:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7765
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2235
+  utility_name: Seal Beach  City Of
+CA3010046:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7378
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2622
+  utility_name: Tustin  City Of
+CA3010053:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7165
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2835
+  utility_name: Huntington Beach  City Of
+CA3010062:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7239
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2761
+  utility_name: Garden Grove  City Of
+CA3010064:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.7203
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2797
+  utility_name: Westminster  City Of
+CA3010069:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.6312
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.243
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1258
+  utility_name: Fountain Valley  City Of
+CA3010092:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-001
+    kind: groundwater
+    modelled: false
+    share: 0.5339
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2401
+  - basin: MWD
+    kind: import
+    modelled: false
+    share: 0.1963
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0297
+  utility_name: Irvine Ranch Water District
+CA3010100:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-011.04
+    kind: groundwater
+    modelled: false
+    share: 0.7222
+  - basin: MWDOC
+    kind: import
+    modelled: false
+    share: 0.2778
+  utility_name: La Palma  City Of
+CA3110010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-005.02
+    kind: groundwater
+    modelled: false
+    share: 0.9491
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0419
+  - basin: Squaw Valley PSD
+    kind: import
+    modelled: false
+    share: 0.009
+  utility_name: Tahoe City Public Utilities District
+CA3110011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-005.02
+    kind: groundwater
+    modelled: false
+    share: 0.9491
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0419
+  - basin: Squaw Valley PSD
+    kind: import
+    modelled: false
+    share: 0.009
+  utility_name: Tahoe City Public Utilities District
+CA3110150:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3310001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.01
+    kind: groundwater
+    modelled: false
+    share: 0.914
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.086
+  utility_name: Coachella Valley Water District
+CA3310002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.08
+    kind: groundwater
+    modelled: false
+    share: 0.7295
+  - basin: SGPWA
+    kind: import
+    modelled: false
+    share: 0.2705
+  utility_name: Beaumont - Cherry Valley Water District
+CA3310003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-038
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Blythe  City Of
+CA3310006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.04
+    kind: groundwater
+    modelled: false
+    share: 0.9063
+  - basin: SWP Water
+    kind: import
+    modelled: false
+    share: 0.0937
+  utility_name: Banning  City Of
+CA3310007:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Coachella  City Of
+CA3310008:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.02
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Mission Springs Water District
+CA3310016:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-005
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Hemet  City Of
+CA3310020:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Indio  City Of
+CA3310021:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.4396
+  - basin: CDA Chino I and Chino II Desalters (Chino Basin)
+    kind: import
+    modelled: false
+    share: 0.385
+  - basin: Riverside Basin (Rubidoux CSD)
+    kind: import
+    modelled: false
+    share: 0.1005
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0749
+  utility_name: Jurupa Community Service District
+CA3310025:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.09
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Norco  City Of
+CA3310031:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Riverside  City Of
+CA3310032:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-005
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: San Jacinto  City Of
+CA3310037:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.09
+    kind: groundwater
+    modelled: false
+    share: 0.5378
+  - basin: Western Municipal Water District
+    kind: import
+    modelled: false
+    share: 0.28
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1447
+  - basin: Western Municipal Water District - Mills WTP
+    kind: import
+    modelled: false
+    share: 0.0375
+  utility_name: Corona  City Of
+CA3310038:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 9-005
+    kind: groundwater
+    modelled: false
+    share: 0.5419
+  - basin: Treated Water
+    kind: import
+    modelled: false
+    share: 0.3564
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0587
+  - basin: Utilized for Santa Margarita River Discharge Water Transfer. Supplied with
+      Imported, Untreated Water.
+    kind: import
+    modelled: false
+    share: 0.043
+  utility_name: Rancho California Water District
+CA3310044:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Rubidoux Community Service District
+CA3310048:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.03
+    kind: groundwater
+    modelled: false
+    share: 0.914
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.086
+  utility_name: Coachella Valley Water District
+CA3310051:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-021.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Myoma Dunes Mutual Water Company
+CA3400101:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3400106:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.66
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3400156:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3400173:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3410001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Sacramento Suburban Water District
+CA3410002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3410004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.3562
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.3401
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.3037
+  utility_name: Carmichael Water District
+CA3410008:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Elk Grove Water District
+CA3410010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.16
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Galt  City Of
+CA3410012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.66
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Rio Linda - Elverta Community Water District
+CA3410027:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410029:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3410031:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410045:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.64
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410047:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.66
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA3410704:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.65
+    kind: groundwater
+    modelled: false
+    share: 0.9061
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0732
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0207
+  utility_name: Sacramento County Water Agency
+CA3510001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-003.05
+    kind: groundwater
+    modelled: false
+    share: 0.6253
+  - basin: Pumped by Sunnyslope
+    kind: import
+    modelled: false
+    share: 0.1946
+  - basin: CVP
+    kind: import
+    modelled: false
+    share: 0.1418
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0383
+  utility_name: Hollister  City Of
+CA3600395:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-009
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Big Bear Lake  City Of
+CA3610001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-042
+    kind: groundwater
+    modelled: false
+    share: 0.9353
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0647
+  utility_name: Adelanto  City Of
+CA3610004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.03
+    kind: groundwater
+    modelled: false
+    share: 0.4815
+  - basin: Baseline Feeder (Bunker Hill)
+    kind: import
+    modelled: false
+    share: 0.2549
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1326
+  - basin: SWP Water
+    kind: import
+    modelled: false
+    share: 0.131
+  utility_name: West Valley Water District
+CA3610008:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-009
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Big Bear Community Services District
+CA3610013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.06
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Loma Linda  City Of
+CA3610014:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Colton  City Of
+CA3610018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.5931
+  - basin: MWD
+    kind: import
+    modelled: false
+    share: 0.2878
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0962
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0229
+  utility_name: Cucamonga Valley Water District
+CA3610022:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-009
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Big Bear Lake  City Of
+CA3610024:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-042
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Hesperia Water District
+CA3610029:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.6002
+  - basin: Water Facilities Authority
+    kind: import
+    modelled: false
+    share: 0.2582
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0799
+  - basin: San Antonio Water Company
+    kind: import
+    modelled: false
+    share: 0.0617
+  utility_name: Monte Vista Water District
+CA3610034:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.5782
+  - basin: Water Facilities Authority (WFA)
+    kind: import
+    modelled: false
+    share: 0.1897
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1142
+  - basin: Chino Basin Desalter Authority (CDA)
+    kind: import
+    modelled: false
+    share: 0.1048
+  - basin: San Antonio Water Company (SAWCo)
+    kind: import
+    modelled: false
+    share: 0.0131
+  utility_name: Ontario  City Of
+CA3610038:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.04
+    kind: groundwater
+    modelled: false
+    share: 0.6229
+  - basin: SBVMWD Baseline Feeder
+    kind: import
+    modelled: false
+    share: 0.2268
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1138
+  - basin: SBMWD Through Baseline Feeder
+    kind: import
+    modelled: false
+    share: 0.0365
+  utility_name: Rialto  City Of
+CA3610039:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.06
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: San Bernardino  City Of
+CA3610041:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.73
+  - basin: IEUA
+    kind: import
+    modelled: false
+    share: 0.219
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.051
+  utility_name: San Gabriel Valley Water Company   Fontana Division
+CA3610043:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-040
+    kind: groundwater
+    modelled: false
+    share: 0.8776
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1224
+  utility_name: Golden State Water Company - Barstow
+CA3610044:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-009
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Big Bear Lake  City Of
+CA3610049:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 7-010
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Twentynine Palms Water District
+CA3610050:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.01
+    kind: groundwater
+    modelled: false
+    share: 0.5595
+  - basin: Water Facility Authority
+    kind: import
+    modelled: false
+    share: 0.3417
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.068
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0308
+  utility_name: Upland  City Of
+CA3610052:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-042
+    kind: groundwater
+    modelled: false
+    share: 0.8319
+  - basin: R3
+    kind: import
+    modelled: false
+    share: 0.1681
+  utility_name: Victorville Water District
+CA3610055:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.07
+    kind: groundwater
+    modelled: false
+    share: 0.449
+  - basin: Yucaipa Valley Regional Water Filtration Facility
+    kind: import
+    modelled: false
+    share: 0.4199
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1311
+  utility_name: Yucaipa Valley Water District
+CA3610057:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Riverside Highland Water Company
+CA3610064:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 8-002.06
+    kind: groundwater
+    modelled: false
+    share: 0.7865
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1964
+  - basin: SBVMWD Tier 1
+    kind: import
+    modelled: false
+    share: 0.0171
+  utility_name: East Valley Water District
+CA3610120:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 6-043
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Phelan Pinon Hills Community Services District
+CA3910004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.01
+    kind: groundwater
+    modelled: false
+    share: 0.5021
+  - basin: WID from Mokelumne River
+    kind: import
+    modelled: false
+    share: 0.2622
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2357
+  utility_name: Lodi  City Of
+CA3910005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.01
+    kind: groundwater
+    modelled: false
+    share: 0.5066
+  - basin: South County Water Supply Project
+    kind: import
+    modelled: false
+    share: 0.3911
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1023
+  utility_name: Manteca  City Of
+CA3910007:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Ripon  City Of
+CA3910015:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.15
+    kind: groundwater
+    modelled: false
+    share: 0.8271
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1107
+  - basin: South County Water Supply Project
+    kind: import
+    modelled: false
+    share: 0.0622
+  utility_name: Lathrop  City Of
+CA4010014:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-036
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Cambria Community Service District
+CA4010026:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-012.01
+    kind: groundwater
+    modelled: false
+    share: 0.8138
+  - basin: Nipomo Supplemental Water Project
+    kind: import
+    modelled: false
+    share: 0.1612
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.025
+  utility_name: Nipomo Community Service District
+CA4210001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-018
+    kind: groundwater
+    modelled: false
+    share: 0.7096
+  - basin: SWP
+    kind: import
+    modelled: false
+    share: 0.1182
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1129
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0593
+  utility_name: Carpinteria Valley Water District
+CA4210004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-016
+    kind: groundwater
+    modelled: false
+    share: 0.4238
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.3568
+  - basin: State Water Project (3)
+    kind: import
+    modelled: false
+    share: 0.1282
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0912
+  utility_name: Goleta Water District
+CA4210006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-015
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Lompoc  City Of
+CA4210011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-012.01
+    kind: groundwater
+    modelled: false
+    share: 0.7194
+  - basin: State Water Project
+    kind: import
+    modelled: false
+    share: 0.2806
+  utility_name: Santa Maria  City Of
+CA4210016:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-012.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Golden State Water Company - Orcutt
+CA4310004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-003.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Gilroy  City Of
+CA4310006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-003.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Morgan Hill  City Of
+CA4310012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 2-009.02
+    kind: groundwater
+    modelled: false
+    share: 0.5413
+  - basin: SCVWD
+    kind: import
+    modelled: false
+    share: 0.175
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1669
+  - basin: SFPUC
+    kind: import
+    modelled: false
+    share: 0.1168
+  utility_name: Santa Clara  City Of
+CA4310022:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 2-009.02
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Great Oaks Water Company Incorporated
+CA4410011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-002.01
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Watsonville  City Of
+CA4410013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-027
+    kind: groundwater
+    modelled: false
+    share: 0.85
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.15
+  utility_name: Scotts Valley Water District
+CA4410017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 3-001
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Soquel Creek Water District
+CA4510001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-006.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Anderson  City Of
+CA4810002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.66
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Dixon, City of
+CA4810004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.66
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Rio Vista  City Of
+CA4910004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 1-060
+    kind: groundwater
+    modelled: false
+    share: 0.9229
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0771
+  utility_name: Sweetwater Springs Water District
+CA5010005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.02
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.02
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.07
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Newman  City of
+CA5010017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.07
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Patterson  City Of
+CA5010018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.02
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Riverbank  City Of
+CA5010019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 0.9403
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0597
+  utility_name: Turlock  City Of
+CA5010023:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010028:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Ceres  City Of
+CA5010029:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.02
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010031:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010033:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.07
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010034:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5010035:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.03
+    kind: groundwater
+    modelled: false
+    share: 0.6755
+  - basin: Purchases from MID
+    kind: import
+    modelled: false
+    share: 0.3245
+  utility_name: Modesto  City Of
+CA5210004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.50
+    kind: groundwater
+    modelled: false
+    share: 0.9835
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0165
+  utility_name: Red Bluff  City Of
+CA5400935:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.13
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Visalia
+CA5410002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.08
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Dinuba  City Of
+CA5410003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.11
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Exeter  City Of
+CA5410010:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.13
+    kind: groundwater
+    modelled: false
+    share: 0.7836
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.2164
+  utility_name: Porterville  City Of
+CA5410015:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.11
+    kind: groundwater
+    modelled: false
+    share: 0.5897
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.4103
+  utility_name: Tulare  City Of
+CA5410016:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.11
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Visalia
+CA5410041:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-022.11
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Visalia
+CA5610002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-004.05
+    kind: groundwater
+    modelled: false
+    share: 0.9178
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0822
+  utility_name: Fillmore  City Of
+CA5610011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-004.04
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Santa Paula  City Of
+CA5610017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 4-004.03
+    kind: groundwater
+    modelled: false
+    share: 0.5493
+  - basin: Casitas Municipal Water District
+    kind: import
+    modelled: false
+    share: 0.3236
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.0866
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0405
+  utility_name: San Buenaventura  City Of (Ventura)
+CA5700712:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.67
+    kind: groundwater
+    modelled: false
+    share: 0.8328
+  - basin: wholesale
+    kind: import
+    modelled: false
+    share: 0.1672
+  utility_name: California American Water Company - Sacramento District
+CA5710001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.67
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Davis  City Of
+CA5710006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.67
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Woodland  City Of
+CA5805001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.61
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Olivehurst Public Utilities District
+CA5810001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.60
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: California Water Service Company Marysville
+CA5810002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.61
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Linda County Water District
+CA5810003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + DWR SGMA B118 (groundwater-primary); provisional, R3 #93.'
+  sources:
+  - basin: 5-021.61
+    kind: groundwater
+    modelled: false
+    share: 1.0
+  utility_name: Olivehurst Public Utilities District
+
+# --- Auto-promoted surface_primary batch (49 utilities; provisional, R3 #93; see scripts/promote_water_supply_batch.py) ---
+CA0110012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.9686
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0314
+  utility_name: San Francisco Public Utilities Commision
+CA0110018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.9686
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0314
+  utility_name: San Francisco Public Utilities Commision
+CA0300002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: MKM
+    kind: surface
+    modelled: true
+    share: 0.8759
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0932
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0309
+  utility_name: Amador Water Agency
+CA0310002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: MKM
+    kind: surface
+    modelled: true
+    share: 0.8759
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0932
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0309
+  utility_name: Amador Water Agency
+CA0310012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: MKM
+    kind: surface
+    modelled: true
+    share: 0.8759
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0932
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0309
+  utility_name: Amador Water Agency
+CA0310019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: MKM
+    kind: surface
+    modelled: true
+    share: 0.8759
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0932
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0309
+  utility_name: Amador Water Agency
+CA0311004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: FOL
+    kind: surface
+    modelled: true
+    share: 0.5959
+  - basin: NID
+    kind: import
+    modelled: false
+    share: 0.1644
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1621
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0776
+  utility_name: Lincoln  City Of
+CA0510004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0510005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0510006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0510016:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0510017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0510019:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.9948
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0052
+  utility_name: Calaveras County Water District
+CA0910013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: FOL
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Georgetown Divide Public Utility District
+CA2910004:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA2910006:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA2910007:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA2910014:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA2910023:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA3110008:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: FOL
+    kind: surface
+    modelled: true
+    share: 0.7164
+  - basin: United States Bureau of Reclamation (USBR)
+    kind: import
+    modelled: false
+    share: 0.1867
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0969
+  utility_name: Roseville  City Of
+CA3110026:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District
+CA3410014:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: FOL
+    kind: surface
+    modelled: true
+    share: 0.924
+  - basin: Ashland Area Contract
+    kind: import
+    modelled: false
+    share: 0.0518
+  - basin: CVP Fazio Contract
+    kind: import
+    modelled: false
+    share: 0.0242
+  utility_name: Folsom  City Of
+CA3410030:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: FOL
+    kind: surface
+    modelled: true
+    share: 0.924
+  - basin: Ashland Area Contract
+    kind: import
+    modelled: false
+    share: 0.0518
+  - basin: CVP Fazio Contract
+    kind: import
+    modelled: false
+    share: 0.0242
+  utility_name: Folsom  City Of
+CA4010009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: '11143500'
+    kind: surface
+    modelled: true
+    share: 0.9531
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0381
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0088
+  utility_name: San Luis Obispo  City Of
+CA4110001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Mid-Peninsula Water District
+CA4110003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Burlingame  City Of
+CA4110011:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.8258
+  - basin: surface_unresolved
+    kind: import
+    modelled: false
+    share: 0.1667
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0075
+  utility_name: Coastside County Water District
+CA4110016:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Hillsborough  Town Of
+CA4110017:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Menlo Park  City Of
+CA4110018:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.988
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.012
+  utility_name: Millbrae  City Of
+CA4110021:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Estero Municipal Improvement District
+CA4110022:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.9243
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0757
+  utility_name: Redwood City
+CA4110024:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: East Palo Alto  City Of
+CA4110027:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Westborough Water District
+CA4310005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.5494
+  - basin: SCVWD
+    kind: import
+    modelled: false
+    share: 0.3622
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0884
+  utility_name: Milpitas  City Of
+CA4310009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.9259
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0741
+  utility_name: Palo Alto  City Of
+CA4310014:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 0.5472
+  - basin: SCVWD
+    kind: import
+    modelled: false
+    share: 0.4003
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0442
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0083
+  utility_name: Sunnyvale  City Of
+CA5110002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: ORO
+    kind: surface
+    modelled: true
+    share: 0.9175
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0825
+  utility_name: Yuba City
+CA5500363:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510001:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510002:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510009:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: TLG
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: Groveland Community Services District
+CA5510012:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510013:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510015:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5510021:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: NML
+    kind: surface
+    modelled: true
+    share: 0.8719
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.1212
+  - basin: groundwater
+    kind: groundwater
+    modelled: false
+    share: 0.0069
+  utility_name: Tuolumne Utilities District
+CA5710003:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: SHA
+    kind: surface
+    modelled: true
+    share: 1.0
+  utility_name: West Sacramento  City Of
+CA5710009:
+  source_mix_caveat: 'HAND-CURATED (#279 Stage 1) from the published source, not
+    auto-derived. The eAR sweep resolved this system but promotion rejected it: the
+    eAR classifies 66% of reported supply as non_potable (campus utility and
+    irrigation water), so the plurality guard saw a non-potable-dominant system.
+
+    Shares are the campus figures as published in the 2023 UC Davis Drinking Water
+    Quality Report (Consumer Confidence Report, State Water System Number 5710009,
+    via SWRCB eAR): "In 2023, 59% of the campus demands were met by surface water
+    and groundwater made up the remaining 41%." Six on-campus wells draw from deep
+    aquifers 800-1,400 ft below ground; the surface supply is Sacramento River
+    water treated at the Woodland-Davis Regional Water Treatment Facility.
+
+    Surface is attributed to SHA on the precedent of CA5710003 (West Sacramento),
+    the adjacent Sacramento River diverter already mapped to that gage. The blend
+    varies seasonally -- more groundwater in summer -- so a single annual share is
+    a screening convention, not a constant.
+
+    Provisional, R3 #93.'
+  sources:
+  - basin: 5-021.67
+    kind: groundwater
+    modelled: false
+    share: 0.41
+  - basin: SHA
+    kind: surface
+    modelled: true
+    share: 0.59
+  utility_name: UC - DAVIS
+CA5810005:
+  source_mix_caveat: 'Auto-derived from UWMP 2020 supply composition (CNRA Table 6-8)
+    + the SGMA-B118 / Noah-MP crosswalk (proposal 0009); provisional, R3 #93.'
+  sources:
+  - basin: YRS
+    kind: surface
+    modelled: true
+    share: 0.9113
+  - basin: PG&E
+    kind: import
+    modelled: false
+    share: 0.079
+  - basin: other
+    kind: import
+    modelled: false
+    share: 0.0097
+  utility_name: Nevada Irrigation District

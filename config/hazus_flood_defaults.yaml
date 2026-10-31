@@ -1,0 +1,73 @@
+# HAZUS flood-loss inventory defaults (Tier 2 Section 11).
+#
+# Documented default / derivation bases for the six HAZUS structural fields the
+# FEMA HAZUS Flood consequence engine needs to turn a flood-depth raster into a
+# per-facility loss estimate. Consumed by
+# ``cal_resilience.portfolio.hazus_enrichment.derive_hazus_inventory``.
+#
+# EVERY value produced from this file is an ESTIMATE. The derivation stamps each
+# defaulted field with ``confidence: low`` and a ``"Default: …"`` source so a
+# defaulted cell is visibly distinct from a sourced one. Real, field-verified
+# Tier 2 values always supersede these defaults. Nothing here is a real
+# per-facility attribute — these are transparent portfolio-wide fallbacks.
+#
+# Bases:
+#   - Occupancy mapping: FEMA HAZUS Flood Technical Manual specific-occupancy
+#     classes, aligned to this framework's Tier 1 property_type set. HAZUS has
+#     no detention class; GOV2 (emergency response) is the documented closest
+#     fit for a jail (reports/sphere_loss_proto/POC_REPORT.md §3).
+#   - Unit costs ($/sf): coarse RSMeans-style replacement costs by occupancy,
+#     order-of-magnitude only — NOT a cost estimate to any AACE class.
+#   - Content ratios: HAZUS default content-value-to-structure-value ratios
+#     (1.0 for government/commercial, 1.5 for industrial).
+#   - Structural defaults: HAZUS low-rise (1-4 story) bin; slab-on-grade with no
+#     basement (basements rare in California); 1.0 ft first-floor height above
+#     grade (HAZUS slab default). POC_REPORT.md §3 used the same three.
+#
+# Calibratable: a reviewer amends this file (and docs/data_sources.md), not the
+# derivation code.
+
+calibratable: true
+
+# property_type (Tier 1) -> HAZUS specific-occupancy code (Section 11 enum).
+# Types absent here fall back to ``occupancy.default``. "Land" and "Parking Lot"
+# carry no building, so the derivation skips the structure/content value fields
+# when gross floor area is absent regardless of this mapping.
+occupancy:
+  default: com1
+  by_property_type:
+    Courthouse: gov1
+    Office: com4
+    Jail: gov2
+    Warehouse/Storage: ind2
+    Parking Structure: com1
+    Modular: com1
+    Other: com1
+
+# Structure replacement unit cost ($/sf) by HAZUS occupancy code. Applied as
+# ``structure_replacement_value_usd = building_gross_sf * unit_cost``.
+unit_cost_usd_per_sf:
+  default: 275.0
+  by_occupancy:
+    gov1: 350.0
+    gov2: 350.0
+    com4: 300.0
+    com1: 250.0
+    ind2: 150.0
+
+# HAZUS content-to-structure value ratio by occupancy code. Applied as
+# ``content_value_usd = structure_replacement_value_usd * content_ratio``.
+content_ratio:
+  default: 1.0
+  by_occupancy:
+    gov1: 1.0
+    gov2: 1.0
+    com4: 1.0
+    com1: 1.0
+    ind2: 1.5
+
+# Structural defaults for facilities with no explicit Tier 2 value.
+structural_defaults:
+  num_stories: 2               # HAZUS 1-4 story low-rise bin
+  foundation_type: slab        # slab-on-grade, no basement (CA default)
+  first_floor_height_ft: 1.0   # HAZUS slab default, height above grade

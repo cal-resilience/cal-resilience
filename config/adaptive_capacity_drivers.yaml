@@ -1,0 +1,193 @@
+# Tier 2 §6/7/8 → LEED v5 column 6 (Adaptive Capacity).
+#
+# Detail-driven derivation of the Adaptive-Capacity ScoreLevel from a
+# facility's populated protective systems. DETAIL path only: fires for
+# facilities with a Tier 2 record; the rest keep the placeholder. Property
+# type is never used.
+#
+# Combination rule: TWO-TIER.
+#   - Generic protective dimensions (no `tier`) combine WEAKEST-LINK: Adaptive
+#     Capacity is capped by the MIN across them (the weakest critical system).
+#   - Hazard-specific HARDENING dimensions (`tier: hardening`; §3 seismic
+#     retrofit, §4 floodproofing, §5 wildfire hardening) sit in a top-level
+#     BEST-OF: a completed retrofit or Class-A roof can LIFT the score above the
+#     generic weakest-link floor for its own hazard.
+#   - Result = MAX(weakest_link(generic), best_of(hardening)).
+# Each dimension resolves to a level via its own `combine` over its populated
+# fields:
+#   - best_of  — redundant alternatives; the strongest present option wins
+#                (e.g. any one adequate backup-power path suffices).
+#   - worst_of — complementary components; the weakest present component
+#                limits performance (e.g. single-pane glazing caps envelope).
+# A populated field indicating absence/weakness resolves to `low` (a known
+# gap); unpopulated fields are skipped (unknown != gap). No applicable
+# dimension populated → None → placeholder.
+#
+# This is the conservative direction that matches config/sensitivity_drivers.
+# yaml's worst-of: both err toward higher risk (don't overstate resilience).
+#
+# Spec: docs/architecture/tier_2_schema.md §"Mapping to LEED v5 columns 5-7"
+# (Adaptive Capacity ← Sections 6/7/8, supporting Section 10). Section 10
+# (completed interventions) is a documented follow-up — supporting, not a
+# primary weakest-link dimension — so it is not consumed here yet.
+#
+# NOTE on numeric thresholds: the R-value / RUL / gallon cuts below are
+# first-cut reference points (Title 24 envelope vintages; years-to-replacement;
+# on-site storage). tier_2_implementation.md defers era-based *inference* of
+# these; here they classify *explicit* Tier 2 values a facility supplied. They
+# are calibratable and should be reviewed against sourced tables.
+
+calibratable: true
+
+# §10 completed-intervention boost. A completed ResilienceIntervention (§10)
+# targeting the hazard contributes to the hardening tier (top-level best-of),
+# so a delivered mitigation can lift Adaptive Capacity above the generic
+# weakest-link floor even absent the specific §3/§4/§5 hardening fields.
+# Level by intervention type — physical mitigations are a stronger capacity
+# signal than procedural/policy ones.
+completed_intervention_boost:
+  levels:
+    hardening: high
+    redundancy: high
+    relocation: high
+    procedural: medium
+    policy: medium
+
+hazard_groups:
+  thermal: [extreme_heat, extreme_cold]
+  power_dependent:
+    [
+      extreme_heat,
+      extreme_cold,
+      wildfire,
+      wildfire_smoke,
+      flooding,
+      sea_level_rise,
+      landslides,
+      tsunami,
+      earthquake,
+      high_wind,
+    ]
+
+# Each dimension names a FacilityDetail section attribute and a set of fields.
+# `applies_to` is a list of group names and/or the literal `all`.
+# `tier: hardening` moves a dimension into the top-level best-of (see the
+# combination rule above); omit it for a generic weakest-link dimension.
+# Field value → level specs (exactly one per field):
+#   when_true / when_false — boolean field (either may be null = no contribution)
+#   levels                 — enum/string field (null entry = no contribution)
+#   count: {high, medium}  — list field; classifies len() (>=high, >=medium, else low)
+#   at_least: {high, medium} — numeric field (>=high, >=medium, else low)
+dimensions:
+
+  backup_power:
+    applies_to: [power_dependent]
+    section: resilience_systems
+    combine: best_of
+    fields:
+      backup_generator_present: { when_true: high, when_false: low }
+      microgrid_capable: { when_true: high, when_false: low }
+      battery_storage_present: { when_true: medium, when_false: low }
+      solar_pv_installed: { when_true: medium, when_false: low }
+
+  thermal_envelope:
+    applies_to: [thermal]
+    section: envelope
+    combine: worst_of
+    fields:
+      glazing_type:
+        levels:
+          single: low
+          double_clear: medium
+          double_low_e: high
+          triple_low_e: high
+      cooling_capacity_redundancy:
+        levels: { n: low, n_plus_1: medium, "2n": high, unknown: null }
+      passive_cooling_features:
+        count: { high: 3, medium: 1 }
+      wall_insulation_r_value:
+        at_least: { high: 16, medium: 11 } # Title 24 vintage reference points
+      roof_insulation_r_value:
+        at_least: { high: 30, medium: 19 }
+      hvac_remaining_useful_life_estimate:
+        at_least: { high: 10, medium: 3 } # years to expected replacement
+
+  operations:
+    applies_to: [all]
+    section: operations
+    combine: best_of
+    fields:
+      dedicated_facilities_staff: { when_true: medium, when_false: low }
+      building_management_system_sophistication:
+        levels:
+          none: low
+          basic_thermostat: low
+          programmable: medium
+          bms_with_analytics: high
+          digital_twin: high
+      commissioning_status:
+        levels: { none: low, original_only: medium, recent_recommissioning: high }
+      energy_audit_completed: { when_true: medium, when_false: low }
+
+  water_storage:
+    applies_to: [drought]
+    section: resilience_systems
+    combine: best_of
+    fields:
+      potable_water_storage_gallons:
+        at_least: { high: 10000, medium: 1000 }
+      greywater_or_rainwater_systems: { when_true: medium, when_false: low }
+
+  # ----------------------------------------------------------------------- #
+  # Hazard-specific HARDENING dimensions (tier: hardening → top-level best-of).
+  # A strong, hazard-specific mitigation lifts Adaptive Capacity above the
+  # generic weakest-link floor for its own hazard. Each is best-of internally
+  # (the strongest present hardening feature sets the dimension level).
+  # ----------------------------------------------------------------------- #
+
+  seismic_hardening: # §3 EarthquakeSpecific
+    applies_to: [earthquake]
+    section: earthquake
+    tier: hardening
+    combine: best_of
+    fields:
+      seismic_retrofit_completed: { when_true: high, when_false: low }
+      non_structural_bracing_status:
+        levels: { compliant: high, partial: medium, none: low, unknown: null }
+      asce_41_performance_level:
+        levels:
+          operational: high
+          immediate_occupancy: high
+          life_safety: medium
+          collapse_prevention: low
+          unknown: null
+
+  flood_proofing: # §4 FloodAndSLR
+    applies_to: [flooding, sea_level_rise]
+    section: flood
+    tier: hardening
+    combine: best_of
+    fields:
+      flood_proofing_measures:
+        count: { high: 2, medium: 1 }
+      stormwater_management_design_return_period_years:
+        at_least: { high: 100, medium: 25 }
+
+  wildfire_hardening: # §5 WildfireFacility
+    applies_to: [wildfire]
+    section: wildfire
+    tier: hardening
+    combine: best_of
+    fields:
+      chapter_7a_compliant: { when_true: high, when_false: low }
+      roof_class:
+        levels: { a: high, b: medium, c: low, unrated: low }
+      vent_screening:
+        levels: { ember_resistant: high, mesh_only: medium, none: low, unknown: null }
+      eaves_construction:
+        levels: { enclosed: high, open: low, unknown: null }
+      exterior_cladding_fire_resistance:
+        levels: { noncombustible: high, ignition_resistant: medium, combustible: low, unknown: null }
+      defensible_space_zone_0_compliant: { when_true: high, when_false: low }
+      defensible_space_zone_1_compliant: { when_true: medium, when_false: null }
+      defensible_space_zone_2_compliant: { when_true: medium, when_false: null }

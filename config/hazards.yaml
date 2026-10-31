@@ -1,0 +1,316 @@
+# LEED v5 Climate Resilience Assessment hazard taxonomy.
+#
+# Each hazard entry declares:
+#   id              Stable snake_case identifier used in code
+#   leed_name       Exact label from the LEED v5 template
+#   ca_material     Whether this hazard is materially relevant for California
+#                   facilities (controls whether it is assessed by default).
+#   climate_driven  Whether the hazard's intensity or frequency is directly
+#                   affected by climate change (vs. geologic/tectonic)
+#   primary_source  The default DataSource plugin used to evaluate this hazard
+#   arup_sub        The Arup sub-taxonomy that applies (earthquake, flood, wind,
+#                   heat, or "derived" if the hazard is assessed from composite
+#                   indicators only)
+#   indicators      Named climate or geospatial indicators this hazard reads.
+#                   Each indicator includes: variable (Cal-Adapt variable name or
+#                   generic descriptor), aggregation (how values are summarised),
+#                   and units.
+#
+# Thresholds for low/medium/high scoring live in config/thresholds.yaml so they
+# can be recalibrated independently.
+
+hazards:
+  drought:
+    id: drought
+    leed_name: Drought
+    params:
+      # SPEI value a month must fall STRICTLY BELOW to count as "in drought".
+      # (drought_fraction uses `<`, not `<=`; immaterial for continuous
+      # data, but the comparison is stated exactly rather than loosely.)
+      #
+      # -1.0 is the McKee (1993) "moderate drought" bar and the v0.1 default.
+      # Run 012 measured what it costs statewide: at -1.0 a warmed California
+      # is in drought most months, so the fraction pins against its ceiling --
+      # 37.2% of facilities sit at exactly 1.000 at end-century under
+      # Hargreaves, where no threshold can separate them.
+      #
+      # Stricter bars keep the indicator off that ceiling by lowering the
+      # baseline fraction it starts from:
+      #
+      #   -1.0  moderate   baseline ~15.9%   (P(Z <= -1.0), measured 0.155)
+      #   -1.5  severe     baseline  ~6.7%
+      #   -2.0  extreme    baseline  ~2.3%
+      #
+      # Changing this changes every drought number, so it is a methodology
+      # decision (#1), not a tuning knob.
+      #
+      # ADOPTED -1.5 (McKee "severe") on 2026-10-13, after the re-sweep on
+      # corrected precipitation (#383; docs/prototype_runs/019_drought_resweep.md).
+      # The saturation above, and the -2.0 adopted on 2026-09-10 to escape it
+      # (run 013), were measured on an SPEI computed with precipitation never
+      # converted to mm. Corrected, no cutoff saturates; -1.5 with bands at
+      # twice and four times its 6.7% baseline spreads both future horizons.
+      spei_cutoff: -1.5
+    ca_material: true
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: derived
+    indicators:
+      - name: spei_12mo
+        variable: standardized_precipitation_evapotranspiration_index
+        aggregation: rolling_12_month_mean
+        units: dimensionless
+      - name: consecutive_dry_days
+        variable: pr
+        aggregation: max_annual_consecutive_days_below_1mm
+        units: days
+      # Precipitation-only companion to SPEI (#248, #6). REPORTED, NOT SCORED:
+      # the drought low/medium/high still comes from SPEI. Scoring both would
+      # change nothing -- the combiner takes the worst indicator and SPEI is
+      # always the worse of the pair under warming -- so it has no entry in
+      # thresholds.yaml and classify() is never called on it.
+      #
+      # It is reported because the statewide run showed SPEI saturates (high
+      # for all 26,206 facilities, no medium anywhere) while SPI does not:
+      # median fraction baseline -> end-century is +0.779 for SPEI and +0.001
+      # for SPI. The pair separates warming-driven drought from
+      # precipitation-driven drought. See docs/methods/drought_spei.md.
+      - name: spi_12mo
+        variable: standardized_precipitation_index
+        aggregation: rolling_12_month_mean
+        units: dimensionless
+      # Reported, not scored: computable for only 9 of the 15 LOCA2-Hybrid
+      # GCMs, where ensemble_handling.md decision 3 commits to all 15.
+      - name: spei_pm_12mo
+        variable: standardized_precipitation_evapotranspiration_index_penman_monteith
+        aggregation: rolling_12_month_mean
+        units: dimensionless
+
+  water_supply_drought:
+    id: water_supply_drought
+    leed_name: Water Supply Drought
+    # ca_material is TRUE as of the v0.3 release (tracking issue #98): both
+    # preconditions — the offline caches (Noah-MP basins + SABL polygons, plus
+    # SGMA/i07) and the Block-9 thresholds (#94) — have landed, so water-supply
+    # drought is now a default LEED workbook row. A DEFAULT run that lacks the
+    # offline caches cleanly SKIPS this hazard (recorded in
+    # PortfolioAssessment.skipped_hazards) rather than attempting live calls;
+    # build the caches with scripts/prefetch_*.py to score it. It stays
+    # reachable via --hazard water_supply_drought regardless. See proposal 0007.
+    ca_material: true
+    climate_driven: true
+    primary_source: noah_mp_basins
+    arup_sub: derived
+    indicators:
+      # Annual runoff deficit vs the 1961-1990 baseline, combined across the
+      # utility's modelled source basins by the expected-impact "B2" rule
+      # (fraction of TOTAL supply). See docs/methods/water_supply_drought.md.
+      - name: annual_runoff_deficit
+        variable: RNFRATE
+        aggregation: mean_annual_deficit_vs_1961_1990_b2_weighted
+        units: fraction_of_total_supply
+
+  earthquake:
+    id: earthquake
+    leed_name: Earthquake
+    ca_material: true
+    climate_driven: false
+    primary_source: usgs_nshm
+    arup_sub: earthquake
+    indicators:
+      - name: pga_2pct_50yr
+        variable: peak_ground_acceleration
+        aggregation: 2_percent_in_50_year_exceedance
+        units: g
+
+  extreme_cold:
+    id: extreme_cold
+    leed_name: Extreme Cold
+    ca_material: true  # low at most sites; high for alpine facilities
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: heat
+    indicators:
+      - name: days_below_32f
+        variable: tasmin
+        aggregation: count_annual_days_below_0c
+        units: days
+      - name: hdd_65f
+        variable: tasmin
+        aggregation: annual_heating_degree_days_base_65f
+        units: degree_days
+
+  extreme_heat:
+    id: extreme_heat
+    leed_name: Extreme Heat
+    ca_material: true
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: heat
+    indicators:
+      - name: days_above_threshold
+        variable: tasmax
+        # Threshold is location-specific — matches the CDCR/DSH roadmap approach
+        # of using the 98th percentile of historical 1961-1990 daily maxima as
+        # the Extreme Heat Threshold.
+        aggregation: count_annual_days_above_local_eht
+        units: days
+      - name: annual_mean_max_temp
+        variable: tasmax
+        aggregation: annual_mean
+        units: degrees_f
+      - name: heatwave_count
+        variable: tasmax
+        aggregation: count_annual_events_3_consec_days_above_eht
+        units: events
+      - name: cdd_65f
+        variable: tasmax
+        aggregation: annual_cooling_degree_days_base_65f
+        units: degree_days
+      - name: days_above_95f
+        variable: tasmax
+        aggregation: count_annual_days_above_95f
+        units: days
+      - name: days_above_100f
+        variable: tasmax
+        aggregation: count_annual_days_above_100f
+        units: days
+
+  flooding:
+    id: flooding
+    leed_name: Flooding
+    ca_material: true
+    climate_driven: true
+    primary_source: fema_nfhl
+    arup_sub: flood
+    indicators:
+      - name: fema_sfha
+        variable: fema_flood_zone
+        aggregation: point_in_polygon
+        units: zone_code  # A, AE, AH, AO, V, VE, X, etc.
+      - name: extreme_precip_1day
+        variable: pr
+        aggregation: annual_max_1day_precip
+        units: inches
+
+  hail:
+    id: hail
+    leed_name: Hail
+    ca_material: false  # essentially N/A in California
+    climate_driven: true
+    primary_source: null
+    arup_sub: wind
+    indicators: []
+
+  hurricanes:
+    id: hurricanes
+    leed_name: Hurricanes
+    ca_material: false
+    climate_driven: true
+    primary_source: null
+    arup_sub: wind
+    indicators: []
+
+  high_wind:
+    id: high_wind
+    leed_name: High-Wind Areas
+    ca_material: true
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: wind
+    indicators:
+      - name: annual_max_wind
+        variable: wspeed
+        aggregation: annual_max_daily
+        units: m_per_s
+
+  landslides:
+    id: landslides
+    leed_name: Landslides and Unstable Soils
+    ca_material: true
+    climate_driven: true  # precipitation-triggered component is climate-driven
+    primary_source: usgs_landslide
+    arup_sub: derived
+    indicators:
+      - name: susceptibility_class
+        variable: usgs_landslide_susceptibility
+        aggregation: point_sample
+        units: class  # low / moderate / high / very high
+
+  sea_level_rise:
+    id: sea_level_rise
+    leed_name: Sea Level Rise and Storm Surge
+    ca_material: true  # only for coastal / bayfront facilities
+    climate_driven: true
+    primary_source: opc_slr
+    arup_sub: flood
+    indicators:
+      - name: exposure_at_2050
+        variable: opc_slr_intermediate_high
+        aggregation: elevation_below_projected_msl
+        units: feet
+      - name: exposure_at_2100
+        variable: opc_slr_intermediate_high
+        aggregation: elevation_below_projected_msl
+        units: feet
+
+  tornadoes:
+    id: tornadoes
+    leed_name: Tornado Areas
+    ca_material: false
+    climate_driven: true
+    primary_source: null
+    arup_sub: wind
+    indicators: []
+
+  tsunami:
+    id: tsunami
+    leed_name: Tsunami
+    ca_material: true  # only for coastal facilities
+    climate_driven: false
+    primary_source: cgs_tsunami
+    arup_sub: flood
+    indicators:
+      - name: in_tsunami_hazard_area
+        variable: cgs_tsunami_hazard_area_2021
+        aggregation: point_in_polygon
+        units: boolean
+
+  wildfire:
+    id: wildfire
+    leed_name: Wildfire
+    ca_material: true
+    climate_driven: true
+    primary_source: calfire_fhsz
+    arup_sub: derived
+    indicators:
+      - name: fhsz_class
+        variable: calfire_fire_hazard_severity_zone
+        aggregation: point_in_polygon
+        units: class  # moderate / high / very_high / non_classified
+      - name: hectares_burned
+        variable: wildfire_hectares_burned
+        aggregation: mean_annual_within_10km
+        units: hectares
+
+  wildfire_smoke:
+    id: wildfire_smoke
+    leed_name: Wildfire Smoke
+    ca_material: true
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: derived
+    indicators:
+      - name: smoke_days
+        variable: wildfire_smoke_pm25_days
+        aggregation: count_annual_days_pm25_above_35
+        units: days
+
+  winter_storms:
+    id: winter_storms
+    leed_name: Winter Storms
+    ca_material: false  # low at most CA sites; high at alpine facilities
+    climate_driven: true
+    primary_source: cal_adapt
+    arup_sub: derived
+    indicators: []

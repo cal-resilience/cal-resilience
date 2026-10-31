@@ -1,0 +1,90 @@
+# Default sensitivity ratings per property type, per hazard.
+#
+# Sensitivity in LEED v5 describes how much the facility is affected by a
+# hazard exposure of a given magnitude — a 24/7 jail or hospital has
+# higher sensitivity to heat loss than an unstaffed parking structure.
+#
+# Values below are first-order defaults based on:
+#   - CDCR 2023 roadmap Table 3 (heat sensitivity by facility class)
+#   - DSH 2024–25 roadmap mission-critical designation
+#   - LEED v5 example sheet guidance
+#
+# Students and domain reviewers should calibrate these — they are marked
+# ``calibratable: true`` so future edits flow through code review.
+
+calibratable: true
+
+# Fallback when a (property_type, hazard) pair isn't explicitly specified
+default: medium
+
+# Per-property-type overrides. Any hazard not listed here falls back to
+# ``by_property_type[type].default``, which falls back to the top-level
+# ``default`` above.
+by_property_type:
+
+  Courthouse:
+    default: medium
+    extreme_heat: high          # Daily jury + public sessions; heat events disrupt proceedings
+    drought: medium
+    flooding: high
+    wildfire: medium
+    wildfire_smoke: high
+    earthquake: high
+    sea_level_rise: high
+    tsunami: high
+    landslides: medium
+    high_wind: low
+    extreme_cold: low
+
+  Jail:
+    default: high               # 24/7 detention populations, loss-of-service intolerable
+    extreme_heat: high
+    extreme_cold: high
+    drought: high
+    flooding: high
+    wildfire: high
+    wildfire_smoke: high
+    earthquake: high
+    sea_level_rise: high
+    tsunami: high
+    landslides: high
+    high_wind: medium
+
+  Office:
+    default: medium
+    extreme_heat: medium
+    extreme_cold: low
+    drought: low
+    flooding: medium
+    wildfire: medium
+    wildfire_smoke: medium
+    earthquake: medium
+    sea_level_rise: medium
+    tsunami: medium
+    landslides: medium
+    high_wind: low
+
+  Modular:
+    default: high               # Light construction, less resilient envelope
+    high_wind: high
+    wildfire: high
+    earthquake: high
+
+  Warehouse/Storage:
+    default: low
+    flooding: medium
+    wildfire: medium
+    earthquake: medium
+
+  Parking Lot:
+    default: low
+
+  Parking Structure:
+    default: low
+    earthquake: medium
+
+  Land:
+    default: low
+
+  Other:
+    default: medium

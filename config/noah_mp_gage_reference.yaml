@@ -1,0 +1,574 @@
+# Noah-MP GageID -> river/reservoir reference (proposal 0009, surface crosswalk).
+# named_reservoir: curated decode of the CDCR-style codes.
+# usgs_gage: station_nm fetched from the USGS site service (waterservices.usgs.gov).
+# Use this to map a utility's UWMP surface-source name -> the right GageID.
+
+gages:
+  '10255800':
+    kind: usgs_gage
+    name: COYOTE C NR BORREGO SPRINGS CA
+    river: null
+  '10255810':
+    kind: usgs_gage
+    name: BORREGO PALM C NR BORREGO SPRINGS CA
+    river: null
+  '10255850':
+    kind: usgs_gage
+    name: VALLECITO C NR JULIAN CA
+    river: null
+  '10257600':
+    kind: usgs_gage
+    name: MISSION C NR DESERT HOT SPRINGS CA
+    river: null
+  '10258000':
+    kind: usgs_gage
+    name: TAHQUITZ C NR PALM SPRINGS CA
+    river: null
+  '10258500':
+    kind: usgs_gage
+    name: PALM CYN C NR PALM SPRINGS CA
+    river: null
+  '10259000':
+    kind: usgs_gage
+    name: ANDREAS C NR PALM SPRINGS CA
+    river: null
+  '10259200':
+    kind: usgs_gage
+    name: DEEP C NR PALM DESERT CA
+    river: null
+  '10263500':
+    kind: usgs_gage
+    name: BIG ROCK C NR VALYERMO CA
+    river: null
+  '10264000':
+    kind: usgs_gage
+    name: LITTLE ROCK C AB LTTLE ROCK RES NR LITTLEROCK CA
+    river: null
+  '10264600':
+    kind: usgs_gage
+    name: OAK C NR MOJAVE CA
+    river: null
+  '10264750':
+    kind: usgs_gage
+    name: PINE TREE C NR MOJAVE CA
+    river: null
+  '10291500':
+    kind: usgs_gage
+    name: BUCKEYE CK NR BRIDGEPORT, CA
+    river: null
+  '10295500':
+    kind: usgs_gage
+    name: L WALKER RV NR BRIDGEPORT, CA
+    river: null
+  '10308200':
+    kind: usgs_gage
+    name: E FK CARSON RV BLW MARKLEEVILLE CK NR MARKLEEVILLE
+    river: null
+  '10308783':
+    kind: usgs_gage
+    name: LEVIATHAN C AB MINE NR MARKLEEVILLE CA
+    river: null
+  '10336600':
+    kind: usgs_gage
+    name: UP TRUCKEE R NR MEYERS CA
+    river: null
+  '10336645':
+    kind: usgs_gage
+    name: GENERAL C NR MEEKS BAY CA
+    river: null
+  '10336660':
+    kind: usgs_gage
+    name: BLACKWOOD C NR TAHOE CITY CA
+    river: null
+  '10336676':
+    kind: usgs_gage
+    name: WARD C AT HWY 89 NR TAHOE PINES CA
+    river: null
+  '10336770':
+    kind: usgs_gage
+    name: TROUT CK AT USFS RD 12N01 NR MEYERS, CA
+    river: null
+  '10343500':
+    kind: usgs_gage
+    name: SAGEHEN C NR TRUCKEE CA
+    river: null
+  '10359300':
+    kind: usgs_gage
+    name: PINE C NR SUSANVILLE CA
+    river: null
+  '10360900':
+    kind: usgs_gage
+    name: BIDWELL C BL MILL C NR FORT BIDWELL CA
+    river: null
+  '11015000':
+    kind: usgs_gage
+    name: SWEETWATER R NR DESCANSO CA
+    river: null
+  '11031500':
+    kind: usgs_gage
+    name: AGUA CALIENTE C NR WARNER SPRINGS CA
+    river: null
+  '11033000':
+    kind: usgs_gage
+    name: WF SAN LUIS REY R NR WARNER SPRINGS CA
+    river: null
+  '11046300':
+    kind: usgs_gage
+    name: SAN MATEO C NR SAN CLEMENTE CA
+    river: null
+  '11058600':
+    kind: usgs_gage
+    name: WATERMAN CANYON CREEK NR ARROWHEAD SPRINGS CA
+    river: null
+  '11073001':
+    kind: usgs_gage
+    name: SAN ANTONIO C NR CLAREMONT + CN CA
+    river: null
+  '11073470':
+    kind: usgs_gage
+    name: CUCAMONGA C NR UPLAND CA
+    river: null
+  '11080500':
+    kind: usgs_gage
+    name: EF SAN GABRIEL R NR CAMP BONITA CA
+    river: null
+  '11084500':
+    kind: usgs_gage
+    name: FISH C NR DUARTE CA
+    river: null
+  '11094000':
+    kind: usgs_gage
+    name: BIG TUJUNGA C BL MILL C NR COLBY RANCH CA
+    river: null
+  '11096500':
+    kind: usgs_gage
+    name: LITTLE TUJUNGA C NR SAN FERNANDO CA
+    river: null
+  '11098000':
+    kind: usgs_gage
+    name: ARROYO SECO NR PASADENA CA
+    river: null
+  '11100000':
+    kind: usgs_gage
+    name: SANTA ANITA C NR SIERRA MADRE CA
+    river: null
+  '11111500':
+    kind: usgs_gage
+    name: SESPE CREEK NEAR WHEELER SPRINGS CA
+    river: null
+  '11116000':
+    kind: usgs_gage
+    name: NF MATILIJA C A MATILIJA HOT SPRINGS CA
+    river: null
+  '11117600':
+    kind: usgs_gage
+    name: COYOTE CREEK NEAR OAK VIEW CA
+    river: null
+  '11120500':
+    kind: usgs_gage
+    name: SAN JOSE C NR GOLETA CA
+    river: null
+  '11124500':
+    kind: usgs_gage
+    name: SANTA CRUZ C NR SANTA YNEZ CA
+    river: null
+  '11138500':
+    kind: usgs_gage
+    name: SISQUOC R NR SISQUOC CA
+    river: null
+  '11139000':
+    kind: usgs_gage
+    name: LA BREA C NR SISQUOC CA
+    river: null
+  '11139500':
+    kind: usgs_gage
+    name: TEPUSQUET C NR SISQUOC CA
+    river: null
+  '11141150':
+    kind: usgs_gage
+    name: ARROYO GRANDE AB PHOENIX C NR ARROYO GRANDE CA
+    river: null
+  '11141280':
+    kind: usgs_gage
+    name: LOPEZ C NR ARROYO GRANDE CA
+    river: null
+  '11142500':
+    kind: usgs_gage
+    name: ARROYO DE LA CRUZ NR SAN SIMEON CA
+    river: null
+  '11143000':
+    kind: usgs_gage
+    name: BIG SUR R NR BIG SUR CA
+    river: null
+  '11143500':
+    kind: usgs_gage
+    name: SALINAS R NR POZO CA
+    river: null
+  '11148900':
+    kind: usgs_gage
+    name: NACIMIENTO R BL SAPAQUE C NR BRYSON CA
+    river: null
+  '11151300':
+    kind: usgs_gage
+    name: SAN LORENZO C BL BITTERWATER C NR KING CITY CA
+    river: null
+  '11151870':
+    kind: usgs_gage
+    name: ARROYO SECO NR GREENFIELD CA
+    river: null
+  '11152900':
+    kind: usgs_gage
+    name: CEDAR C NR BELL STATION CA
+    river: null
+  '11153470':
+    kind: usgs_gage
+    name: LLAGAS C AB CHESBRO RES NR MORGAN HILL CA
+    river: null
+  '11153900':
+    kind: usgs_gage
+    name: UVAS C AB UVAS RES NR MORGAN HILL CA
+    river: null
+  '11154700':
+    kind: usgs_gage
+    name: CLEAR C NR IDRIA CA
+    river: null
+  '11160020':
+    kind: usgs_gage
+    name: SAN LORENZO R NR BOULDER C CA
+    river: null
+  '11160300':
+    kind: usgs_gage
+    name: ZAYANTE C A ZAYANTE CA
+    river: null
+  '11162500':
+    kind: usgs_gage
+    name: PESCADERO C NR PESCADERO CA
+    river: null
+  '11162570':
+    kind: usgs_gage
+    name: SAN GREGORIO C A SAN GREGORIO CA
+    river: null
+  '11169800':
+    kind: usgs_gage
+    name: COYOTE C NR GILROY CA
+    river: null
+  '11172945':
+    kind: usgs_gage
+    name: ALAMEDA C AB DIV DAM NR SUNOL CA
+    river: null
+  '11173200':
+    kind: usgs_gage
+    name: ARROYO HONDO NR SAN JOSE CA
+    river: null
+  '11176400':
+    kind: usgs_gage
+    name: ARROYO VALLE BL LANG CYN NR LIVERMORE CA
+    river: null
+  '11180500':
+    kind: usgs_gage
+    name: DRY C A UNION CITY CA
+    river: null
+  '11180960':
+    kind: usgs_gage
+    name: CULL C AB CULL C RES NR CASTRO VALLEY CA
+    river: null
+  '11182100':
+    kind: usgs_gage
+    name: PINOLE C A PINOLE CA
+    river: null
+  '11195500':
+    kind: usgs_gage
+    name: SAN EMIGDIO C A SAN EMIGDIO RANCHHOUSE CA
+    river: null
+  '11196400':
+    kind: usgs_gage
+    name: CALIENTE C AB TEHACHAPI C NR CALIENTE CA
+    river: null
+  '11197250':
+    kind: usgs_gage
+    name: AVENAL C NR AVENAL CA
+    river: null
+  '11199500':
+    kind: usgs_gage
+    name: WHITE R NR DUCOR CA
+    river: null
+  '11224500':
+    kind: usgs_gage
+    name: LOS GATOS C AB NUNEZ CYN NR COALINGA CA
+    river: null
+  '11253310':
+    kind: usgs_gage
+    name: CANTUA C NR CANTUA CREEK CA
+    river: null
+  '11274500':
+    kind: usgs_gage
+    name: ORESTIMBA C NR NEWMAN CA
+    river: null
+  '11274630':
+    kind: usgs_gage
+    name: DEL PUERTO C NR PATTERSON CA
+    river: null
+  '11337500':
+    kind: usgs_gage
+    name: MARSH C NR BYRON CA
+    river: null
+  '11379000':
+    kind: usgs_gage
+    name: ANTELOPE C NR RED BLUFF CA
+    river: null
+  '11381500':
+    kind: usgs_gage
+    name: MILL C NR LOS MOLINOS CA
+    river: null
+  '11383500':
+    kind: usgs_gage
+    name: DEER C NR VINA CA
+    river: null
+  '11384000':
+    kind: usgs_gage
+    name: BIG CHICO C NR CHICO CA
+    river: null
+  '11390672':
+    kind: usgs_gage
+    name: STONE CORRAL C NR SITES CA
+    river: null
+  '11449500':
+    kind: usgs_gage
+    name: KELSEY C NR KELSEYVILLE CA
+    river: null
+  '11451100':
+    kind: usgs_gage
+    name: NF CACHE C A HOUGH SPRING NR CLEARLAKE OAKS CA
+    river: null
+  '11464500':
+    kind: usgs_gage
+    name: DRY C NR CLOVERDALE CA
+    river: null
+  '11467200':
+    kind: usgs_gage
+    name: AUSTIN C NR CAZADERO CA
+    river: null
+  '11467500':
+    kind: usgs_gage
+    name: SF GUALALA R NR ANNAPOLIS CA
+    river: null
+  '11467600':
+    kind: usgs_gage
+    name: GARCIA R NR POINT ARENA CA
+    river: null
+  '11468000':
+    kind: usgs_gage
+    name: NAVARRO R NR NAVARRO CA
+    river: null
+  '11468500':
+    kind: usgs_gage
+    name: NOYO R NR FORT BRAGG CA
+    river: null
+  '11472160':
+    kind: usgs_gage
+    name: WILLITS C AB LK EMILY NR WILLITS CA
+    river: null
+  '11473900':
+    kind: usgs_gage
+    name: MF EEL R NR DOS RIOS CA
+    river: null
+  '11474500':
+    kind: usgs_gage
+    name: NF EEL R NR MINA CA
+    river: null
+  '11476600':
+    kind: usgs_gage
+    name: BULL C NR WEOTT CA
+    river: null
+  '11478500':
+    kind: usgs_gage
+    name: VAN DUZEN R NR BRIDGEVILLE CA
+    river: null
+  '11480390':
+    kind: usgs_gage
+    name: MAD R AB RUTH RES NR FOREST GLEN CA
+    river: null
+  '11481200':
+    kind: usgs_gage
+    name: LITTLE R NR TRINIDAD CA
+    river: null
+  '11516900':
+    kind: usgs_gage
+    name: LITTLE SHASTA R NR MONTAGUE CA
+    river: null
+  '11522500':
+    kind: usgs_gage
+    name: SALMON R A SOMES BAR CA
+    river: null
+  '11525670':
+    kind: usgs_gage
+    name: INDIAN C NR DOUGLAS CITY CA
+    river: null
+  '11526500':
+    kind: usgs_gage
+    name: NF TRINITY R A HELENA CA
+    river: null
+  '11528700':
+    kind: usgs_gage
+    name: SF TRINITY R BL HYAMPOM CA
+    river: null
+  '11532500':
+    kind: usgs_gage
+    name: SMITH R NR CRESCENT CITY CA
+    river: null
+  BigPine:
+    kind: named_reservoir
+    name: Owens Valley - Big Pine
+    river: Owens River
+  Bishop:
+    kind: named_reservoir
+    name: Owens Valley - Bishop
+    river: Owens River
+  CLE:
+    kind: named_reservoir
+    name: Trinity/Clear Creek
+    river: Trinity River
+  DNP:
+    kind: named_reservoir
+    name: Don Pedro
+    river: Tuolumne River
+  EXC:
+    kind: named_reservoir
+    name: Exchequer (McClure)
+    river: Merced River
+  FOL:
+    kind: named_reservoir
+    name: Folsom
+    river: American River
+  FTO:
+    kind: named_reservoir
+    name: Full Natural Flow
+    river: Tuolumne River
+  ISB:
+    kind: named_reservoir
+    name: Isabella
+    river: Kern River
+  Laws:
+    kind: named_reservoir
+    name: Owens Valley - Laws
+    river: Owens River
+  LongValley:
+    kind: named_reservoir
+    name: Owens Valley - Long Valley
+    river: Owens River
+  MHB:
+    kind: named_reservoir
+    name: McClure/Merced area
+    river: Merced River
+  MIL:
+    kind: named_reservoir
+    name: Millerton (Friant)
+    river: San Joaquin River
+  MKM:
+    kind: named_reservoir
+    name: Mokelumne
+    river: Mokelumne River
+  MRC:
+    kind: named_reservoir
+    name: Merced
+    river: Merced River
+  Mtn0048:
+    kind: named_reservoir
+    name: Owens headwaters - reach 0048
+    river: Owens River
+  MtnAlabamaGatesToHaiwee:
+    kind: named_reservoir
+    name: Owens - Alabama Gates to Haiwee
+    river: Owens River
+  MtnBigPine:
+    kind: named_reservoir
+    name: Owens headwaters - Big Pine Ck
+    river: Owens River
+  MtnBishop:
+    kind: named_reservoir
+    name: Owens headwaters - Bishop Ck
+    river: Owens River
+  MtnLaws:
+    kind: named_reservoir
+    name: Owens headwaters - Laws
+    river: Owens River
+  MtnLongValley:
+    kind: named_reservoir
+    name: Owens headwaters - Long Valley
+    river: Owens River
+  MtnRoundValley:
+    kind: named_reservoir
+    name: Owens headwaters - Round Valley
+    river: Owens River
+  MtnTinemahaToAlabamaGates:
+    kind: named_reservoir
+    name: Owens - Tinemaha to Alabama Gates
+    river: Owens River
+  NHG:
+    kind: named_reservoir
+    name: New Hogan
+    river: Calaveras River
+  NML:
+    kind: named_reservoir
+    name: New Melones
+    river: Stanislaus River
+  ORO:
+    kind: named_reservoir
+    name: Oroville
+    river: Feather River
+  OwensBasinSelectedMtnTribs:
+    kind: named_reservoir
+    name: Owens - selected Mtn tributaries
+    river: Owens River
+  OwensBasinTo0047:
+    kind: named_reservoir
+    name: Owens basin to reach 0047
+    river: Owens River
+  OwensBasinTo0048:
+    kind: named_reservoir
+    name: Owens basin to reach 0048
+    river: Owens River
+  PAR:
+    kind: named_reservoir
+    name: Pardee
+    river: Mokelumne River
+  PNF:
+    kind: named_reservoir
+    name: Pine Flat
+    river: Kings River
+  RoundValley:
+    kind: named_reservoir
+    name: Owens Valley - Round Valley
+    river: Owens River
+  SCC:
+    kind: named_reservoir
+    name: Stony/Sacramento area
+    river: Sacramento River
+  SHA:
+    kind: named_reservoir
+    name: Shasta
+    river: Sacramento River
+  TLG:
+    kind: named_reservoir
+    name: La Grange / Hetch Hetchy
+    river: Tuolumne River
+  TNL:
+    kind: named_reservoir
+    name: Tulloch/New Melones area
+    river: Stanislaus River
+  TRM:
+    kind: named_reservoir
+    name: Terminus (Kaweah)
+    river: Kaweah River
+  TinemahaTo0047:
+    kind: named_reservoir
+    name: Owens - Tinemaha to 0047
+    river: Owens River
+  TinemahaToHaiwee:
+    kind: named_reservoir
+    name: Owens - Tinemaha to Haiwee
+    river: Owens River
+  YRS:
+    kind: named_reservoir
+    name: New Bullards Bar (Yuba)
+    river: Yuba River

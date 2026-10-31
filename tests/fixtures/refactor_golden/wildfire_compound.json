@@ -1,0 +1,1468 @@
+{
+ "all_nan": {
+  "agreement": {
+   "baseline": "na",
+   "end_century": "na",
+   "mid_century": "na"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "NA",
+    "p5": "NA",
+    "p50": "NA",
+    "p83": "NA",
+    "p95": "NA"
+   },
+   "end_century": {
+    "p17": "NA",
+    "p5": "NA",
+    "p50": "NA",
+    "p83": "NA",
+    "p95": "NA"
+   },
+   "mid_century": {
+    "p17": "NA",
+    "p5": "NA",
+    "p50": "NA",
+    "p83": "NA",
+    "p95": "NA"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:nan",
+      "tasmax": "float:nan",
+      "vpd_kpa": "float:nan",
+      "wspeed": "float:nan"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": null
+   },
+   "end_century": {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:nan",
+      "tasmax": "float:nan",
+      "vpd_kpa": "float:nan",
+      "wspeed": "float:nan"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": null
+   },
+   "mid_century": {
+    "ensemble": null,
+    "ensemble_mean": null,
+    "ensemble_size": null,
+    "ensemble_std": null,
+    "gcm_labels": null,
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": null,
+    "p5": null,
+    "p50": null,
+    "p83": null,
+    "p95": null,
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:nan",
+      "tasmax": "float:nan",
+      "vpd_kpa": "float:nan",
+      "wspeed": "float:nan"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 0,
+     "ensemble_size": 0,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": null
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=NA \u2192 NA (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "alpine": {
+  "agreement": {
+   "baseline": "likely",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:35.4",
+     "float:31.4",
+     "float:29.366666666666667",
+     "float:32.2",
+     "float:22.566666666666666",
+     "float:30.8",
+     "float:37.9",
+     "float:28.6",
+     "float:30.666666666666668"
+    ],
+    "ensemble_mean": "float:30.988888888888894",
+    "ensemble_size": 9,
+    "ensemble_std": "float:4.058857103625886",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:28.876",
+    "p5": "float:24.98",
+    "p50": "float:30.8",
+    "p83": "float:34.248",
+    "p95": "float:36.9",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:0.00015937068383209407",
+      "tasmax": "float:291.8372497558594",
+      "vpd_kpa": "float:1.802217960357666",
+      "wspeed": "float:5.943019390106201"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 11,
+     "ensemble_size": 9,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:30.8"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:66.4",
+     "float:72.36666666666666",
+     "float:64.5",
+     "float:73.53333333333333",
+     "float:67.66666666666667",
+     "float:65.26666666666667",
+     "float:60.766666666666666",
+     "float:61.7"
+    ],
+    "ensemble_mean": "float:66.52499999999999",
+    "ensemble_size": 8,
+    "ensemble_std": "float:4.281995575793032",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:62.232",
+    "p5": "float:61.093333333333334",
+    "p50": "float:65.83333333333334",
+    "p83": "float:71.47366666666666",
+    "p95": "float:73.125",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:0.00015937068383209407",
+      "tasmax": "float:291.8372497558594",
+      "vpd_kpa": "float:1.802217960357666",
+      "wspeed": "float:5.943019390106201"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:65.83333333333334"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:52.766666666666666",
+     "float:50.96666666666667",
+     "float:43.233333333333334",
+     "float:50.56666666666667",
+     "float:50.06666666666667",
+     "float:41.833333333333336",
+     "float:65.56666666666666",
+     "float:43.86666666666667"
+    ],
+    "ensemble_mean": "float:49.858333333333334",
+    "ensemble_size": 8,
+    "ensemble_std": "float:7.081445826948052",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:43.35366666666667",
+    "p5": "float:42.32333333333334",
+    "p50": "float:50.31666666666667",
+    "p83": "float:52.42466666666667",
+    "p95": "float:61.08666666666666",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:0.00015937068383209407",
+      "tasmax": "float:291.8372497558594",
+      "vpd_kpa": "float:1.802217960357666",
+      "wspeed": "float:5.943019390106201"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:50.31666666666667"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=65.8/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "desert": {
+  "agreement": {
+   "baseline": "likely",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:23.0",
+     "float:37.233333333333334",
+     "float:38.233333333333334",
+     "float:49.36666666666667",
+     "float:21.833333333333332",
+     "float:27.033333333333335",
+     "float:27.3",
+     "float:37.266666666666666",
+     "float:32.266666666666666"
+    ],
+    "ensemble_mean": "float:32.614814814814814",
+    "ensemble_size": 9,
+    "ensemble_std": "float:8.32245380349963",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:24.452",
+    "p5": "float:22.3",
+    "p50": "float:32.266666666666666",
+    "p83": "float:37.885333333333335",
+    "p95": "float:44.91333333333333",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:1.1863188774441369e-05",
+      "tasmax": "float:314.00115966796875",
+      "vpd_kpa": "float:7.370228290557861",
+      "wspeed": "float:5.521632194519043"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 11,
+     "ensemble_size": 9,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:32.266666666666666"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:59.93333333333333",
+     "float:57.1",
+     "float:58.86666666666667",
+     "float:55.333333333333336",
+     "float:66.06666666666666",
+     "float:69.03333333333333",
+     "float:58.166666666666664",
+     "float:73.2"
+    ],
+    "ensemble_mean": "float:62.212500000000006",
+    "ensemble_size": 8,
+    "ensemble_std": "float:6.003354097224873",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:57.30266666666667",
+    "p5": "float:55.95166666666667",
+    "p50": "float:59.4",
+    "p83": "float:68.46966666666667",
+    "p95": "float:71.74166666666666",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:1.1863188774441369e-05",
+      "tasmax": "float:314.00115966796875",
+      "vpd_kpa": "float:7.370228290557861",
+      "wspeed": "float:5.521632194519043"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:59.4"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:51.233333333333334",
+     "float:48.46666666666667",
+     "float:50.9",
+     "float:76.66666666666667",
+     "float:55.7",
+     "float:57.3",
+     "float:53.03333333333333",
+     "float:65.33333333333333"
+    ],
+    "ensemble_mean": "float:57.329166666666666",
+    "ensemble_size": 8,
+    "ensemble_std": "float:8.776047539562823",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:50.96333333333333",
+    "p5": "float:49.318333333333335",
+    "p50": "float:54.36666666666667",
+    "p83": "float:63.806999999999995",
+    "p95": "float:72.69999999999999",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:1.1863188774441369e-05",
+      "tasmax": "float:314.00115966796875",
+      "vpd_kpa": "float:7.370228290557861",
+      "wspeed": "float:5.521632194519043"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:54.36666666666667"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=59.4/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "nan_runs_and_days": {
+  "agreement": {
+   "baseline": "robust",
+   "end_century": "likely",
+   "mid_century": "likely"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "medium",
+    "p83": "medium",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "low",
+    "p5": "low",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "low",
+    "p5": "low",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:19.533333333333335",
+     "float:24.3",
+     "float:43.0",
+     "float:24.266666666666666",
+     "float:18.933333333333334",
+     "float:29.066666666666666",
+     "float:23.3"
+    ],
+    "ensemble_mean": "float:26.057142857142857",
+    "ensemble_size": 7,
+    "ensemble_std": "float:7.590610621979794",
+    "gcm_labels": [
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:19.608666666666668",
+    "p5": "float:19.113333333333333",
+    "p50": "float:24.266666666666666",
+    "p83": "float:28.97133333333333",
+    "p95": "float:38.81999999999999",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.499453254742548e-05",
+      "tasmax": "float:306.3038024902344",
+      "vpd_kpa": "float:4.207212924957275",
+      "wspeed": "float:4.549704551696777"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 9,
+     "ensemble_size": 7,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:24.266666666666666"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:0.0",
+     "float:53.266666666666666",
+     "float:52.333333333333336",
+     "float:54.6",
+     "float:58.36666666666667",
+     "float:60.666666666666664",
+     "float:50.53333333333333",
+     "float:0.0"
+    ],
+    "ensemble_mean": "float:41.22083333333333",
+    "ensemble_size": 8,
+    "ensemble_std": "float:23.991531709126036",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:9.601333333333342",
+    "p5": "float:0.0",
+    "p50": "float:52.8",
+    "p83": "float:57.650999999999996",
+    "p95": "float:59.861666666666665",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.499453254742548e-05",
+      "tasmax": "float:306.3038024902344",
+      "vpd_kpa": "float:4.207212924957275",
+      "wspeed": "float:4.549704551696777"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:52.8"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:38.43333333333333",
+     "float:47.833333333333336",
+     "float:0.0",
+     "float:62.4",
+     "float:52.3",
+     "float:0.0",
+     "float:7.466666666666667",
+     "float:61.6"
+    ],
+    "ensemble_mean": "float:33.75416666666666",
+    "ensemble_size": 8,
+    "ensemble_std": "float:25.32232182559271",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:1.4186666666666679",
+    "p5": "float:0.0",
+    "p50": "float:43.13333333333333",
+    "p83": "float:59.833",
+    "p95": "float:62.12",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.499453254742548e-05",
+      "tasmax": "float:306.3038024902344",
+      "vpd_kpa": "float:4.207212924957275",
+      "wspeed": "float:4.549704551696777"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:43.13333333333333"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=52.8/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "pr_spike_at_window_start": {
+  "agreement": {
+   "baseline": "likely",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:38.766666666666666",
+     "float:22.2",
+     "float:31.666666666666668",
+     "float:21.3",
+     "float:23.133333333333333",
+     "float:35.93333333333333",
+     "float:35.06666666666667",
+     "float:32.46666666666667",
+     "float:29.566666666666666"
+    ],
+    "ensemble_mean": "float:30.011111111111113",
+    "ensemble_size": 9,
+    "ensemble_std": "float:6.059519599586899",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:22.535999999999998",
+    "p5": "float:21.66",
+    "p50": "float:31.666666666666668",
+    "p83": "float:35.62133333333333",
+    "p95": "float:37.63333333333333",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8127843658439815e-05",
+      "tasmax": "float:306.7735595703125",
+      "vpd_kpa": "float:4.3501434326171875",
+      "wspeed": "float:4.552631855010986"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 11,
+     "ensemble_size": 9,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:31.666666666666668"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:44.766666666666666",
+     "float:62.86666666666667",
+     "float:56.666666666666664",
+     "float:61.6",
+     "float:59.266666666666666",
+     "float:84.33333333333333",
+     "float:54.03333333333333",
+     "float:68.73333333333333"
+    ],
+    "ensemble_mean": "float:61.53333333333333",
+    "ensemble_size": 8,
+    "ensemble_std": "float:10.837755507689053",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:54.53366666666666",
+    "p5": "float:48.01",
+    "p50": "float:60.43333333333334",
+    "p83": "float:67.61866666666667",
+    "p95": "float:78.87333333333332",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8127843658439815e-05",
+      "tasmax": "float:306.7735595703125",
+      "vpd_kpa": "float:4.3501434326171875",
+      "wspeed": "float:4.552631855010986"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:60.43333333333334"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:43.1",
+     "float:50.2",
+     "float:58.43333333333333",
+     "float:54.266666666666666",
+     "float:48.63333333333333",
+     "float:38.53333333333333",
+     "float:47.63333333333333",
+     "float:51.96666666666667"
+    ],
+    "ensemble_mean": "float:49.09583333333333",
+    "ensemble_size": 8,
+    "ensemble_std": "float:5.844404672181951",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:43.961333333333336",
+    "p5": "float:40.13166666666667",
+    "p50": "float:49.41666666666667",
+    "p83": "float:53.82966666666667",
+    "p95": "float:56.974999999999994",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8127843658439815e-05",
+      "tasmax": "float:306.7735595703125",
+      "vpd_kpa": "float:4.3501434326171875",
+      "wspeed": "float:4.552631855010986"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:49.41666666666667"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=60.4/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "valley": {
+  "agreement": {
+   "baseline": "likely",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "medium",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:28.866666666666667",
+     "float:32.63333333333333",
+     "float:25.766666666666666",
+     "float:24.633333333333333",
+     "float:24.766666666666666",
+     "float:29.366666666666667",
+     "float:44.7",
+     "float:24.633333333333333",
+     "float:28.6"
+    ],
+    "ensemble_mean": "float:29.329629629629633",
+    "ensemble_size": 9,
+    "ensemble_std": "float:6.014210423930944",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:24.68133333333333",
+    "p5": "float:24.633333333333333",
+    "p50": "float:28.6",
+    "p83": "float:31.45733333333333",
+    "p95": "float:39.87333333333333",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.688454257324338e-05",
+      "tasmax": "float:306.55145263671875",
+      "vpd_kpa": "float:4.277947425842285",
+      "wspeed": "float:4.634197235107422"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 11,
+     "ensemble_size": 9,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:28.6"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:59.96666666666667",
+     "float:52.96666666666667",
+     "float:62.86666666666667",
+     "float:66.3",
+     "float:63.43333333333333",
+     "float:50.833333333333336",
+     "float:54.9",
+     "float:58.8"
+    ],
+    "ensemble_mean": "float:58.758333333333326",
+    "ensemble_size": 8,
+    "ensemble_std": "float:5.102797435394301",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:53.334",
+    "p5": "float:51.580000000000005",
+    "p50": "float:59.38333333333333",
+    "p83": "float:63.32566666666666",
+    "p95": "float:65.29666666666667",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.688454257324338e-05",
+      "tasmax": "float:306.55145263671875",
+      "vpd_kpa": "float:4.277947425842285",
+      "wspeed": "float:4.634197235107422"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:59.38333333333333"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:51.266666666666666",
+     "float:37.9",
+     "float:57.43333333333333",
+     "float:46.833333333333336",
+     "float:40.0",
+     "float:45.666666666666664",
+     "float:51.06666666666667",
+     "float:38.86666666666667"
+    ],
+    "ensemble_mean": "float:46.12916666666666",
+    "ensemble_size": 8,
+    "ensemble_std": "float:6.493232320826217",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:39.082",
+    "p5": "float:38.23833333333333",
+    "p50": "float:46.25",
+    "p83": "float:51.22866666666667",
+    "p95": "float:55.27499999999999",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.688454257324338e-05",
+      "tasmax": "float:306.55145263671875",
+      "vpd_kpa": "float:4.277947425842285",
+      "wspeed": "float:4.634197235107422"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:46.25"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=59.4/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ },
+ "windy_ridge": {
+  "agreement": {
+   "baseline": "likely",
+   "end_century": "robust",
+   "mid_century": "robust"
+  },
+  "categories": {
+   "baseline": {
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
+  "indicators": {
+   "baseline": {
+    "ensemble": [
+     "float:29.966666666666665",
+     "float:40.733333333333334",
+     "float:39.06666666666667",
+     "float:42.06666666666667",
+     "float:25.433333333333334",
+     "float:36.93333333333333",
+     "float:23.7",
+     "float:25.5",
+     "float:37.833333333333336"
+    ],
+    "ensemble_mean": "float:33.47037037037037",
+    "ensemble_size": 9,
+    "ensemble_std": "float:6.8706289259524445",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "HadGEM3-GC31-LL",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "baseline",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:25.457333333333334",
+    "p5": "float:24.393333333333334",
+    "p50": "float:36.93333333333333",
+    "p83": "float:40.13333333333333",
+    "p95": "float:41.53333333333334",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8866477047558874e-05",
+      "tasmax": "float:298.26519775390625",
+      "vpd_kpa": "float:2.652921199798584",
+      "wspeed": "float:12.467662811279297"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 11,
+     "ensemble_size": 9,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "historical",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      1961,
+      1990
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:36.93333333333333"
+   },
+   "end_century": {
+    "ensemble": [
+     "float:61.53333333333333",
+     "float:74.66666666666667",
+     "float:69.86666666666666",
+     "float:55.63333333333333",
+     "float:57.1",
+     "float:59.666666666666664",
+     "float:82.2",
+     "float:63.5"
+    ],
+    "ensemble_mean": "float:65.52083333333333",
+    "ensemble_size": 8,
+    "ensemble_std": "float:8.686594677048847",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "end_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:57.58766666666667",
+    "p5": "float:56.14666666666667",
+    "p50": "float:62.516666666666666",
+    "p83": "float:73.75466666666667",
+    "p95": "float:79.56333333333333",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8866477047558874e-05",
+      "tasmax": "float:298.26519775390625",
+      "vpd_kpa": "float:2.652921199798584",
+      "wspeed": "float:12.467662811279297"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2070,
+      2099
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:62.516666666666666"
+   },
+   "mid_century": {
+    "ensemble": [
+     "float:62.93333333333333",
+     "float:55.3",
+     "float:53.1",
+     "float:38.733333333333334",
+     "float:55.1",
+     "float:47.266666666666666",
+     "float:52.86666666666667",
+     "float:73.86666666666666"
+    ],
+    "ensemble_mean": "float:54.89583333333333",
+    "ensemble_size": 8,
+    "ensemble_std": "float:9.691955964441162",
+    "gcm_labels": [
+     "ACCESS-CM2",
+     "CNRM-ESM2-1",
+     "EC-Earth3",
+     "EC-Earth3-Veg",
+     "GFDL-ESM4",
+     "INM-CM5-0",
+     "MPI-ESM1-2-HR",
+     "MRI-ESM2-0"
+    ],
+    "horizon_id": "mid_century",
+    "indicator_name": "compound_fire_weather_days",
+    "p17": "float:48.330666666666666",
+    "p5": "float:41.72",
+    "p50": "float:54.1",
+    "p83": "float:61.483",
+    "p95": "float:70.03999999999999",
+    "source_metadata": {
+     "baseline_thresholds": {
+      "antecedent_precip_days": 30,
+      "precip_ante_low": "float:5.8866477047558874e-05",
+      "tasmax": "float:298.26519775390625",
+      "vpd_kpa": "float:2.652921199798584",
+      "wspeed": "float:12.467662811279297"
+     },
+     "deterministic_categorical": false,
+     "ensemble_runs": 8,
+     "ensemble_size": 8,
+     "ensemble_weighting": "equal_per_gcm",
+     "golden": true,
+     "horizon_invariant": false,
+     "indicator": "compound_fire_weather_days",
+     "n_required": 3,
+     "percentile": "float:85.0",
+     "reduced_ensemble": true,
+     "reduced_ensemble_note": "Scored on a reduced ensemble: the compound test needs tasmax, hursmin, wspeed and pr together, which LOCA2 publishes for 9 GCMs historical and 8 under SSP3-7.0 (CESM2-LENS, FGOALS-g3, IPSL-CM6A-LR, KACE-1-0-G, MIROC6 and TaiESM1 lack the set; HadGEM3-GC31-LL has no SSP3-7.0). Several of the missing models are high climate-sensitivity, so the projection may understate future fire weather. Compound triggering has no all-model alternative, so it is scored and the reduction is disclosed (ensemble_handling.md decision 3).",
+     "reduced_ensemble_variable": "wspeed, hursmin",
+     "scenario": "ssp3-7.0",
+     "source_metadata_key": "cal_adapt_analytics_engine",
+     "years": [
+      2031,
+      2060
+     ]
+    },
+    "units": "days_per_year",
+    "value": "float:54.1"
+   }
+  },
+  "notes": "compound_fire_weather_days(service-life p50)=62.5/yr \u2192 high (>= 3 of tasmax/VPD/wind/fuel-dryness above p85; Pattern A, projects)."
+ }
+}

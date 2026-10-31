@@ -1,0 +1,45 @@
+# Imported-water context pointers (R9 #106).
+#
+# The expected-impact "B2" rule cannot model imported/unmodellable supply
+# (Colorado / State Water Project / Central Valley Project — they need DWR CalSim
+# reservoir-operations modelling, out of cal-resilience scope), so that supply is
+# surfaced as an explicit `unassessed_fraction`. This map attaches an OPERATIONAL
+# CONTEXT pointer to each *named* import so a reviewer sees the state of the
+# delivering system behind the caveat. It is context/skill metadata — NOT a
+# projected score, and never folded into the B2 sum.
+#
+# California reservoirs use CDEC monthly reservoir storage (the SWP/CVP keystone
+# reservoirs). The Colorado River is a labelled pointer only: it is federal
+# Lower-Colorado operations (USBR RISE), and RISE's catalog search does not
+# reliably resolve a specific reservoir item, so no automated feed is wired
+# (an honest pointer beats a wrong number). Capacities are the gross pool (AF),
+# used to report storage as a percent of capacity.
+
+imports:
+  SWP:
+    system: State Water Project
+    indicator: Lake Oroville storage
+    source: cdec
+    station: ORO
+    capacity_af: 3537577
+  CVP:
+    system: Central Valley Project
+    indicator: Shasta Lake storage
+    source: cdec
+    station: SHA
+    capacity_af: 4552000
+  Colorado:
+    system: Colorado River (Lower Basin)
+    indicator: Lake Mead / Lake Powell storage
+    source: none
+    note: federal Lower-Colorado operations (USBR RISE); no automated feed wired
+
+# Source-name aliases -> canonical key (matched case-insensitively against the
+# unassessed source name in water_supply_sources.yaml).
+aliases:
+  swp: SWP
+  state water project: SWP
+  cvp: CVP
+  central valley project: CVP
+  colorado: Colorado
+  colorado river: Colorado

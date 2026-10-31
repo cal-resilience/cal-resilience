@@ -1,0 +1,68 @@
+# Pre-commit hooks for cal-resilience.
+#
+# Install once after cloning:
+#     pip install -e ".[dev]"          # installs pre-commit (>=4.0)
+#     pre-commit install                # writes .git/hooks/pre-commit
+#
+# Run manually on all files (e.g. after pulling changes):
+#     pre-commit run --all-files
+#
+# These hooks run the same checks CI runs (ruff, black, hygiene).
+# Commits that would fail CI also fail locally before push, so the
+# class of "passes locally / fails CI" failures we hit on
+# 2026-04-27 (UP042/UP046/RUF002/RUF003 cluster) doesn't recur.
+#
+# Tool versions here MUST match the pins in pyproject.toml's
+# [project.optional-dependencies] dev section. If you bump one,
+# bump the other in the same commit.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^tests/fixtures/
+      - id: end-of-file-fixer
+        exclude: ^tests/fixtures/
+      - id: check-yaml
+        exclude: ^\.github/ISSUE_TEMPLATE/
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=5000"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    # Scans staged changes for API keys, tokens and passwords; the
+    # detect-private-key hook above only catches PEM private keys.
+    # Rules and the fixture allowlist are in .gitleaks.toml. pre-commit
+    # builds the binary itself, so no separate install is needed.
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Pinned to match pyproject.toml's ruff>=0.15.0,<0.16.0 range.
+    rev: v0.15.11
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        # Match the CI invocation: ruff check cal_resilience tests
+        files: ^(cal_resilience|tests)/
+
+  - repo: https://github.com/psf/black
+    # Pinned to match pyproject.toml's black>=26.0,<27.0 range.
+    rev: 26.3.1
+    hooks:
+      - id: black
+        language_version: python3.12
+        # Match the CI invocation: black --check cal_resilience tests
+        files: ^(cal_resilience|tests)/
+
+  - repo: local
+    hooks:
+      - id: forbid-automated-tooling-refs
+        name: Forbid automated-tooling references in commit messages
+        entry: scripts/check_commit_msg.sh
+        language: script
+        stages: [commit-msg]

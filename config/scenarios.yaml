@@ -1,0 +1,91 @@
+# Emissions scenarios and time horizons for the assessment.
+#
+# SSP scenarios are CMIP6 Shared Socioeconomic Pathways. The three that are
+# exhaustively downscaled on Cal-Adapt Analytics Engine (LOCA2-Hybrid + WRF) are
+# SSP2-4.5, SSP3-7.0, and SSP5-8.5. The CDCR and DSH sustainability roadmaps
+# follow California's long-standing convention of reporting against a
+# "high-emissions" trajectory for planning purposes; we default to SSP3-7.0,
+# matching the Cal-Adapt "warming levels" analytics defaults and OPC's 2024 SLR
+# guidance recommended planning scenario.
+#
+# Time horizons match the CDCR/DSH roadmap convention:
+#   - Historical baseline: 1961-1990 (30 years, WMO-standard climatology)
+#   - Mid-century projection: 2031-2060
+#   - End-century projection: 2070-2099
+
+default_scenario: ssp3-7.0
+
+scenarios:
+  historical:
+    id: historical
+    cal_adapt_experiment: historical
+    description: "Observed / reanalysis-driven historical simulation."
+    start_year: 1950
+    end_year: 2014
+
+  ssp2-4.5:
+    id: ssp2-4.5
+    cal_adapt_experiment: ssp245
+    description: >
+      Middle-of-the-road emissions. Roughly consistent with current policies
+      being implemented globally but not strengthened. ~2.7°C warming by 2100.
+    start_year: 2015
+    end_year: 2100
+
+  ssp3-7.0:
+    id: ssp3-7.0
+    cal_adapt_experiment: ssp370
+    description: >
+      Regional rivalry / high emissions. Assumes weak international cooperation
+      and slow decarbonization. ~3.6°C warming by 2100. This is California's
+      recommended planning scenario for most state-agency resilience work and
+      is the default for this framework.
+    start_year: 2015
+    end_year: 2100
+
+  ssp5-8.5:
+    id: ssp5-8.5
+    cal_adapt_experiment: ssp585
+    description: >
+      Fossil-fueled development / very high emissions. ~4.4°C warming by 2100.
+      Generally reserved for sensitivity testing and tail-risk exploration
+      consistent with the JP Morgan Tipping Points framing.
+    start_year: 2015
+    end_year: 2100
+
+horizons:
+  baseline:
+    id: baseline
+    label: "Historical (1961-1990)"
+    start_year: 1961
+    end_year: 1990
+    scenario: historical
+
+  mid_century:
+    id: mid_century
+    label: "Mid-century (2031-2060)"
+    start_year: 2031
+    end_year: 2060
+    scenario: ssp3-7.0  # overridden by CLI / config when running alt scenarios
+
+  end_century:
+    id: end_century
+    label: "End-century (2070-2099)"
+    start_year: 2070
+    end_year: 2099
+    scenario: ssp3-7.0
+
+  # Shorter-horizon analysis aligned to JP Morgan "executive tenure" framing
+  # (8-year planning window). Useful for capital planning conversations with
+  # decision-makers operating on shorter timelines.
+  near_term:
+    id: near_term
+    label: "Near-term (2026-2035)"
+    start_year: 2026
+    end_year: 2035
+    scenario: ssp3-7.0
+
+default_horizons:
+  - baseline
+  - mid_century
+  - end_century

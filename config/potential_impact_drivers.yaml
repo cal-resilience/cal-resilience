@@ -1,0 +1,88 @@
+# Tier 2 → LEED v5 column 7 (Potential Impact) — the consequence dimension.
+#
+# HYBRID derivation: a formula base over the already-computed columns,
+# escalated by Section 9 / Section 2 detail signals.
+#
+#   base   = worst_of(service_life, sensitivity)     # service_life = end-of-life
+#                                                    # Class-1 score; sensitivity = col 5
+#   base  -= adaptive_capacity_reduction[adaptive]   # subtract-by-rank
+#   result = worst_of(base, *escalations)            # §9/§2 can only RAISE
+#   result = clamp(result, low, high)
+#
+# Detail-gated (consistent with cols 5-6): returns None → placeholder unless a
+# Tier 2 detail signal anchors it — sensitivity present (i.e. §2 populated) OR a
+# §9/§2 escalation fired. service_life alone (Class 1) never yields a col-7
+# value.
+#
+# Spec: docs/architecture/tier_2_schema.md §"Mapping to LEED v5 columns 5-7"
+# (Potential Impact ← Section 9 incidents, Section 2 essential services).
+# All weights below are first-cut calibratable defaults.
+
+calibratable: true
+
+# Higher adaptive capacity subtracts more from the formula base (subtract-by-
+# rank: the reduction grows with the adaptive-capacity rank; low is neutral).
+adaptive_capacity_reduction:
+  low: 0
+  medium: 1
+  high: 2
+
+# §10 completed-intervention reduction. A completed intervention targeting the
+# hazard lowers Potential Impact by subtract-by-rank (symmetric to
+# adaptive_capacity_reduction), applied after escalations. It CANNOT lower the
+# result below a §9 prior-incident escalation — demonstrated past harm is not
+# erased by a mitigation record; the result is floored at the incident level.
+completed_intervention_reduction: 1
+
+# Escalation signals — each proposes a level; the result is worst-of(base, …),
+# so these can only raise Potential Impact, never lower it.
+escalation:
+  # §9 — a prior incident of this hazard type is demonstrated impact.
+  prior_incident_matching_hazard: high
+  # §9 — coverage gaps raise the consequence of a loss.
+  insurance_status:
+    uninsured: high
+    partial: medium
+    self_insured: null
+    fully_insured: null
+    unknown: null
+  # §2 — essential-services criticality (consequence of disruption). Mirrors
+  # the sensitivity mapping but here it lifts the *impact* consequence.
+  essential_services:
+    emergency_response: high
+    judicial_continuity: medium
+    administrative: null
+    support: null
+
+# Hazard-specific direct escalations — a structural / siting characteristic that
+# raises the CONSEQUENCE of the hazard beyond what sensitivity and adaptive
+# capacity already capture. Each joins the worst-of escalation set (can only
+# raise) and can anchor col 7. Single-field enum → level, keyed by hazard.
+hazard_specific_escalation:
+  earthquake:
+    section: earthquake
+    field: asce_41_performance_level
+    levels: { collapse_prevention: high, life_safety: medium }
+
+# Flood / SLR: critical equipment sited at or below the finish-floor elevation
+# is a high-consequence configuration (the schema's "most important Tier 2 flood
+# field"). Computed as a relative comparison of two §4 elevations, not a single
+# enum, so it is handled in code rather than the map above.
+below_grade_equipment_hazards: [flooding, sea_level_rise]
+below_grade_equipment_level: high
+
+# Best-effort match of a free-form §9 incident_type to a hazard (case-
+# insensitive substring). Unmatched incidents do not escalate — a flood
+# incident must not raise wildfire impact.
+incident_keywords:
+  extreme_heat: [heat, heatwave]
+  extreme_cold: [cold, freeze, frost]
+  wildfire: [wildfire, fire]
+  wildfire_smoke: [smoke, air quality]
+  flooding: [flood, atmospheric river, storm]
+  sea_level_rise: [sea level, coastal, king tide]
+  tsunami: [tsunami]
+  earthquake: [earthquake, seismic, quake]
+  landslides: [landslide, debris flow, mudslide]
+  high_wind: [wind, windstorm]
+  drought: [drought, water shortage]

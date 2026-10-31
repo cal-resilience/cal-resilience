@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# One live run per branch. Without this, every push starts a fresh run and the
+# superseded one continues to completion -- at ~53 minutes a run, two obsolete
+# runs were observed burning ~106 minutes of runner time for results nobody
+# would read. Keyed on ref so branches never cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install system libraries for geospatial wheels
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgdal-dev libgeos-dev libproj-dev libspatialindex-dev
+
+      - name: Install package (editable + dev extras)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,geocoding,viz]"
+
+      - name: Ruff
+        run: ruff check cal_resilience tests
+
+      - name: Black
+        run: black --check cal_resilience tests
+
+      # A handler that catches broadly and neither logs nor re-raises makes
+      # correct degradation and bug-hiding indistinguishable from the outside.
+      # Either report the failure or mark it "# silent-ok: <why>".
+      # Two checks, one script. A broad handler that neither logs nor raises
+      # makes correct degradation indistinguishable from bug-hiding; a
+      # reduction over an all-missing array turns an absence of data into a
+      # number. Five instances of the second were found one at a time, each
+      # because a specific facility misbehaved.
+      - name: Silent-handler and NaN-collapse audit
+        run: python scripts/audit_silent_handlers.py --max 0
+
+      # NOT parallelised. pytest-xdist was tried and measured: the hosted
+      # runner reports "created: 1/1 worker", so -n auto produces a single
+      # worker and adds IPC overhead for no parallelism. Measured 51.3 min
+      # against 50.6 min serial -- marginally worse.
+      #
+      # The cost is real but it is not distributable here. Eight tests in
+      # test_weather_library_pipeline.py account for 602s of a 731s local run;
+      # each writes 207 EPW files of 8,760 hourly rows with the climate
+      # generators stubbed, and locally that saturates ~4 cores, so it is
+      # CPU-bound formatting rather than I/O wait. On one core there is nothing
+      # to overlap. Making this faster means doing less work -- five of the
+      # eight assert different things about the same successful pipeline run
+      # and could share a module-scoped fixture -- not spreading it wider.
+      - name: Pytest
+        run: |
+          pytest -m "not slow" \
+            --cov=cal_resilience \
+            --cov-report=term-missing \
+            --cov-fail-under=70

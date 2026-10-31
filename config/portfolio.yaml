@@ -1,0 +1,23 @@
+# Default portfolio source and scope.
+#
+# Formalizes the SPI-as-default decision from proposal 0005. Before this
+# file existed the default was a hardcoded branch in cal_resilience.cli;
+# it is now a real, overridable config value read by every entry point
+# (assess / analyze / prefetch) through cal_resilience.portfolio.resolve.
+#
+# Fields:
+#
+#   default_portfolio: which source to use when a scope (--agency) is
+#     given but --portfolio is not. One of:
+#       spi            DGS State Property Inventory (the v0.1.x default)
+#       <path>         a geocoded Parquet or a user locations file
+#                      (.csv / .geojson / .xlsx)
+#
+#   default_agency: the scope used when NEITHER --portfolio nor --agency
+#     is given. Leave null to keep the no-scope safety prompt (bare
+#     `cal-resilience assess` will NOT launch a statewide 26K-facility
+#     run — it prints the agency menu and exits). Set to a banner name
+#     (e.g. "DSH") to make bare `assess` run that agency immediately.
+
+default_portfolio: spi
+default_agency: null

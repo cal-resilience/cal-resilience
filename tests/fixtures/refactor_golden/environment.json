@@ -1,0 +1,6 @@
+{
+ "bottleneck": "1.6.0",
+ "machine": "arm64",
+ "numpy": "2.4.3",
+ "xarray": "2026.4.0"
+}
