@@ -866,8 +866,9 @@ def test_fetch_point_via_zarr_live_s3_integration() -> None:
     """End-to-end: real ZarrCatalog from cae-zarr.csv + a 1-year fetch
     against actual cadcat S3. Skips by default; runs with `-m slow`.
 
-    Targets one GCM (ACCESS-CM2 r1i1p1f1) only via ``sources=`` to keep
-    the test bounded — the real ensemble has ~15 GCMs.
+    Targets one GCM via ``sources=`` to keep the test bounded. ``sources``
+    filters on ``source_id`` only, so every ACCESS-CM2 member comes back
+    (three in LOCA2-Hybrid historical), not just r1i1p1f1 (#26).
     """
     cat = ZarrCatalog()  # live URL
     result = fetch_point_via_zarr(
@@ -883,7 +884,10 @@ def test_fetch_point_via_zarr_live_s3_integration() -> None:
     assert isinstance(result, xr.DataArray)
     assert "time" in result.dims
     assert "simulation" in result.dims
-    assert int(result.sizes["simulation"]) == 1
+    sims = [str(v) for v in result.coords["simulation"].values]
+    assert sims, "the ACCESS-CM2 filter returned no simulation"
+    assert all(v.startswith("LOCA2_ACCESS-CM2_") for v in sims), sims
+    assert len(set(sims)) == len(sims), sims
     # 1990 is not a leap year; expect 365 days
     assert int(result.sizes["time"]) in {365, 366}
     # Values should look like Kelvin
