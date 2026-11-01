@@ -250,9 +250,10 @@ The framework's "production-ready" sequence, after the near-term milestones.
 
 Research follows its own pace and informs implementation in a specific milestone.
 
-**Live research issues:** dev#1 SPEI distribution goodness-of-fit (→ M1); dev#2 CMIP5-vs-CMIP6
-heat comparison (→ M5 crosswalk); dev#3 SSP3-7.0 threshold cross-validation (→ M1); dev#4 WRF
-bias documentation; dev#5 LEED v5 case-study compilation; dev#6 optional SPI alongside SPEI.
+**Live research issues:** #1 SPEI distribution goodness-of-fit (→ M1); #2 CMIP5-vs-CMIP6
+heat comparison (→ M5 crosswalk); #3 SSP3-7.0 threshold cross-validation (→ M1); #4 WRF
+bias literature citations; #5 LEED v5 case-study compilation. (Optional SPI alongside SPEI
+shipped as a reported, unscored column, dev#256.)
 
 **Queued research blocks:** Block 8 — wildfire-smoke architecture (→ M6, prompt drafted);
 Block 11 — composite scoring for site selection (→ v0.4 Capability A). *Block 9 (water

@@ -182,10 +182,10 @@ of Pearson Type III for three operational reasons:
    cleanly. Log-logistic offers no clear numerical advantage in
    this regime.
 
-3. **Computational consistency with SPI.** When v0.2 adds optional
-   SPI alongside SPEI for users who want a precipitation-only
-   indicator, both will use the same distribution family. The
-   alternative (log-logistic for SPEI, Pearson Type III for SPI)
+3. **Computational consistency with SPI.** SPI-12 is reported
+   alongside SPEI as a precipitation-only indicator (dev#256; see
+   "The decision: reported, not scored" below), and both use the
+   same distribution family. The alternative (log-logistic for SPEI, Pearson Type III for SPI)
    would introduce a methodological inconsistency that would be
    harder to explain to non-specialist readers.
 
@@ -198,12 +198,11 @@ III maps the empirical CDF to standard normal correctly under the
 For arid-region facilities outside the prototype set — Imperial
 Valley, Mojave, Death Valley — the distribution choice may matter
 more, since these regions have larger negative D values that
-log-logistic was specifically designed to accommodate. v0.2 will
-expose the distribution choice as a config knob in
-`config/thresholds.yaml::drought` so methods reviewers can compare
-side-by-side at any facility. The framework's default remains
-Pearson Type III, but the choice is now an explicit, documentable
-parameter rather than an implicit code constant.
+log-logistic was specifically designed to accommodate. Exposing
+the distribution choice as a config knob in
+`config/thresholds.yaml::drought`, so methods reviewers can compare
+side-by-side at any facility, is part of issue #1; the knob does not
+exist yet, and Pearson Type III is fixed in code.
 
 References for the distribution choice:
 - Vicente-Serrano, S.M., Beguería, S., and López-Moreno, J.I.
@@ -430,9 +429,10 @@ present a hazard whose headline is a statewide condition.
 
 ### What this does not settle
 
-Whether the −1.0 cutoff is right for California is a separate question, open as
-issue dev#1 — there is no published California-specific goodness-of-fit study for
-Pearson III against log-logistic or GEV. That work changes tail *shape*; it
+Whether Pearson III is the right distribution for California is a separate
+question, open as issue #1: there is no published California-specific
+goodness-of-fit study for Pearson III against log-logistic or GEV. (The cutoff
+itself was re-decided at −1.5 after dev#383; see run memo 019.) That work changes tail *shape*; it
 cannot move a mode from 0.93 to 0.16, so it is not the explanation for the
 saturation and was never going to be the fix.
 

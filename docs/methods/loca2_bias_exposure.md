@@ -26,6 +26,21 @@ downscaling skill.
 
 ## Per-variable exposure
 
+> **Correction (2026-09, dev#332 / dev#340; supersedes the `rsds`, RH and `wspeed`
+> readings below and the section "The one exposure that is a convention, not a
+> field").** Those rows came from the NASA POWER comparison. The CIMIS
+> ground-truth attribution reverses them. Against measured station data, the
+> FAO-56 10 m→2 m wind adjustment is about right (+3.6% vs measured 2 m wind) and
+> contributes about 0% of the mean ETo bias. LOCA2 solar runs high and e_a dry at
+> station points, the opposite sign to POWER/CERES, whose offsets were the
+> point-vs-areal artifact. The ETo high bias is a composite of warm (−2.2%),
+> high-solar (−2.0%) and dry (−1.7…−2.4%) input biases, each about equal. See
+> [`projected_eto_dataset.md`](projected_eto_dataset.md) §1 and
+> [`nasa_power_assessment.md`](nasa_power_assessment.md); the size of the total
+> is #23. The scored SPEI-12 uses Hargreaves-Samani PET
+> ([`drought_spei.md`](drought_spei.md)), so the Penman-Monteith ETo bias reaches
+> drought only through the reported, unscored Penman-Monteith companion.
+
 | LOCA2 field | Obs. bias-corrected? | Documented bias | What a reviewer should know | Source |
 |---|---|---|---|---|
 | `pr` | Yes — PresRat | Atmospheric-river / frontal **intensification underestimated** | LOCA2 is systematically conservative on AR intensity; PresRat anchors the distribution but does not restore the intensification signal. A real low bias on the wettest events. | Baek 2024; Pierce 2015 |
