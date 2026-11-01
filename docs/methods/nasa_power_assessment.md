@@ -303,8 +303,9 @@ ensemble median**, so the magnitude is confounded by model choice — ACCESS-CM2
 may simply sit on the sunny end of the CMIP6 spread — and a **multi-model NEX
 mean is required** before it says anything about a real projected-solar bias. The
 consistent negative sign echoes the historical solar finding; that is all it
-supports. It does not affect the ETo-bias conclusion, where the solar correction
-was small and largely a scale artifact.
+supports. Against CIMIS ground truth (dev#340, correction above), LOCA2 solar
+runs high at station points, a real −2.0% share of the ETo bias; whether a
+projected solar bias exists is what the multi-model comparison (#20) has to show.
 
 The original relay from the POWER team (2026-09-22), kept for provenance:
 
