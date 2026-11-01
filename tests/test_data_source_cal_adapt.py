@@ -449,20 +449,22 @@ def test_backend_parity_for_one_cell_one_year() -> None:
         pytest.xfail(f"backend parity fetch failed: {exc!r}")
         return
 
-    # Reduce to per-simulation annual mean for comparison
-    a_per_sim = np.asarray(a.mean(dim="time").values).ravel()
-    d_per_sim = np.asarray(d.mean(dim="time").values).ravel()
-    a_per_sim = a_per_sim[~np.isnan(a_per_sim)]
-    d_per_sim = d_per_sim[~np.isnan(d_per_sim)]
+    # Same ensemble: both backends must return the same simulations.
+    assert sorted(map(str, a.simulation.values)) == sorted(map(str, d.simulation.values))
 
-    # Ensemble size should match within one (catalog edges sometimes
-    # vary which GCMs publish a given (variable, scenario) combination)
-    assert abs(len(a_per_sim) - len(d_per_sim)) <= 1
-
-    # Ensemble means should agree to ~0.5 K
-    if len(a_per_sim) and len(d_per_sim):
-        diff = abs(float(a_per_sim.mean()) - float(d_per_sim.mean()))
-        assert diff < 0.5, f"backend mismatch {diff:.3f} K - investigate"
+    # climakitae returns a lat/lon bounding box (2 x 2 at 1/32 deg, some cells
+    # masked); direct_s3 returns the single nearest cell. Flattening both, as
+    # this test once did, compared 3 x 70 values against 70 (#26). Instead,
+    # each simulation's direct value must be one of its bounding-box cells.
+    a_mean = a.mean(dim="time")
+    if "scenario" in a_mean.dims:
+        a_mean = a_mean.isel(scenario=0, drop=True)
+    d_mean = d.mean(dim="time")
+    a_mean = a_mean.sel(simulation=d_mean.simulation)
+    spatial = [dim for dim in a_mean.dims if dim != "simulation"]
+    closest = abs(a_mean - d_mean).min(dim=spatial, skipna=True)
+    worst = float(closest.max())
+    assert worst < 1e-3, f"backend mismatch {worst:.4f} K - investigate"
 
 
 class TestFetchWatchdog:

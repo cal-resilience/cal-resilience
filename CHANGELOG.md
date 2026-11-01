@@ -250,6 +250,13 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **The two live Cal-Adapt tests pass again (#26).** Both failures were test
+  bugs, not upstream changes. `sources=["ACCESS-CM2"]` filters on `source_id`,
+  so it returns all three ACCESS-CM2 members; the test assumed one. The backend
+  parity test flattened climakitae's 2 x 2 bounding box together with the
+  simulations, comparing 3 x 70 values with 70. It now checks that both
+  backends return the same 70 simulations and that each direct value matches a
+  bounding-box cell of the same simulation to within 0.001 K.
 - **Earthquake values are from the 2018 NSHM, not 2023.** The ASCE 7-22
   design-parameter service the framework calls is built on the 2018 model
   (it reports model version v5.0.x, and its values reproduce the 2018 grid at
