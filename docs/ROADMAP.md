@@ -201,6 +201,25 @@ Docker image at GHCR, and `--cloud-path` ergonomics. The OOM fix (dev#266) lives
 Makes statewide runs reproducible for external reviewers — a Phase C enabler. See
 [`cloud_architecture.md`](cloud_architecture.md).
 
+**Measured since the architecture was written.** The cloud-architecture case rests on
+two pre-measurement figures: the 18-day 423-facility residential-fiber prefetch and a
+~12 h Caltrans projection. Both predate the store-major prefetch transpose (dev#189,
+a measured 13.5× speedup). On EC2 (m6i.4xlarge, 8 workers;
+[run 008](prototype_runs/008_statewide.md)):
+
+| run | prefetch | note |
+|---|---|---|
+| Caltrans | **4.9 h** cold | projected ~12 h |
+| statewide | 11 h 51 m | 39% of cell-specs already cached from Caltrans; assessment a further 1 h 37 m |
+| statewide, warm cache | ~1 h end to end | runs 017 and 018 |
+
+This weakens the reason given for Path 2: Caltrans was the one agency projected to
+exceed Studio Lab's 8 h daily limit. The question is **left open deliberately**. The
+4.9 h is an EC2 time on 8 workers, Studio Lab has 2 vCPU, and nobody has yet run Studio
+Lab to measure its side of the comparison. Whether full-state rebuilds alone justify
+maintaining a second path, or whether Studio Lab plus a documented "full-state needs
+EC2" note is enough, is a maintainer decision to take once that measurement exists.
+
 **Status:** EC2 path done; Studio Lab + Docker + dedup queued. **Effort:** 1-2
 contributor-weeks.
 
@@ -225,6 +244,46 @@ proxy, (C) statistical-spatial model. Implementation follows the Block 8 verdict
 
 **Status:** stub in place; Block 8 prompt drafted, not yet run. **Effort:** 2-4
 contributor-weeks after the research decision.
+
+### M7 — Excluded hazards scored (hurricanes, hail, tornadoes, winter storms)
+
+Four hazards are declared `ca_material: false` in `config/hazards.yaml` with no
+indicators, and the statewide run reports them as `NA` for all 26,206 facilities. LEED
+v5 names all four, so a prose exclusion is not evidence.
+
+**Decision 2026-09-04: implement them as scored hazards, not as exclusion validation.**
+The alternative, proving with primary-source data that they are immaterial and closing
+the issues, was considered and rejected: a documented `low` is more useful to a
+portfolio owner than a documented absence, and the ingestion work is nearly identical
+either way. The issue titles still say "exclusion validation"; the scope is
+implementation.
+
+| hazard | source | issue |
+|---|---|---|
+| `hurricanes` | NOAA HURDAT2, E. N. Pacific basin (~5 MB ASCII) | #7 |
+| `hail` | NOAA SPC SVRGIS, ≥1" reports since 1955 | #8 |
+| `tornadoes` | NOAA SPC SVRGIS, same bundle | #8 |
+| `winter_storms` | NCEI Storm Events + Cal-Adapt snow | #9 |
+
+**Taxonomy consequence.** All four sources are historical observation records, not
+projections or agency hazard layers, which fits none of Patterns A/B/C cleanly. The
+intended resolution is to **extend Pattern B** to admit observational sources and record
+the indicator as backward-looking, its horizon columns identical by construction, as
+earthquake's already are. A fourth pattern is the alternative and is not preferred: the
+glossary states three, and earthquake set the precedent.
+
+**Expected discriminating power, stated before the work so a uniform result does not
+read as failure:** hurricanes likely `low` statewide (no E. N. Pacific landfall at
+hurricane intensity in the record); hail and tornadoes low but with genuine Central
+Valley structure; **winter storms the only one likely to split meaningfully**, and the
+hardest, because it needs an elevation-aware treatment rather than a flat frequency.
+Alpine Sierra and Cascade facilities face snow loading and pass isolation that
+low-elevation sites do not. Sequence `winter_storms` last: the other three establish the
+ingestion pattern on simpler cases. `wildfire_smoke`, the fifth `NA` column, is M6, not
+this milestone.
+
+**Status:** decided, not started. **Effort:** 2-3 contributor-weeks. **Prerequisites:**
+none; the sources are small, public, and independent of the Cal-Adapt path.
 
 ## v0.4+ — Generalization
 
@@ -253,7 +312,9 @@ Research follows its own pace and informs implementation in a specific milestone
 **Live research issues:** #1 SPEI distribution goodness-of-fit (→ M1); #2 CMIP5-vs-CMIP6
 heat comparison (→ M5 crosswalk); #3 SSP3-7.0 threshold cross-validation (→ M1); #4 WRF
 bias literature citations; #5 LEED v5 case-study compilation. (Optional SPI alongside SPEI
-shipped as a reported, unscored column, dev#256.)
+shipped as a reported, unscored column, dev#256.) #7–#9 are implementation work, tracked
+under M7; #10–#14 are the water-supply chain (recharge overlay, attribution
+sensitivity, dual-forcing divergence, imports projection), tracked under M3.
 
 **Queued research blocks:** Block 8 — wildfire-smoke architecture (→ M6, prompt drafted);
 Block 11 — composite scoring for site selection (→ v0.4 Capability A). *Block 9 (water
