@@ -126,6 +126,16 @@ SUBSTITUTES_PATH = pathlib.Path("data/interim/off_grid_substitutes.yaml")
 #: specs the run fetches anyway, or the probe is a live fetch per cell.
 PROBE_SPEC: tuple[str, str, int, int] = ("tasmax", "historical", 1961, 1990)
 
+# Worker memory model for spec-major dispatch (#17). One unit holds one spec
+# for one batch of cells as float64: days x simulations x 8 bytes per cell.
+# 51 is the LOCA2-Hybrid simulation count the statewide specs fetch. The 4x
+# overhead covers xarray concat, decompression buffers and NetCDF
+# serialisation; it reproduces what a 64 GB box did: parallelism 10 on the
+# 54/85-year SPEI specs was OOM-killed, parallelism 4 completed.
+SIMULATIONS_UPPER_BOUND = 51
+WORKER_MEMORY_OVERHEAD = 4.0
+DEFAULT_MEMORY_FRACTION = 0.75
+
 SELECTION_PATH = pathlib.Path("data/interim/prototype_facility_selection.json")
 GEOCODED_PORTFOLIO_PATH = pathlib.Path("data/interim/portfolio_geocoded.parquet")
 
@@ -185,6 +195,51 @@ HAZARD_VARIABLES: dict[str, tuple[str, ...]] = {
     "water_supply_drought": ("pr",),
 }
 PATTERN_A_HAZARDS: tuple[str, ...] = tuple(HAZARD_VARIABLES.keys())
+
+
+# --------------------------------------------------------------------------- #
+# Worker memory sizing
+# --------------------------------------------------------------------------- #
+def _spec_cell_bytes(spec: tuple[str, str, str, int, int]) -> float:
+    """Projected peak bytes one cell of ``spec`` costs a worker, overhead included."""
+    years = spec[4] - spec[3] + 1
+    return years * 365.25 * SIMULATIONS_UPPER_BOUND * 8 * WORKER_MEMORY_OVERHEAD
+
+
+def _physical_memory_bytes() -> int | None:
+    try:
+        return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    except (ValueError, OSError, AttributeError):
+        return None
+
+
+def _spec_batch_sizes(
+    specs: list[tuple[str, str, str, int, int]],
+    cell_batch: int,
+    parallelism: int,
+    budget_bytes: float | None,
+) -> dict[tuple[str, str, str, int, int], int]:
+    """Cells per unit for each spec: ``cell_batch``, lowered so that
+    ``parallelism`` workers each holding one unit fit in ``budget_bytes``.
+
+    Raises ValueError, naming the spec, when even one cell per worker does not
+    fit -- at startup, rather than hours in when the OOM killer arrives.
+    """
+    sizes = {}
+    for spec in specs:
+        size = cell_batch
+        if budget_bytes is not None:
+            per_cell = _spec_cell_bytes(spec) * parallelism
+            size = min(cell_batch, int(budget_bytes // per_cell))
+            if size < 1:
+                raise ValueError(
+                    f"spec {_spec_status_key(*spec)} needs "
+                    f"{per_cell / 1e9:.1f} GB for one cell on each of {parallelism} "
+                    f"worker(s), over the {budget_bytes / 1e9:.1f} GB memory budget. "
+                    "Lower --parallelism or raise --memory-budget-gb."
+                )
+        sizes[spec] = size
+    return sizes
 
 
 # --------------------------------------------------------------------------- #
@@ -892,6 +947,7 @@ def _run_spec_major(
     pool_kwargs: dict[str, Any],
     stall_timeout: int,
     cell_batch: int,
+    memory_budget_bytes: float | None = None,
 ) -> tuple[int, int]:
     """Dispatch one unit of work per (spec, cell-batch). Returns (ok, failed).
 
@@ -900,16 +956,33 @@ def _run_spec_major(
     cell", which opens each store once and selects the whole batch from it.
     Same cache files either way; only the loop order differs.
 
-    Batching bounds peak memory: a worker holds one batch of one spec, roughly
-    ``cell_batch x 1.3 MB`` for an extended SPEI range.
+    Batching bounds peak memory: a worker holds one batch of one spec, about
+    ``years x 365.25 x 51 simulations x 8 bytes`` per cell before overhead
+    (~2.5 GB bare for 200 cells of an 85-year spec). With a
+    ``memory_budget_bytes``, each spec's batch is lowered from ``cell_batch``
+    so that every worker holding one unit fits the budget (#17).
     """
     cells = list(cell_groups)
     reps = {
         cell: (float(group[0]["latitude"]), float(group[0]["longitude"]))
         for cell, group in cell_groups.items()
     }
-    batches = [cells[i : i + cell_batch] for i in range(0, len(cells), cell_batch)]
-    units = [(spec, batch) for spec in specs for batch in batches]
+    parallelism = int(pool_kwargs.get("max_workers") or 1)
+    sizes = _spec_batch_sizes(specs, cell_batch, parallelism, memory_budget_bytes)
+    units = [
+        (spec, cells[i : i + sizes[spec]])
+        for spec in specs
+        for i in range(0, len(cells), sizes[spec])
+    ]
+    for spec in specs:
+        if sizes[spec] < cell_batch:
+            log.info(
+                "memory budget: %s batched at %d cell(s), not %d (%.1f GB/worker projected)",
+                _spec_status_key(*spec),
+                sizes[spec],
+                cell_batch,
+                _spec_cell_bytes(spec) * sizes[spec] / 1e9,
+            )
 
     # Per-cell record of which specs are on disk. The status file is derived
     # from this rather than tracked directly, because in spec-major order a
@@ -935,10 +1008,9 @@ def _run_spec_major(
         _save_status(status_path, status)
 
     log.info(
-        "store-major dispatch: %d spec(s) x %d cell-batch(es) of <=%d = %d units "
+        "store-major dispatch: %d spec(s) in cell-batches of <=%d = %d units "
         "over %d cells (cell-major would be %d units)",
         n_specs,
-        len(batches),
         cell_batch,
         len(units),
         len(cells),
@@ -1154,9 +1226,19 @@ def main() -> None:
         type=int,
         default=200,
         metavar="N",
-        help="Cells per unit of work under --dispatch spec (default 200). "
-        "Bounds worker memory at roughly N x 1.3 MB for an extended SPEI range; "
-        "read time is near-flat in N, so lower it only under memory pressure.",
+        help="Maximum cells per unit of work under --dispatch spec (default 200). "
+        "Each spec's batch is lowered automatically to fit --memory-budget-gb: "
+        "a cell costs years x 365.25 x 51 simulations x 8 bytes before overhead "
+        "(~12.7 MB bare for an 85-year spec). Read time is near-flat in N.",
+    )
+    parser.add_argument(
+        "--memory-budget-gb",
+        type=float,
+        default=None,
+        metavar="GB",
+        help="Memory the prefetch workers may use together under --dispatch spec. "
+        f"Default: {DEFAULT_MEMORY_FRACTION * 100:.0f}%% of physical RAM. Batches shrink to fit; "
+        "the run refuses to start if one cell per worker does not fit.",
     )
     parser.add_argument(
         "--stall-timeout",
@@ -1408,6 +1490,23 @@ def main() -> None:
         args.stall_timeout = DEFAULT_FETCH_TIMEOUT_S * 2
 
     pool_kwargs: dict[str, Any] = {"max_workers": args.parallelism}
+    memory_budget = (
+        args.memory_budget_gb * 1e9
+        if args.memory_budget_gb is not None
+        else (
+            None
+            if (ram := _physical_memory_bytes()) is None
+            else ram * DEFAULT_MEMORY_FRACTION
+        )
+    )
+    if args.dispatch == "spec":
+        if memory_budget is None:
+            log.warning("physical RAM unknown and no --memory-budget-gb: batches are not sized")
+        try:
+            _spec_batch_sizes(specs, max(1, args.cell_batch), args.parallelism, memory_budget)
+        except ValueError as exc:
+            log.error("refusing to start: %s", exc)
+            raise SystemExit(2) from exc
     if args.diagnose_wedge > 0:
         pool_kwargs["initializer"] = _worker_diagnostics_init
         pool_kwargs["initargs"] = (args.diagnose_wedge, str(args.diagnose_dir))
@@ -1440,6 +1539,7 @@ def main() -> None:
                 pool_kwargs=pool_kwargs,
                 stall_timeout=args.stall_timeout,
                 cell_batch=max(1, args.cell_batch),
+                memory_budget_bytes=memory_budget,
             )
             subs = _resolve_substitutes(cell_groups, args.substitutes_path)
             if subs:
@@ -1467,6 +1567,7 @@ def main() -> None:
             pool_kwargs=pool_kwargs,
             stall_timeout=args.stall_timeout,
             cell_batch=max(1, args.cell_batch),
+            memory_budget_bytes=memory_budget,
         )
         elapsed_total = _fmt_duration(time.perf_counter() - t_start)
         if failed:

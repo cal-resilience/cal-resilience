@@ -342,7 +342,19 @@ class TestSpecMajorDispatch:
             for i in range(n_cells)
         }
 
-    def _run(self, prefetch, monkeypatch, tmp_path, *, specs, n_cells, cell_batch, fail=None):
+    def _run(
+        self,
+        prefetch,
+        monkeypatch,
+        tmp_path,
+        *,
+        specs,
+        n_cells,
+        cell_batch,
+        fail=None,
+        parallelism=None,
+        memory_budget_bytes=None,
+    ):
         """Drive _run_spec_major with an in-process fake pool."""
         seen: list[tuple[str, int]] = []
 
@@ -382,9 +394,10 @@ class TestSpecMajorDispatch:
             cell_groups=groups,
             status=status,
             status_path=tmp_path / "status.json",
-            pool_kwargs={},
+            pool_kwargs={"max_workers": parallelism} if parallelism else {},
             stall_timeout=0,
             cell_batch=cell_batch,
+            memory_budget_bytes=memory_budget_bytes,
         )
         return ok, failed, status, groups, seen
 
@@ -458,6 +471,50 @@ class TestSpecMajorDispatch:
         specs = [("h0", "tasmax", "ssp3-7.0", 2030, 2031)]
         self._run(prefetch, monkeypatch, tmp_path, specs=specs, n_cells=2, cell_batch=200)
         assert (tmp_path / "status.json").exists()
+
+    # ---- memory sizing (#17) ------------------------------------------------ #
+    def test_a_long_spec_gets_a_smaller_batch_than_a_short_one(
+        self, prefetch, monkeypatch, tmp_path
+    ) -> None:
+        short = ("s", "pr", "ssp3-7.0", 2030, 2031)
+        long_ = ("l", "pr", "ssp3-7.0", 2015, 2099)
+        budget = 50 * prefetch._spec_cell_bytes(long_) * 4  # 50 cells of the long spec per worker
+        ok, failed, _, _, seen = self._run(
+            prefetch,
+            monkeypatch,
+            tmp_path,
+            specs=[short, long_],
+            n_cells=120,
+            cell_batch=200,
+            parallelism=4,
+            memory_budget_bytes=budget,
+        )
+        by_spec: dict[str, list[int]] = {}
+        for key, n in seen:
+            by_spec.setdefault(key, []).append(n)
+        assert by_spec[prefetch._spec_status_key(*short)] == [120]
+        assert by_spec[prefetch._spec_status_key(*long_)] == [50, 50, 20]
+        assert (ok, failed) == (4, 0)
+
+    def test_the_64_gb_box_keeps_200_at_parallelism_4_and_cuts_it_at_10(self, prefetch) -> None:
+        """The observed outcomes on a 64 GB instance: P=10 on the long SPEI
+        specs was OOM-killed, P=4 completed. At the default 75% budget the
+        model leaves P=4 alone and shrinks P=10."""
+        budget = 64e9 * prefetch.DEFAULT_MEMORY_FRACTION
+        hist = ("drought_hist_1961_2014", "pr", "historical", 1961, 2014)
+        fut = ("drought_future_2015_2099", "pr", "ssp3-7.0", 2015, 2099)
+        assert prefetch._spec_batch_sizes([hist, fut], 200, 4, budget) == {hist: 200, fut: 200}
+        at_10 = prefetch._spec_batch_sizes([hist, fut], 200, 10, budget)
+        assert at_10[hist] < 200 and at_10[fut] < at_10[hist]
+
+    def test_refuses_to_start_when_one_cell_per_worker_does_not_fit(self, prefetch) -> None:
+        spec = ("drought_future_2015_2099", "pr", "ssp3-7.0", 2015, 2099)
+        with pytest.raises(ValueError, match="drought_future_2015_2099"):
+            prefetch._spec_batch_sizes([spec], 200, 8, prefetch._spec_cell_bytes(spec))
+
+    def test_no_budget_leaves_the_batch_alone(self, prefetch) -> None:
+        spec = ("l", "pr", "ssp3-7.0", 2015, 2099)
+        assert prefetch._spec_batch_sizes([spec], 200, 10, None) == {spec: 200}
 
 
 # --------------------------------------------------------------------------- #

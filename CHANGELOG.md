@@ -281,6 +281,14 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Performance and operations
 
+- **The prefetch sizes its batches from memory (#17).** Under spec-major
+  dispatch each spec's cell batch is now derived from its record length
+  (years x 365.25 x 51 simulations x 8 bytes per cell, x4 for xarray overhead),
+  so that all workers fit `--memory-budget-gb` (default 75% of physical RAM).
+  An 85-year SPEI spec at parallelism 10 on a 64 GB box gets a smaller batch
+  instead of being OOM-killed hours in, and a plan where one cell per worker
+  cannot fit refuses to start. The old `cell_batch x 1.3 MB` figure, about 10x
+  optimistic on the long specs, is gone from the docstring and `--help`.
 - **Commits are scanned for secrets.** A gitleaks pre-commit hook (v8.30.1)
   checks staged changes for API keys, tokens and passwords. The existing
   `detect-private-key` hook catches only PEM keys. `.gitleaks.toml` keeps the
