@@ -19,6 +19,12 @@ The empirical investigation materially clarifies the v0.2 architecture trajector
 2. **SageMaker Studio Lab is empirically viable for 105/107 agencies.** 4-hour continuous CPU sessions, 8-hour daily total, 16 GB RAM, 2 vCPU, 15 GB persistent storage, free, no AWS account. Only Caltrans (482 cells, ~12 h projected) genuinely needs EC2.
 3. **AWS Explorer Functions is the S3 web index page**, not serverless infrastructure. Cal-Adapt JupyterHub is gated to energy-sector partners and unavailable to cal-resilience. There is no Cal-Adapt-provided compute layer cal-resilience can leverage; cal-resilience must self-host any compute, but Studio Lab is the lightweight self-host path that requires no AWS account.
 
+> **Measured since (2026-09, [run 008](prototype_runs/008_statewide.md)).** The 18-day
+> and ~12 h Caltrans figures here predate the store-major prefetch transpose (dev#189).
+> Caltrans measured **4.9 h** cold on EC2 with 8 workers; Studio Lab has not been
+> measured. What this means for Path 2 is an open question, recorded under M4 in
+> [`ROADMAP.md`](ROADMAP.md).
+
 This addendum scopes a **dual-path v0.2 cloud architecture**:
 
 - **Path 1 — SageMaker Studio Lab (primary, ~99% of use cases).** Single-agency portfolio assessment; Phase C reproducibility; contributor onboarding; tutorials. Free, no AWS account, 4-8h sessions.
