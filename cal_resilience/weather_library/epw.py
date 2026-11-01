@@ -442,13 +442,13 @@ class EPWWriter:
         elif isinstance(df.index, pd.DatetimeIndex):
             time_index = pd.Series(df.index).reset_index(drop=True)
         else:
-            # Synthesise wall-clock timestamps from period_start. EPW
-            # files conventionally use a single calendar year for the
-            # data periods (the year selected by TMY for each month
-            # is recorded in the data-source-and-uncertainty field,
-            # not the year column — for cal-resilience the column
-            # carries period_start uniformly, matching climakitae's
-            # behaviour for non-warming-level TMYs).
+            # Synthesise wall-clock timestamps from period_start: the
+            # year column carries period_start uniformly, matching
+            # climakitae's behaviour for non-warming-level TMYs. The
+            # per-month source year is NOT recorded anywhere: the
+            # data-source-and-uncertainty field is the constant
+            # EPW_DATA_SOURCE_FLAGS ("?9" = unknown). Recording it is
+            # issue #24.
             time_index = pd.Series(
                 pd.date_range(
                     start=f"{period_start}-01-01 00:00",
@@ -465,18 +465,16 @@ class EPWWriter:
         # NaT rows in the "time" column. Rather than fail the whole
         # EPW write we fall back to the synthesised canonical-year
         # range: EPW files are TMY, so the calendar year is a
-        # placeholder anyway (the per-month source year lives in the
-        # data-source-and-uncertainty field). The fallback is only
-        # taken when NaT is actually present.
+        # placeholder anyway (the per-month source year is not
+        # recorded; see above). The fallback is only taken when NaT
+        # is actually present.
         if time_index.isna().any():
             # nan-ok: counting NaT rows is the intent
             n_nat = int(time_index.isna().sum())
             log.warning(
                 "TMY time column contains %d NaT of %d rows; "
                 "substituting synthesised %d-01-01 canonical-year range "
-                "so the EPW write can complete. Per-month source-year "
-                "provenance in the data-source-and-uncertainty field is "
-                "unaffected.",
+                "so the EPW write can complete.",
                 n_nat,
                 len(time_index),
                 period_start,
