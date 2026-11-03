@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-"""Tract extreme-heat results from the per-cell layer (proposal 0012 PR 5a).
+"""Tract results for one Pattern A hazard from the per-cell layer (proposal 0012 PRs 5a, 5b).
 
     python scripts/aggregate_tracts.py <store_root> <layer_root> <out.csv> --county 067
+    python scripts/aggregate_tracts.py <store_root> <layer_root> <out.csv> --hazard drought
 
 Writes one row per tract and weighting (population, the primary, and area):
 - the categories at the median and at 17/83 and 5/95, current and service life;
@@ -24,6 +25,7 @@ import pandas as pd
 
 from cal_resilience import load_config
 from cal_resilience.areas.aggregate import WEIGHTINGS, tract_hazard_results
+from cal_resilience.gridded.engine import HAZARDS
 from cal_resilience.gridded.store import LandStore
 from cal_resilience.scoring.metric import governing_metric
 
@@ -40,6 +42,7 @@ def main() -> int:
     ap.add_argument("out_csv", type=Path)
     ap.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     ap.add_argument("--county", help="3-digit county FIPS, e.g. 067")
+    ap.add_argument("--hazard", choices=HAZARDS, default="extreme_heat")
     ap.add_argument("--geojson", type=Path)
     ap.add_argument("--tracts-geo", type=Path, default=DEFAULT_TRACTS)
     args = ap.parse_args()
@@ -57,10 +60,20 @@ def main() -> int:
     rows = []
     for weighting in WEIGHTINGS:
         for r in tract_hazard_results(
-            args.layer_root, store, weights, cfg, horizons, weighting=weighting, tracts=tracts
+            args.layer_root,
+            store,
+            weights,
+            cfg,
+            horizons,
+            hazard=args.hazard,
+            weighting=weighting,
+            tracts=tracts,
         ):
             row = {
                 "tract_geoid": r.facility_bldg_id,
+                "hazard_id": r.hazard_id,
+                "scoring_path": r.metadata.get("scoring_path"),
+                "climate_sampling": r.metadata.get("climate_sampling"),
                 "weighting": weighting,
                 "weighting_used": r.metadata.get("weighting_used"),
                 "loca2_coverage": round(r.metadata.get("loca2_coverage", float("nan")), 4),

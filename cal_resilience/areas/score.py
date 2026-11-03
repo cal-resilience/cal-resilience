@@ -13,6 +13,7 @@ A tract ``HazardResult`` carries the area id in ``facility_bldg_id``
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Mapping, Sequence
 from typing import ClassVar
 
@@ -47,6 +48,7 @@ def area_hazard_results(
     reported: Sequence[tuple[str, str]] = (),
     provenance: Mapping[str, object] | None = None,
     area_provenance: Mapping[str, Sequence[Mapping[str, object]]] | None = None,
+    horizon_scores: bool = False,
 ) -> list[HazardResult]:
     """One ``HazardResult`` per area.
 
@@ -57,6 +59,8 @@ def area_hazard_results(
     is "current" and the last "service life", as at a facility.
     ``area_provenance[key]`` adds per-area source metadata (for example a
     cell's extreme-heat threshold), aligned with ``area_ids``.
+    ``horizon_scores`` also records every horizon's categories and agreement in
+    ``metadata["horizon_scores"]`` (a tract reports all three horizons, D10).
     """
     scorer = _AreaScorer(cfg, hazard_id)
     pct = (
@@ -112,6 +116,11 @@ def area_hazard_results(
                 service_life_score_p5=svc.p5,
                 service_life_score_p95=svc.p95,
                 ensemble_agreement={h.id: scores[h.id].agreement for h in horizons},  # type: ignore[misc]
+                metadata=(
+                    {"horizon_scores": {h.id: dataclasses.asdict(scores[h.id]) for h in horizons}}
+                    if horizon_scores
+                    else {}
+                ),
             )
         )
     return out
