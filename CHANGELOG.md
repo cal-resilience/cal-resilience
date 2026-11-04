@@ -226,6 +226,17 @@ what they change for a user. The entries after them predate dev#176.
   every horizon's categories under the tract horizon ids (D10), and its
   `scoring_path` (`compound_only` for wildfire). The tract output files follow
   in part 2.
+- **The tract surface files (proposal 0012 PR 5b, part 2).** `areas/writers.py`
+  and `scripts/aggregate_tracts.py` write `tract_summary.csv` (one row per tract
+  and hazard: categories at every percentile for the three horizons, both
+  weightings, `weighting_divergence`, the governing metric, coverage, scoring
+  path and climate sampling), `tract_indicators.parquet` (the long table, with
+  the within-tract spread), `tracts.parquet` (geometry and tract attributes,
+  no hazard), one `tracts_<hazard>.geojson` per hazard, the per-cell layer and
+  weights copied through, and a `README_tract_surface.md` sidecar. Every file
+  carries the run id, framework commit and resolution caveat. Hazards are
+  carried in rows, never in columns, and a column-set test holds every file to
+  that (R13).
 - **Planning and release hygiene.** Proposals 0010 (drought defensibility, dev#346)
   and 0011 (public atlas, published after a three-week notice period to DGS, dev#360); a ROADMAP refresh (dev#345);
   SECURITY.md and CITATION.cff, and private-reference scrubbing ahead of the
