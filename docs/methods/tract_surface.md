@@ -144,8 +144,15 @@ D4, decided 2026-10-20). Each cell's median over GCMs is taken first, then the
 spread across the tract's cells:
 - the **minimum and maximum across its cells** (cells holding at least 1% of the
   tract's weight);
-- the **population-weighted 90th percentile across cells**, by the inverted-CDF
+- the **weighted 90th percentile across cells**, by the inverted-CDF
   definition (no interpolation).
+
+Both use the same weights as the tract value they accompany: population weights
+for the primary value, area weights for the area-weighted value alongside (and
+for a tract that fell back to area, `area_no_population`). Each tract value and
+its spread therefore describe one distribution, so the minimum, the value and
+the maximum stay in order, and a hotspot on unpopulated land appears in the
+area-weighted spread, where it belongs, rather than vanishing from it.
 
 The spread is therefore reproducible from the published per-cell layer and the
 tract × cell weights alone. It describes geography, not model disagreement,

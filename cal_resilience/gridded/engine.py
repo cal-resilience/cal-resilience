@@ -801,7 +801,8 @@ def run_engine(
 # --------------------------------------------------------------------------- #
 # Per-cell results (W = identity)
 # --------------------------------------------------------------------------- #
-def _provenance(hazard: str, params: EngineParams) -> dict:
+def hazard_provenance(hazard: str, params: EngineParams) -> dict:
+    """The method parameters behind a hazard's per-cell values (cell and tract provenance)."""
     if hazard == "extreme_heat":
         return {"variable": "tasmax", "eht_percentile": EHT_PERCENTILE}
     if hazard == "extreme_cold":
@@ -909,7 +910,7 @@ def cell_results(
             horizons=horizons,
             indicators=scored_ind,
             reported=reported_ind,
-            provenance=_provenance(hazard, params),
+            provenance=hazard_provenance(hazard, params),
             area_provenance={
                 k: [v for v, h in zip(vs, has, strict=True) if h] for k, vs in extra.items()
             },

@@ -1,13 +1,15 @@
-"""Cells to tracts (proposal 0012 PR 5a; ``tract_surface.md`` §2-3).
+"""Cells to tracts (proposal 0012 PRs 5a and 5b; ``tract_surface.md`` §2-3).
 
-Four cells: c0, c1, a masked ocean cell c2, and c3. Tracts:
+Five cells: c0, c1, a masked ocean cell c2 (c1 is its west neighbour), c3, and
+an isolated masked cell c4 with no land within one ring. Tracts:
 
     T1  c0 (1.0)                    one cell: equals c0, bit for bit
     T2  c0 0.5, c1 0.5              the order of operations
-    T3  c1 0.4, c2 0.6              coverage 0.4 < 0.5: not assessed
+    T3  c1 0.4, c2 0.6              coverage 0.4 < 0.5: c2 takes c1 (D3), equals c1
     T4  c1 0.7, c2 0.3              c2 drops out, renormalised: equals c1
     T5  no residents                falls back to area weights (c0 0.25, c3 0.75)
     T6  c3 0.5 + a cell not in the store 0.5   coverage 0.5: assessed, equals c3
+    T7  c4 (1.0)                    nothing within one ring: not assessed
 """
 
 from __future__ import annotations
@@ -31,13 +33,21 @@ from cal_resilience.hazards._kernels import heat_per_run, percentile_threshold_n
 
 HIST = ("LOCA2_AAA_r1i1p1f1", "LOCA2_BBB_r1i1p1f1")
 SSP = ("LOCA2_AAA_r1i1p1f1", "LOCA2_BBB_r1i1p1f1")
-CELLS = pd.DataFrame({"cell_i": [1230, 1230, 1230, 1231], "cell_j": [-3890, -3889, -3888, -3890]})
-#: base temperature (K) per cell: c0 cool, c1 hot, c2 ocean, c3 mild
-BASE = {(1230, -3890): 293.0, (1230, -3889): 303.0, (1230, -3888): np.nan, (1231, -3890): 298.0}
+CELLS = pd.DataFrame(
+    {"cell_i": [1230, 1230, 1230, 1231, 1240], "cell_j": [-3890, -3889, -3888, -3890, -3870]}
+)
+#: base temperature (K) per cell: c0 cool, c1 hot, c2 ocean, c3 mild, c4 ocean
+BASE = {
+    (1230, -3890): 293.0,
+    (1230, -3889): 303.0,
+    (1230, -3888): np.nan,
+    (1231, -3890): 298.0,
+    (1240, -3870): np.nan,
+}
 
 
 def _weights() -> pd.DataFrame:
-    c0, c1, c2, c3 = [tuple(x) for x in CELLS[["cell_i", "cell_j"]].to_numpy()]
+    c0, c1, c2, c3, c4 = [tuple(x) for x in CELLS[["cell_i", "cell_j"]].to_numpy()]
     rows = [
         ("T1", c0, 1.0, 1.0),
         ("T2", c0, 0.5, 0.5),
@@ -50,6 +60,7 @@ def _weights() -> pd.DataFrame:
         ("T5", c3, np.nan, 0.75),
         ("T6", c3, 0.5, 0.5),
         ("T6", (1300, -3800), 0.5, 0.5),
+        ("T7", c4, 1.0, 1.0),
     ]
     return pd.DataFrame(
         [(t, i, j, 0.0, 0.0, p, a) for t, (i, j), p, a in rows],
@@ -157,14 +168,50 @@ def test_a_masked_cell_drops_out_and_the_weights_renormalise(setup) -> None:
     assert coverage(tw, ~np.isnan(eht))[0] == pytest.approx(0.7)
 
 
-def test_below_the_coverage_floor_a_tract_is_not_assessed(setup, cfg) -> None:
+def test_below_the_floor_a_masked_cell_takes_its_nearest_land_cell(setup, cfg) -> None:
+    """T3 covers 0.4 on its own cells, so its masked cell c2 takes c1, its west
+    neighbour (D3). Its value is then c1's, exactly, and it is flagged."""
+    store, layer = setup
+    h = cfg.default_horizon_specs()
+    r = tract_hazard_results(layer, store, _weights(), cfg, h, tracts=["T3"])[0]
+    cell = cell_results(layer, store, cfg, h, [_idx(store, (1230, -3889))])[0]
+    assert [ir.ensemble for ir in r.indicator_results] == [
+        ir.ensemble for ir in cell.indicator_results
+    ]
+    assert r.metadata["loca2_coverage"] == pytest.approx(0.4)
+    cov = r.metadata["indicator_coverage"]["days_above_threshold"]
+    assert cov["own"] == pytest.approx(0.4) and cov["after_substitution"] == pytest.approx(1.0)
+    assert r.metadata["climate_sampling"] == "substituted"
+    (sub,) = r.metadata["substitutes"]
+    assert (sub["cell"], sub["substitute"]) == ("1230_-3888", "1230_-3889")
+    assert 2.7 < sub["km"] < 3.0  # an east-west step at ~38.4°N
+    # The substituted cell is not in the spread: only c1, T3's own cell with data.
+    s = r.metadata["spread"]["days_above_threshold"]["end_century"]
+    assert s["min"] == s["max"] == s["p90"]
+
+
+def test_a_tract_above_the_floor_is_never_substituted(setup, cfg) -> None:
     store, layer = setup
     r = tract_hazard_results(
-        layer, store, _weights(), cfg, cfg.default_horizon_specs(), tracts=["T3"]
+        layer, store, _weights(), cfg, cfg.default_horizon_specs(), tracts=["T4"]
+    )[0]
+    assert r.metadata["climate_sampling"] == "own_cells" and r.metadata["substitutes"] == []
+    cov = r.metadata["indicator_coverage"]["days_above_threshold"]
+    assert cov["own"] == cov["after_substitution"] == pytest.approx(0.7)
+
+
+def test_with_no_land_within_one_ring_a_tract_is_not_assessed(setup, cfg) -> None:
+    store, layer = setup
+    r = tract_hazard_results(
+        layer, store, _weights(), cfg, cfg.default_horizon_specs(), tracts=["T7"]
     )[0]
     assert r.service_life_score == "NA" and r.indicator_results == []
     assert r.metadata["na_reason"] == NA_OUTSIDE_LAND_MASK
-    assert r.metadata["loca2_coverage"] == pytest.approx(0.4)
+    assert r.metadata["loca2_coverage"] == 0.0
+    assert r.metadata["climate_sampling"] == "own_cells"  # nothing was substituted
+    assert {d["indicator"] for d in r.metadata["not_assessed_indicators"]} >= {
+        "days_above_threshold"
+    }
 
 
 def test_a_tract_without_residents_falls_back_to_area_weights(setup, cfg) -> None:
@@ -201,4 +248,4 @@ def test_area_weighting_is_available_alongside(setup, cfg) -> None:
         layer, store, _weights(), cfg, cfg.default_horizon_specs(), weighting="area"
     )
     assert {r.metadata["weighting"] for r in rs} == {"area"}
-    assert len(rs) == 6
+    assert len(rs) == 7

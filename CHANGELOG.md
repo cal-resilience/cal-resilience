@@ -211,7 +211,21 @@ what they change for a user. The entries after them predate dev#176.
   calibration makes every horizon's values identical to separate fits). A cell
   missing any variable a hazard reads is not assessed for that hazard (D11).
   Per-block seconds and peak memory are recorded; `compute_cell_indicators.py
-  --timing` extrapolates to the statewide grid.
+  --timing` extrapolates to the statewide grid. Measured on EC2 (Sacramento,
+  333 cells): 1.38 s per cell, about 1 h statewide at 16 workers; the statewide
+  gather extrapolates to about 25 min.
+- **Tract aggregation for every Pattern A hazard (proposal 0012 PR 5b, part 1).**
+  `areas/aggregate.py` aggregates extreme cold, high wind, drought and compound
+  fire weather to tracts as well as extreme heat, by population and by area.
+  Coverage is tested per indicator and per weighting (D11), and a hazard is
+  scored from the indicators that clear the 0.5 floor. Below the floor, each
+  masked cell takes the nearest land cell within one ring, the building rule
+  (D3); the tract is flagged `climate_sampling = substituted` with the cells and
+  distances. Each tract also reports, per indicator and horizon, the minimum,
+  maximum and weighted 90th percentile of its per-cell ensemble medians (D4),
+  every horizon's categories under the tract horizon ids (D10), and its
+  `scoring_path` (`compound_only` for wildfire). The tract output files follow
+  in part 2.
 - **Planning and release hygiene.** Proposals 0010 (drought defensibility, dev#346)
   and 0011 (public atlas, published after a three-week notice period to DGS, dev#360); a ROADMAP refresh (dev#345);
   SECURITY.md and CITATION.cff, and private-reference scrubbing ahead of the
