@@ -128,6 +128,11 @@ dimension so it cannot recur silently.
   coastal tract with its homes on land and most of its area over water can be
   scored by population and NA by area. Coverage therefore always describes the
   cells behind the value it accompanies.
+  - The variable set tested is the hazard's (the per-cell layer's
+    `has_data/<hazard>`), the same set a cell is scored from. Where one of a
+    hazard's indicators reads fewer variables (extreme cold's
+    `days_below_32f` reads only `tasmin`), this is slightly stricter than the
+    indicator's own set, and keeps a tract's value consistent with its cells'.
   - A hazard is scored from the indicators that clear the floor. An indicator
     below it is NA, named with its coverage in the hazard's provenance, and
     cannot govern. If no indicator clears the floor, after any substitution,
