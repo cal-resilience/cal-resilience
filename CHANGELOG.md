@@ -256,6 +256,16 @@ what they change for a user. The entries after them predate dev#176.
   panel. Statewide: 1.39 M residents in an A zone, 14 k in a V zone, 1.58 M in
   zone D (885 k of them in Santa Clara County), 0.33 M unmapped. Zone D land
   reads as outside the SFHA for a building; the tract surface reports it.
+- **Sea-level-rise shares per tract (proposal 0012 PR 7c).** A new source,
+  `noaa_slr_levels`, adds NOAA's ocean-connected extents at 0-9 ft above MHHW
+  to the 10 ft rasters the building gate reads. `areas/slr.py` counts the
+  ~3 m pixels per block: classes `first_connected_1ft` ... `first_connected_10ft`
+  (the share reached at k ft or lower is their sum) and `not_connected_10ft`.
+  Today's MHHW extent (open water, tidal flats) is taken out of each block
+  first; a block almost wholly inside it is `below_mhhw_today`. No projection
+  is attached, and buildings use a different method. Statewide: 87 k
+  residents reached at 3 ft or lower, 0.53 M at 6 ft, 1.03 M at 10 ft; at 6 ft
+  San Mateo (122 k), Orange (82 k), San Joaquin (78 k) and Alameda (73 k) lead.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end
