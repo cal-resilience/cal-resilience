@@ -16,7 +16,7 @@ says what share of a tract in a zone makes it "high" (§6).
    population shares, flagged ``weighting_used = area_no_population``; a tract
    with neither land nor residents has no shares (``none``).
 
-Overlays (7a):
+Overlays (7a, 7b):
 
 - **FHSZ** (``wildfire``): very high > high > moderate; land in no zone is
   ``non_classified``, the facility class (``data_sources/calfire_fhsz.py``).
@@ -28,11 +28,18 @@ Overlays (7a):
   county with a hazard polygon and an outside polygon that together tile it.
   ``in_hazard_area`` > ``outside_hazard_area``; land in no polygon (a county
   CGS did not map) is ``unmapped``, never read as outside the hazard.
+- **Flood** (``flooding``), from three NFHL layers: SFHA ``sfha_coastal_v``
+  (V, VE) > ``sfha_riverine_a`` (every A zone), the facility indicators'
+  split > ``undetermined_d`` (zone D: studied, hazard undetermined) >
+  ``mapped_outside_sfha`` (inside an effective FIRM panel, printed or not);
+  land outside every panel is ``unmapped``. The memo's ``nfhl_mapped_share``
+  is one minus the ``unmapped`` share. Moderate (0.2%-annual-chance) zones
+  are not separated: like the facility hazard, they are outside the SFHA.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -65,15 +72,56 @@ class Overlay:
 
     overlay_id: str
     hazard_id: str
-    source_id: str
+    #: the ``config/sources.yaml`` ids it reads
+    source_ids: tuple[str, ...]
     classes: tuple[str, ...]
     remainder: str
-    #: raw layer -> GeoDataFrame with ``class`` (one of ``classes``) and geometry
+    #: {source id: raw layer} -> GeoDataFrame with ``class`` and geometry
     zones: Callable
 
     @property
     def all_classes(self) -> tuple[str, ...]:
         return (*self.classes, self.remainder)
+
+    def layers(self, layer) -> dict:
+        """``layer`` as ``{source id: layer}``; a bare layer for a one-source overlay."""
+        if isinstance(layer, Mapping):
+            missing = set(self.source_ids) - set(layer)
+            if missing:
+                raise ValueError(f"{self.overlay_id}: missing layers {sorted(missing)}")
+            return dict(layer)
+        if len(self.source_ids) != 1:
+            raise ValueError(f"{self.overlay_id} reads {self.source_ids}: pass a mapping")
+        return {self.source_ids[0]: layer}
+
+
+def _one(fn):
+    """A one-source overlay's ``zones``: takes ``{source id: layer}`` or the layer."""
+    return lambda layers: fn(next(iter(layers.values())) if isinstance(layers, Mapping) else layers)
+
+
+def _flood_zones(layers):
+    """SFHA V and A zones (the facility indicators' split, ``hazards/flooding.py``),
+    zone D, and the FIRM panel footprints as studied land outside both."""
+    import geopandas as gpd
+
+    from cal_resilience.hazards.flooding import classify_zone
+
+    sfha = layers["fema_nfhl"].to_crs("EPSG:4326")
+    va = [classify_zone(z) for z in sfha["FLD_ZONE"].astype(str)]
+    cls = np.array(
+        ["sfha_coastal_v" if v else "sfha_riverine_a" if a else "" for v, a in va], dtype=object
+    )
+    frames = [
+        sfha.assign(**{"class": cls})[cls != ""][["class", "geometry"]],
+        layers["fema_nfhl_zone_d"].to_crs("EPSG:4326").assign(**{"class": "undetermined_d"}),
+        layers["fema_firm_panels"].to_crs("EPSG:4326").assign(**{"class": "mapped_outside_sfha"}),
+    ]
+    return gpd.GeoDataFrame(
+        pd.concat([f[["class", "geometry"]] for f in frames], ignore_index=True),
+        geometry="geometry",
+        crs="EPSG:4326",
+    )
 
 
 def _fhsz_zones(gdf):
@@ -97,20 +145,28 @@ def _tsunami_zones(gdf):
 FHSZ = Overlay(
     "fhsz",
     "wildfire",
-    "calfire_fhsz",
+    ("calfire_fhsz",),
     ("very_high", "high", "moderate"),
     "non_classified",
-    _fhsz_zones,
+    _one(_fhsz_zones),
 )
 TSUNAMI = Overlay(
     "tsunami",
     "tsunami",
-    "cgs_tsunami",
+    ("cgs_tsunami",),
     ("in_hazard_area", "outside_hazard_area"),
     "unmapped",
-    _tsunami_zones,
+    _one(_tsunami_zones),
 )
-OVERLAYS = {o.overlay_id: o for o in (FHSZ, TSUNAMI)}
+FLOOD = Overlay(
+    "nfhl",
+    "flooding",
+    ("fema_nfhl", "fema_nfhl_zone_d", "fema_firm_panels"),
+    ("sfha_coastal_v", "sfha_riverine_a", "undetermined_d", "mapped_outside_sfha"),
+    "unmapped",
+    _flood_zones,
+)
+OVERLAYS = {o.overlay_id: o for o in (FHSZ, TSUNAMI, FLOOD)}
 
 
 def dissolve(zones, classes: tuple[str, ...], tile_m: float = TILE_M):
@@ -230,6 +286,7 @@ def tract_shares(blocks, fractions: pd.DataFrame, overlay: Overlay) -> pd.DataFr
 
 
 def overlay_shares(blocks, layer, overlay: Overlay, tile_m: float = TILE_M) -> pd.DataFrame:
-    """Shares for every tract with a block in ``blocks``, from the raw layer."""
-    parts = dissolve(overlay.zones(layer), overlay.classes, tile_m)
+    """Shares for every tract with a block in ``blocks``, from the raw layer
+    (or ``{source id: layer}`` for an overlay reading several)."""
+    parts = dissolve(overlay.zones(overlay.layers(layer)), overlay.classes, tile_m)
     return tract_shares(blocks, block_fractions(blocks, parts, overlay.remainder), overlay)

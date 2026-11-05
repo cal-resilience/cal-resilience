@@ -311,6 +311,8 @@ sources:
         geometry_precision_fallback: 4
       processed:
         path: "data/interim/fema_nfhl_zone_d/nfhl_ca_zone_d.geoparquet"
+        # 1,744 polygons (2026-11-04); a new NFHL vintage changes it (--force).
+        sha256: "2fbe26b08fe1e50a880d2aa5dbf1edf9934ea613f0ee9fa93dc91b4b012aaa93"
 
   fema_firm_panels:
     name: "FEMA National Flood Hazard Layer, FIRM panels"
@@ -337,6 +339,8 @@ sources:
         geometry_precision_fallback: 4
       processed:
         path: "data/interim/fema_firm_panels/firm_panels_ca.geoparquet"
+        # 8,539 panels (2026-11-04); a new NFHL vintage changes it (--force).
+        sha256: "29e0f04237d1df55727d69432c71346f1d465c81dd837b952dfee6f908385a34"
 
   usgs_nshm:
     name: "USGS National Seismic Hazard Model"

@@ -101,6 +101,32 @@ class TestPatchSha256:
         )
         assert 'sha256: "deadbeef"' in sources.read_text()
 
+    def test_a_record_without_a_sha256_key_never_patches_the_next_record(
+        self, tmp_path: Path
+    ) -> None:
+        """Regression: a new source with no ``sha256:`` line had its hash
+        written into the next source's ``sha256:`` line further down."""
+        text = """sources:
+  new_layer:
+    download:
+      processed:
+        path: "data/interim/new/layer.parquet"
+        # no sha256 key yet
+
+  older_layer:
+    download:
+      processed:
+        path: "data/interim/old/layer.parquet"
+        sha256: "1111"
+"""
+        sources = tmp_path / "sources.yaml"
+        sources.write_text(text)
+        with pytest.raises(RuntimeError, match="add `sha256: null`"):
+            acq._patch_sha256(
+                sources, ["sources", "new_layer", "download", "processed", "sha256"], "2222"
+            )
+        assert sources.read_text() == text
+
 
 # --------------------------------------------------------------------------- #
 # Status

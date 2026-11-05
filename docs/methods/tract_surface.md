@@ -207,6 +207,14 @@ California or federal guidance says what share of a tract in a zone makes it
   cannot tell "mapped, outside the SFHA" from "never mapped". **FIRM panel
   coverage** (`S_FIRM_PAN`) is required, and `nfhl_mapped_share` is reported, so
   unmapped land never reads as 0% flood.
+  - Classes (proposal 0012 PR 7b), in precedence: `sfha_coastal_v` (V, VE) and
+    `sfha_riverine_a` (every A zone), the building indicators' split; then
+    `undetermined_d` (zone D, studied with the hazard undetermined, which a
+    building reads as outside the SFHA); then `mapped_outside_sfha` (inside an
+    effective FIRM panel, printed or not); land outside every panel is
+    `unmapped`. `nfhl_mapped_share` is one minus the `unmapped` share.
+  - The 0.2%-annual-chance zone is not separated: like the building hazard, it
+    counts as outside the SFHA.
 - **Sea-level rise:** NOAA ocean-connected inundation extents at 1-10 ft above
   MHHW, a share reported per level. This differs from the facility method
   (elevation against an OPC projection), and the difference is stated.
