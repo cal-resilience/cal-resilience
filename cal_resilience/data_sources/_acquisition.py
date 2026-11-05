@@ -1178,6 +1178,10 @@ def _process_fema_nfhl(workspace: Path, cfg: dict[str, Any], processed_target: P
     ``STATIC_BFE``, and geometry. Other columns (DFIRM_ID, ZONE_SUBTY,
     BFE_REVERT, ...) are dropped so the runtime layer load stays
     cheap.
+
+    The same processor serves the other NFHL layers the tract surface reads
+    (zone D, FIRM panels; proposal 0012 PR 7b) through ``layer_url``,
+    ``where`` and ``keep_fields`` in ``processor_config``.
     """
     import geopandas as gpd
 
@@ -1212,7 +1216,8 @@ def _process_fema_nfhl(workspace: Path, cfg: dict[str, Any], processed_target: P
     gdf = gpd.read_file(geojson_path)
     if gdf.crs is not None and gdf.crs.to_epsg() != 4326:
         gdf = gdf.to_crs(epsg=4326)
-    keep = [c for c in ("FLD_ZONE", "FLD_AR_ID", "STATIC_BFE", "geometry") if c in gdf.columns]
+    fields = cfg.get("keep_fields", ["FLD_ZONE", "FLD_AR_ID", "STATIC_BFE"])
+    keep = [c for c in (*fields, "geometry") if c in gdf.columns]
     gdf = gdf[keep]
     processed_target.parent.mkdir(parents=True, exist_ok=True)
     gdf.to_parquet(processed_target, index=False)
