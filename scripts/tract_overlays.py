@@ -6,8 +6,11 @@
 
 Writes ``tract_shares.csv`` into ``out_dir``: per tract, the share of its
 residents and land in each class of CAL FIRE FHSZ, the CGS tsunami layer, the
-FEMA NFHL (SFHA, zone D and FIRM panels) and NOAA's ocean-connected extents at
-0-10 ft (``areas/slr.py``). Vector layers are read from their
+FEMA NFHL (SFHA, zone D and FIRM panels), NOAA's ocean-connected extents at
+0-10 ft (``areas/slr.py``) and the USGS 2018 NSHM PGA bands
+(``areas/earthquake.py``). The earthquake overlay also writes
+``tract_earthquake.csv``, the weighted 2%-in-50-years PGA per tract, from the
+hazard curves at ``--nshm-curves``. Vector layers are read from their
 ``config/sources.yaml`` processed paths; ``--layer SOURCE_ID=PATH`` points one
 elsewhere (a pinned snapshot, say). The NOAA rasters are read from
 ``--slr-dir``; their ``source_sha256`` hashes the sorted ``name sha256`` lines
@@ -23,12 +26,15 @@ import hashlib
 import sys
 from pathlib import Path
 
+from cal_resilience.areas import earthquake
 from cal_resilience.areas.census import BLOCKS_PATH, load_blocks
 from cal_resilience.areas.overlay import OVERLAYS, overlay_shares
 from cal_resilience.areas.slr import DEFAULT_LAYER_DIR, SLR, slr_shares
-from cal_resilience.areas.writers import Stamp, framework_commit, write_shares
+from cal_resilience.areas.writers import Stamp, framework_commit, write_earthquake, write_shares
 
 SOURCES_YAML = Path("config/sources.yaml")
+EARTHQUAKE_ID = "nshm_pga"
+ALL_OVERLAYS = sorted([*OVERLAYS, SLR.overlay_id, EARTHQUAKE_ID])
 
 
 def _sha256(path: Path) -> str:
@@ -72,11 +78,12 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("out_dir", type=Path)
-    ap.add_argument("--overlay", choices=sorted([*OVERLAYS, SLR.overlay_id]), action="append")
+    ap.add_argument("--overlay", choices=ALL_OVERLAYS, action="append")
     ap.add_argument("--county", help="3-digit county FIPS, e.g. 067")
     ap.add_argument("--blocks", type=Path, default=BLOCKS_PATH)
     ap.add_argument("--layer", action="append", default=[], metavar="SOURCE_ID=PATH")
     ap.add_argument("--slr-dir", type=Path, default=DEFAULT_LAYER_DIR)
+    ap.add_argument("--nshm-curves", type=Path, default=earthquake.CURVES_PATH)
     ap.add_argument("--run-id", default="local")
     args = ap.parse_args()
 
@@ -94,8 +101,19 @@ def main() -> int:
     )
     if args.county:
         blocks = blocks[blocks.tract_geoid.str[2:5] == args.county.zfill(3)]
-    frames, sources = [], {}
-    for oid in args.overlay or sorted([*OVERLAYS, SLR.overlay_id]):
+    frames, sources, eq_values = [], {}, None
+    for oid in args.overlay or ALL_OVERLAYS:
+        if oid == EARTHQUAKE_ID:
+            from cal_resilience.config import load_config
+
+            band = load_config().thresholds.thresholds["earthquake"]["pga_2pct_50yr"]
+            bands = (band["medium_lower_bound"], band["high_lower_bound"])
+            s, eq_values = earthquake.earthquake_tracts(blocks, args.nshm_curves, bands)
+            sources[oid] = _sha256(args.nshm_curves)
+            _print_residents(oid, s, blocks)
+            print(f"{oid}: pgauh_g {eq_values.pgauh_g.describe().round(3).to_dict()}")
+            frames.append(s)
+            continue
         if oid == SLR.overlay_id:
             s = slr_shares(blocks, args.slr_dir)
             sources[oid] = ";".join(
@@ -125,6 +143,9 @@ def main() -> int:
     stamp = Stamp(run_id=args.run_id, framework_commit=framework_commit(), inputs=sources)
     path = write_shares(args.out_dir, pd.concat(frames, ignore_index=True), stamp, sources)
     print(f"wrote {path}")
+    if eq_values is not None:
+        path = write_earthquake(args.out_dir, eq_values, stamp, sources[EARTHQUAKE_ID])
+        print(f"wrote {path}")
     return 0
 
 

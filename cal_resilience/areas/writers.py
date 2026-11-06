@@ -50,6 +50,7 @@ METADATA_KEY = "cal_resilience"
 
 SUMMARY_FILE = "tract_summary.csv"
 SHARES_FILE = "tract_shares.csv"
+EARTHQUAKE_FILE = "tract_earthquake.csv"
 INDICATORS_FILE = "tract_indicators.parquet"
 TRACTS_FILE = "tracts.parquet"
 README_FILE = "README_tract_surface.md"
@@ -113,6 +114,21 @@ SHARES_COLUMNS = (
     "source_sha256",
     *_STAMP_COLUMNS,
 )
+#: ``tract_earthquake.csv``: the weighted uniform-hazard PGA (``areas/earthquake.py``).
+EARTHQUAKE_COLUMNS = (
+    "tract_geoid",
+    "county_fips",
+    "hazard_id",
+    "pgauh_g",
+    "pgauh_g_area",
+    "spread_min_g",
+    "spread_max_g",
+    "spread_min_g_area",
+    "spread_max_g_area",
+    "weighting_used",
+    "source_sha256",
+    *_STAMP_COLUMNS,
+)
 INDICATOR_COLUMNS = (
     "tract_geoid",
     "hazard_id",
@@ -167,6 +183,23 @@ def write_shares(out: Path, shares: pd.DataFrame, stamp: Stamp, sources: Mapping
     df["framework_commit"] = stamp.framework_commit
     path = out / SHARES_FILE
     df[list(SHARES_COLUMNS)].to_csv(path, index=False)
+    return path
+
+
+def write_earthquake(out: Path, values: pd.DataFrame, stamp: Stamp, source_sha256: str) -> Path:
+    """``tract_earthquake.csv``: per tract, the population- and area-weighted
+    2%-in-50-years PGA and its spread (``areas/earthquake.py``)."""
+    from cal_resilience.areas.earthquake import VALUE_COLUMNS
+
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    df = values[list(VALUE_COLUMNS)].copy()
+    df.insert(1, "county_fips", df.tract_geoid.str[2:5])
+    df["source_sha256"] = source_sha256
+    df["run_id"] = stamp.run_id
+    df["framework_commit"] = stamp.framework_commit
+    path = out / EARTHQUAKE_FILE
+    df[list(EARTHQUAKE_COLUMNS)].to_csv(path, index=False)
     return path
 
 
@@ -423,8 +456,9 @@ def write_tract_surface(
 
     for name in copy_surface(out, surface_dir, layer_root):
         written[name] = out / name
-    if (out / SHARES_FILE).exists():  # written beforehand by write_shares
-        written[SHARES_FILE] = out / SHARES_FILE
+    for name in (SHARES_FILE, EARTHQUAKE_FILE):  # written beforehand by tract_overlays
+        if (out / name).exists():
+            written[name] = out / name
     readme = out / README_FILE
     readme.write_text(readme_text(stamp, hids, sorted(written), list(results)))
     written[README_FILE] = readme
@@ -495,9 +529,9 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
                 "",
                 "One row per tract, overlay and class: the share of the tract's residents",
                 "(`pop_share`) and land (`area_share`) in each class of a mapped hazard layer",
-                "(CAL FIRE FHSZ, CGS tsunami, FEMA NFHL, NOAA sea-level-rise extents). Overlapping",
-                "zones count once, in the worse",
-                "class; `unmapped` is land the layer does not cover, never outside the hazard.",
+                "(CAL FIRE FHSZ, CGS tsunami, FEMA NFHL, NOAA sea-level-rise extents, USGS NSHM",
+                "ground shaking). Overlapping zones count once, in the worse class; `unmapped`",
+                "is land the layer does not cover, never outside the hazard.",
                 "Shares are reported, never scored: no category is derived from them.",
                 "FHSZ caveat: the layer pairs the 2024 SRA maps (very high, high, moderate)",
                 "with the 2011 LRA layer (very high only), so in local responsibility areas",
@@ -514,9 +548,26 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
                 "MHHW extent (open water, tidal flats); a block almost wholly inside it is",
                 "`below_mhhw_today`. No projection is attached, and buildings use a different",
                 "method (elevation against an OPC projection), so the two do not match.",
+                "Earthquake (`nshm_pga`): the share in each building band of the 2%-in-50-years",
+                "uniform-hazard PGA (below 0.10 g, 0.10-0.40 g, 0.40 g and above).",
                 "",
             ]
             if SHARES_FILE in files
+            else []
+        ),
+        *(
+            [
+                "## Earthquake ground shaking (`tract_earthquake.csv`)",
+                "",
+                "`pgauh_g` is the 2%-in-50-years uniform-hazard PGA (g, site class BC, about a",
+                "2,475-year return period) from the USGS 2018 NSHM gridded hazard curves,",
+                "weighted by residents; `pgauh_g_area` by land; the spread is the lowest and",
+                "highest block value carrying weight. Buildings are scored on the ASCE 7-22",
+                "design PGA (`pgam`), which caps the uniform-hazard value near major faults, so",
+                "a tract there reads higher than its buildings. Reported, never scored.",
+                "",
+            ]
+            if EARTHQUAKE_FILE in files
             else []
         ),
         "## Do not",
@@ -548,6 +599,7 @@ def assert_one_hazard_per_column(columns: Iterable[str], hazards: Iterable[str])
 
 
 __all__ = [
+    "EARTHQUAKE_COLUMNS",
     "INDICATOR_COLUMNS",
     "RESOLUTION_CAVEAT",
     "SHARES_COLUMNS",
@@ -560,6 +612,7 @@ __all__ = [
     "read_stamp",
     "summary_columns",
     "summary_rows",
+    "write_earthquake",
     "write_shares",
     "write_tract_surface",
 ]

@@ -278,6 +278,15 @@ what they change for a user. The entries after them predate dev#176.
   is attached, and buildings use a different method. Statewide: 87 k
   residents reached at 3 ft or lower, 0.53 M at 6 ft, 1.03 M at 10 ft; at 6 ft
   San Mateo (122 k), Orange (82 k), San Joaquin (78 k) and Alameda (73 k) lead.
+- **Earthquake ground shaking per tract (proposal 0012 PR 7d).** A new source,
+  `usgs_nshm_2018_curves`, holds the USGS 2018 NSHM PGA hazard curves for
+  site class BC (0.05°). `areas/earthquake.py` interpolates each curve log-log
+  to 2% in 50 years and the nodes log-bilinearly, which matches the building
+  service's `pgauh` at all 2,148 cached sites to within its 0.01 g rounding.
+  `tract_earthquake.csv` carries the population- and area-weighted `pgauh` and
+  its spread per tract; `tract_shares.csv` adds the share in each building
+  band. Reported, never scored. Statewide: tract `pgauh` 0.10-1.50 g (median
+  0.74 g); 32.1 M residents at 0.40 g or more, 7.5 M at 0.10-0.40 g.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end

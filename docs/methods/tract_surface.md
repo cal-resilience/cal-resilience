@@ -242,6 +242,21 @@ California or federal guidance says what share of a tract in a zone makes it
   tract and its buildings share one model. The tract value is the
   uniform-hazard PGA (`pgauh`), not the capped ASCE `pgam` used for buildings,
   and is higher near major faults where the cap applies.
+  - Built in proposal 0012 PR 7d. `ln(pgauh)` is interpolated bilinearly
+    between grid nodes. At the 2,148 building sites cached from the ASCE 7-22
+    service this matches the service's `pgauh` to within its 0.01 g rounding
+    (largest difference 0.0052 g), and every site falls in the same band.
+    Nearest-node values differ by up to 0.2 g.
+  - Each block takes the mean of the surface on a 0.0025° grid (~250 m) over
+    the pixel centres it holds, or the value at its representative point if it
+    holds none. `tract_earthquake.csv` carries `pgauh_g` (weighted by
+    residents), `pgauh_g_area` (by land) and the lowest and highest block
+    value carrying weight. A tract without residents reads its area values,
+    flagged `area_no_population`.
+  - `tract_shares.csv` (overlay `nshm_pga`) carries the share in each building
+    band, applied unchanged: `pga_ge_0.40g`, `pga_0.10_0.40g`, `pga_lt_0.10g`.
+  - Neither is scored. The bands separate little in California: most of the
+    state is at or above 0.40 g.
 - **Landslides are deferred to v1.1** (D9). The CGS Map Sheet 58 susceptibility
   map is published as a map service only; no downloadable raster was found.
 
