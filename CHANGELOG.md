@@ -237,6 +237,18 @@ what they change for a user. The entries after them predate dev#176.
   carries the run id, framework commit and resolution caveat. Hazards are
   carried in rows, never in columns, and a column-set test holds every file to
   that (R13).
+- **Tract-slice validation (proposal 0012 PR 6, tooling).** `areas/validate.py`
+  and `scripts/validate_tract_slice.py` check a slice of the tract surface and
+  write a Markdown and JSON report: a one-cell tract equals its cell (V6),
+  the weights and population reconcile (V7), every scored tract and cell names
+  its governing metric (V8), the spread is ordered (V10), and, given a facility
+  run, a facility on its own cell has its cell's category (V4; drought
+  reported with its deltas, wildfire excluded since its facility category
+  carries the fire-zone terms). Category shares for cells, tracts and
+  facilities, coverage and weighting divergences are reported (V9). Whether
+  the tract median lies inside its cells' range is reported, not gated: the
+  median of a weighted mean need not lie between the cells' medians. The
+  Sacramento report follows from an EC2 run.
 - **Hazard-zone shares per tract (proposal 0012 PR 7a).** `areas/overlay.py` and
   `scripts/tract_overlays.py` write `tract_shares.csv`: for CAL FIRE FHSZ and
   the CGS tsunami layer, the share of each tract's residents and land in each
