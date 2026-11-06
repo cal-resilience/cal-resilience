@@ -352,6 +352,26 @@ sources:
       5-41. Values as published by the USGS ASCE 7-22 design-parameter service,
       which is built on the 2018 model.
 
+  usgs_nshm_2018_curves:
+    name: "USGS 2018 NSHM hazard curves, PGA, site class BC (gridded)"
+    url: "https://www.sciencebase.gov/catalog/item/5d559795e4b01d82ce8e3fef"
+    vintage: 2018
+    citation: >
+      Rukstales, K.S., and Petersen, M.D. (2019). Data Release for 2018 Update
+      of the U.S. National Seismic Hazard Model. U.S. Geological Survey data
+      release, https://doi.org/10.5066/P9WT5OVB.
+    # The tract earthquake values (cal_resilience/areas/earthquake.py;
+    # docs/methods/tract_surface.md §6, D9): one PGA hazard curve per 0.05 deg
+    # node for Vs30 760 m/s, interpolated to 2% in 50 years. The same 2018
+    # model the ASCE 7-22 service gives buildings (usgs_nshm); its log-bilinear
+    # surface reproduces the service's pgauh at the cached building sites to
+    # within the service's 0.01 g rounding. Read directly, no processor.
+    download:
+      files:
+        - url: "https://www.sciencebase.gov/catalog/file/get/5d559795e4b01d82ce8e3fef?f=__disk__10%2F64%2F97%2F10649703ca72fda519184ec0517241412380f6bb"
+          target: "data/interim/usgs_nshm_2018/US_2018_nshmp_hazard_curves_BC_Vs30_760_pga.csv"
+          sha256: "39aa78597449b7920461c948a5141cfc9198fb9a49bcaffb30fc5d3fcb3dfbd7"
+
   usgs_landslide_susceptibility:
     name: "USGS US Landslide Susceptibility Map"
     url: "https://www.sciencebase.gov/catalog/item/65ccea5bd34ef4b119cb3bac"
