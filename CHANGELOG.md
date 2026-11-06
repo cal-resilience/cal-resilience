@@ -237,6 +237,18 @@ what they change for a user. The entries after them predate dev#176.
   carries the run id, framework commit and resolution caveat. Hazards are
   carried in rows, never in columns, and a column-set test holds every file to
   that (R13).
+- **Tract-slice validation (proposal 0012 PR 6, tooling).** `areas/validate.py`
+  and `scripts/validate_tract_slice.py` check a slice of the tract surface and
+  write a Markdown and JSON report: a one-cell tract equals its cell (V6),
+  the weights and population reconcile (V7), every scored tract and cell names
+  its governing metric (V8), the spread is ordered (V10), and, given a facility
+  run, a facility on its own cell has its cell's category (V4; drought
+  reported with its deltas, wildfire excluded since its facility category
+  carries the fire-zone terms). Category shares for cells, tracts and
+  facilities, coverage and weighting divergences are reported (V9). Whether
+  the tract median lies inside its cells' range is reported, not gated: the
+  median of a weighted mean need not lie between the cells' medians. The
+  Sacramento report follows from an EC2 run.
 - **Planning and release hygiene.** Proposals 0010 (drought defensibility, dev#346)
   and 0011 (public atlas, published after a three-week notice period to DGS, dev#360); a ROADMAP refresh (dev#345);
   SECURITY.md and CITATION.cff, and private-reference scrubbing ahead of the
