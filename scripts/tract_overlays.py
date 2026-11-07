@@ -5,10 +5,13 @@
     python scripts/tract_overlays.py <out_dir> --county 067 --overlay fhsz
 
 Writes ``tract_shares.csv`` into ``out_dir``: per tract, the share of its
-residents and land in each class of CAL FIRE FHSZ, the CGS tsunami layer and
-the FEMA NFHL (SFHA, zone D and FIRM panels). Layers are read from their
+residents and land in each class of CAL FIRE FHSZ, the CGS tsunami layer, the
+FEMA NFHL (SFHA, zone D and FIRM panels) and NOAA's ocean-connected extents at
+0-10 ft (``areas/slr.py``). Vector layers are read from their
 ``config/sources.yaml`` processed paths; ``--layer SOURCE_ID=PATH`` points one
-elsewhere (a pinned snapshot, say).
+elsewhere (a pinned snapshot, say). The NOAA rasters are read from
+``--slr-dir``; their ``source_sha256`` hashes the sorted ``name sha256`` lines
+of the files each source lists.
 Run it before ``scripts/aggregate_tracts.py`` on the same ``out_dir`` and the
 README lists it. Prints the residents in each class.
 """
@@ -22,6 +25,7 @@ from pathlib import Path
 
 from cal_resilience.areas.census import BLOCKS_PATH, load_blocks
 from cal_resilience.areas.overlay import OVERLAYS, overlay_shares
+from cal_resilience.areas.slr import DEFAULT_LAYER_DIR, SLR, slr_shares
 from cal_resilience.areas.writers import Stamp, framework_commit, write_shares
 
 SOURCES_YAML = Path("config/sources.yaml")
@@ -44,15 +48,35 @@ def layer_paths(sources_yaml: Path = SOURCES_YAML) -> dict[str, Path]:
     return {s: Path(reg[s]["download"]["processed"]["path"]) for s in sorted(ids)}
 
 
+def raster_sha256(source_id: str, layer_dir: Path, sources_yaml: Path = SOURCES_YAML) -> str:
+    """One hash for a many-file source: sha256 of its sorted ``name sha256`` lines."""
+    import yaml
+
+    reg = yaml.safe_load(sources_yaml.read_text())["sources"]
+    names = sorted(Path(f["target"]).name for f in reg[source_id]["download"]["files"])
+    lines = "".join(f"{n} {_sha256(Path(layer_dir) / n)}\n" for n in names)
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
+def _print_residents(oid: str, shares, blocks) -> None:
+    pop = blocks.groupby("tract_geoid").POP20.sum()
+    residents = (shares.pop_share * shares.tract_geoid.map(pop)).groupby(shares["class"]).sum()
+    print(
+        f"{oid}: {shares.tract_geoid.nunique()} tracts; "
+        f"residents {residents.round().astype(int).to_dict()}"
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("out_dir", type=Path)
-    ap.add_argument("--overlay", choices=sorted(OVERLAYS), action="append")
+    ap.add_argument("--overlay", choices=sorted([*OVERLAYS, SLR.overlay_id]), action="append")
     ap.add_argument("--county", help="3-digit county FIPS, e.g. 067")
     ap.add_argument("--blocks", type=Path, default=BLOCKS_PATH)
     ap.add_argument("--layer", action="append", default=[], metavar="SOURCE_ID=PATH")
+    ap.add_argument("--slr-dir", type=Path, default=DEFAULT_LAYER_DIR)
     ap.add_argument("--run-id", default="local")
     args = ap.parse_args()
 
@@ -71,7 +95,15 @@ def main() -> int:
     if args.county:
         blocks = blocks[blocks.tract_geoid.str[2:5] == args.county.zfill(3)]
     frames, sources = [], {}
-    for oid in args.overlay or sorted(OVERLAYS):
+    for oid in args.overlay or sorted([*OVERLAYS, SLR.overlay_id]):
+        if oid == SLR.overlay_id:
+            s = slr_shares(blocks, args.slr_dir)
+            sources[oid] = ";".join(
+                f"{sid}:{raster_sha256(sid, args.slr_dir)}" for sid in SLR.source_ids
+            )
+            _print_residents(oid, s, blocks)
+            frames.append(s)
+            continue
         overlay = OVERLAYS[oid]
         layers = {}
         for sid in overlay.source_ids:
@@ -88,11 +120,7 @@ def main() -> int:
             if len(shas) == 1
             else ";".join(f"{k}:{v}" for k, v in shas.items())
         )
-        pop = blocks.groupby("tract_geoid").POP20.sum()
-        residents = (s.pop_share * s.tract_geoid.map(pop)).groupby(s["class"]).sum()
-        print(
-            f"{oid}: {s.tract_geoid.nunique()} tracts; residents {residents.round().astype(int).to_dict()}"
-        )
+        _print_residents(oid, s, blocks)
 
     stamp = Stamp(run_id=args.run_id, framework_commit=framework_commit(), inputs=sources)
     path = write_shares(args.out_dir, pd.concat(frames, ignore_index=True), stamp, sources)

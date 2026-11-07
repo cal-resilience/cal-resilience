@@ -218,6 +218,22 @@ California or federal guidance says what share of a tract in a zone makes it
 - **Sea-level rise:** NOAA ocean-connected inundation extents at 1-10 ft above
   MHHW, a share reported per level. This differs from the facility method
   (elevation against an OPC projection), and the difference is stated.
+  - Classes (proposal 0012 PR 7c): `first_connected_<k>ft`, land the extent
+    first reaches at *k* ft, for *k* = 1-10; land outside the 10 ft extent is
+    `not_connected_10ft`. The share reached at *k* ft or lower is the sum of
+    the classes up to *k*. No projection or horizon is attached: which level a
+    horizon reaches is a scenario choice left to the reader.
+  - Today's water is not land. The 0 ft extent (today's MHHW: open water,
+    tidal channels and flats) is taken out of each block before its fractions
+    are computed, so residents are not spread over the bay. A block at least
+    99% inside it is `below_mhhw_today`.
+  - The extents are ~3 m rasters, counted per pixel. A block straddling two
+    NOAA regions takes the larger fraction at each level, so where regions
+    overlap nothing counts twice; at a seam with no overlap the block is
+    undercounted by the part in the other region.
+  - Connectivity is NOAA's, at present-day topography: land behind a levee
+    reads as connected or not as NOAA's analysis has it, and levee failure is
+    not modelled (`sea_level_rise.md`, *Limitations*).
 - **Earthquake** (proposal 0012 D9, decided 2026-10-27): the USGS **2018** NSHM
   gridded hazard curves for site class BC (Vs30 760 m/s, 0.05°; Rukstales and
   Petersen 2019), interpolated log-log to 2% in 50 years (about a 2,475-year
