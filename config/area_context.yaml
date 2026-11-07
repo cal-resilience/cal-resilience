@@ -1,0 +1,69 @@
+# Vulnerability context joined to the tract surface (docs/methods/tract_surface.md
+# §9; proposal 0012 PR 9; cal_resilience/areas/context.py).
+#
+# Each lens is carried UNCHANGED from its publisher on the 2020 tract GEOID:
+# never combined with a hazard, never used as a weight, never used to rank or to
+# set a category, and the framework builds no index of its own. The download
+# (URL, sha256) is the matching config/sources.yaml entry; this file says which
+# columns travel and how the tract ID is written.
+#
+#   source:   config/sources.yaml id; its one file is read
+#   id:       the publisher's tract ID column
+#   id_form:  "integer" (leading zero lost: zero-pad to 11), "float" (drop the
+#             decimals, then pad) or "geoid" (already 11 characters)
+#   missing:  publisher codes read as missing, besides blanks
+#   columns:  publisher column -> output column (prefixed by the lens)
+#   flag:     output column true for every tract the publisher lists (a lens
+#             that lists only the designated tracts, e.g. SB 535)
+#   licence:  as stated by the publisher (or that none is stated)
+
+lenses:
+  ces5:
+    title: "CalEnviroScreen 5.0"
+    publisher: "Office of Environmental Health Hazard Assessment (OEHHA)"
+    release: "2026-07-01"
+    tract_vintage: 2020
+    source: oehha_calenviroscreen_5
+    id: tract
+    id_form: integer
+    licence: "none stated on data.ca.gov"
+    columns:
+      CIscore: ces5_score
+      CIscoreP: ces5_percentile
+      PollutionS: ces5_pollution_score
+      PollutionP: ces5_pollution_percentile
+      PopCharSco: ces5_popchar_score
+      PopCharP: ces5_popchar_percentile
+      ACS2024Pop: ces5_population
+
+  sb535_2026:
+    title: "SB 535 disadvantaged communities, 2026 designation"
+    publisher: "California Environmental Protection Agency (CalEPA)"
+    release: "2026-09"
+    tract_vintage: 2020
+    source: calepa_sb535_dac_2026
+    id: tract
+    id_form: float
+    licence: "none stated; no restrictions on public use (data.ca.gov Rights)"
+    flag: sb535_2026_dac
+    columns:
+      dac_type: sb535_2026_dac_type
+
+  svi2022:
+    title: "CDC/ATSDR Social Vulnerability Index 2022"
+    publisher: "CDC / ATSDR"
+    release: 2022
+    tract_vintage: 2020
+    source: cdc_svi_2022
+    id: FIPS
+    id_form: geoid
+    missing: ["-999", "-999.0"]
+    licence: "none stated; citation requested"
+    columns:
+      RPL_THEMES: svi2022_overall_percentile
+      RPL_THEME1: svi2022_socioeconomic_percentile
+      RPL_THEME2: svi2022_household_percentile
+      RPL_THEME3: svi2022_minority_language_percentile
+      RPL_THEME4: svi2022_housing_transport_percentile
+      F_TOTAL: svi2022_flags
+      E_TOTPOP: svi2022_population

@@ -51,6 +51,8 @@ METADATA_KEY = "cal_resilience"
 SUMMARY_FILE = "tract_summary.csv"
 SHARES_FILE = "tract_shares.csv"
 EARTHQUAKE_FILE = "tract_earthquake.csv"
+CONTEXT_FILE = "tract_context.csv"
+CONTEXT_SOURCES_FILE = "tract_context_sources.csv"
 INDICATORS_FILE = "tract_indicators.parquet"
 TRACTS_FILE = "tracts.parquet"
 README_FILE = "README_tract_surface.md"
@@ -201,6 +203,23 @@ def write_earthquake(out: Path, values: pd.DataFrame, stamp: Stamp, source_sha25
     path = out / EARTHQUAKE_FILE
     df[list(EARTHQUAKE_COLUMNS)].to_csv(path, index=False)
     return path
+
+
+def write_context(
+    out: Path, table: pd.DataFrame, sources: pd.DataFrame, stamp: Stamp
+) -> dict[str, Path]:
+    """``tract_context.csv`` (every lens, one row per tract) and
+    ``tract_context_sources.csv`` (one row per lens, with its file's sha256)."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    df = table.copy()
+    df.insert(1, "county_fips", df.tract_geoid.str[2:5])
+    df["run_id"] = stamp.run_id
+    df["framework_commit"] = stamp.framework_commit
+    paths = {CONTEXT_FILE: out / CONTEXT_FILE, CONTEXT_SOURCES_FILE: out / CONTEXT_SOURCES_FILE}
+    df.to_csv(paths[CONTEXT_FILE], index=False)
+    sources.to_csv(paths[CONTEXT_SOURCES_FILE], index=False)
+    return paths
 
 
 def framework_commit() -> str:
@@ -456,7 +475,8 @@ def write_tract_surface(
 
     for name in copy_surface(out, surface_dir, layer_root):
         written[name] = out / name
-    for name in (SHARES_FILE, EARTHQUAKE_FILE):  # written beforehand by tract_overlays
+    # written beforehand by tract_overlays and tract_context
+    for name in (SHARES_FILE, EARTHQUAKE_FILE, CONTEXT_FILE, CONTEXT_SOURCES_FILE):
         if (out / name).exists():
             written[name] = out / name
     readme = out / README_FILE
@@ -570,6 +590,25 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
             if EARTHQUAKE_FILE in files
             else []
         ),
+        *(
+            [
+                "## Vulnerability context (`tract_context.csv`)",
+                "",
+                "Published vulnerability lenses, joined unchanged on the 2020 tract GEOID:",
+                "CalEnviroScreen 5.0 (`ces5_*`), the 2026 SB 535 designation (`sb535_2026_*`)",
+                "and CDC/ATSDR SVI 2022 (`svi2022_*`). `<lens>_listed` is false where the",
+                "publisher lists no row for the tract; its columns are then blank. SB 535 lists",
+                "only designated tracts, so `sb535_2026_dac` is false elsewhere.",
+                "`tract_context_sources.csv` gives each lens's publisher, release, licence and",
+                "file sha256. No lens is preferred, combined with a hazard, used as a weight or",
+                "used to rank, and the framework builds no index of its own. Published critiques",
+                "of CalEnviroScreen are stated, not adjudicated (`docs/methods/tract_surface.md`",
+                "§9).",
+                "",
+            ]
+            if CONTEXT_FILE in files
+            else []
+        ),
         "## Do not",
         "",
         "- combine hazards, or rank tracts across hazards: one hazard per file, no",
@@ -612,6 +651,7 @@ __all__ = [
     "read_stamp",
     "summary_columns",
     "summary_rows",
+    "write_context",
     "write_earthquake",
     "write_shares",
     "write_tract_surface",
