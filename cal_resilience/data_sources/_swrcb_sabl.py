@@ -267,21 +267,39 @@ class SwrcbSablSource(DataSource):
             return (pt.y, pt.x)
         return None
 
-    def _find_offline(self, lat: float, lon: float) -> SablFeature | None:
+    def layer(self):
+        """The offline service-area layer (EPSG:4326), loaded once."""
         import geopandas as gpd
-        from shapely.geometry import Point
 
         if self._gdf is None:
+            if self._layer_path is None or not self._layer_path.exists():
+                raise FileNotFoundError(f"SABL layer not found: {self._layer_path}")
             log.info("loading SABL layer from %s", self._layer_path)
             path = self._layer_path
-            assert path is not None
             gdf = gpd.read_parquet(path) if path.suffix == ".geoparquet" else gpd.read_file(path)
             if gdf.crs is not None and gdf.crs.to_epsg() != 4326:
                 gdf = gdf.to_crs(epsg=4326)
             self._gdf = gdf
+        return self._gdf
 
+    def feature_from_row(self, row: object, *, matched_by: str) -> SablFeature | None:
+        """A :class:`SablFeature` from one row of :meth:`layer`."""
+        return self._feature_from_row(row, matched_by=matched_by)
+
+    @property
+    def nearest_max_distance_m(self) -> float:
+        return self._nearest_max_distance_m
+
+    @property
+    def nearest_fallback(self) -> bool:
+        return self._nearest_fallback
+
+    def _find_offline(self, lat: float, lon: float) -> SablFeature | None:
+        from shapely.geometry import Point
+
+        self.layer()
         if self._potable is None:
-            self._potable = self._gdf[~_nonpotable_mask(self._gdf)]
+            self._potable = self._gdf[~nonpotable_mask(self._gdf)]
 
         point = Point(lon, lat)
         # Spatial-index point-in-polygon (identical result to a linear
@@ -297,7 +315,7 @@ class SwrcbSablSource(DataSource):
             # system serving 0-1 people, so prefer a potable hit. If only a
             # non-potable boundary contains the point it is kept, and the hazard
             # reports it as a suspect match rather than guessing.
-            potable_hits = hits[~_nonpotable_mask(hits)]
+            potable_hits = hits[~nonpotable_mask(hits)]
             chosen = potable_hits.iloc[0] if not potable_hits.empty else hits.iloc[0]
             return self._feature_from_row(chosen, matched_by="contains")
         if not self._nearest_fallback or self._gdf.empty:
@@ -456,7 +474,7 @@ def is_nonpotable_boundary(state_classification: object, population: object) -> 
     return sc == "recycled water" or (pop is not None and pop <= 1)
 
 
-def _nonpotable_mask(df):
+def nonpotable_mask(df):
     """Boolean Series over ``df`` rows: :func:`is_nonpotable_boundary`."""
     import pandas as pd
 

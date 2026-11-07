@@ -51,6 +51,17 @@ METADATA_KEY = "cal_resilience"
 SUMMARY_FILE = "tract_summary.csv"
 SHARES_FILE = "tract_shares.csv"
 EARTHQUAKE_FILE = "tract_earthquake.csv"
+WATER_SHARES_FILE = "tract_water_supply.csv"
+WATER_VALUES_FILE = "tract_water_supply_values.csv"
+WATER_UTILITIES_FILE = "water_utilities.csv"
+#: written beforehand by ``scripts/tract_overlays.py`` and ``scripts/tract_water.py``
+SIDE_FILES = (
+    SHARES_FILE,
+    EARTHQUAKE_FILE,
+    WATER_SHARES_FILE,
+    WATER_VALUES_FILE,
+    WATER_UTILITIES_FILE,
+)
 INDICATORS_FILE = "tract_indicators.parquet"
 TRACTS_FILE = "tracts.parquet"
 README_FILE = "README_tract_surface.md"
@@ -129,6 +140,19 @@ EARTHQUAKE_COLUMNS = (
     "source_sha256",
     *_STAMP_COLUMNS,
 )
+#: ``tract_water_supply.csv``: shares by utility outcome (``areas/water.py``).
+WATER_SHARES_COLUMNS = (
+    "tract_geoid",
+    "county_fips",
+    "hazard_id",
+    "horizon",
+    "class",
+    "pop_share",
+    "area_share",
+    "weighting_used",
+    "source_sha256",
+    *_STAMP_COLUMNS,
+)
 INDICATOR_COLUMNS = (
     "tract_geoid",
     "hazard_id",
@@ -201,6 +225,39 @@ def write_earthquake(out: Path, values: pd.DataFrame, stamp: Stamp, source_sha25
     path = out / EARTHQUAKE_FILE
     df[list(EARTHQUAKE_COLUMNS)].to_csv(path, index=False)
     return path
+
+
+def write_water(
+    out: Path,
+    shares: pd.DataFrame,
+    values: pd.DataFrame,
+    utilities: pd.DataFrame,
+    stamp: Stamp,
+    source_sha256: str,
+) -> dict[str, Path]:
+    """The water-supply files (``areas/water.py``): shares by utility outcome,
+    the per-tract values, and one row per assessed utility and horizon."""
+    from cal_resilience.areas.water import UTILITY_COLUMNS, VALUE_COLUMNS
+
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    written = {}
+    for name, df, cols in (
+        (WATER_SHARES_FILE, shares, WATER_SHARES_COLUMNS[:-3]),
+        (WATER_VALUES_FILE, values, VALUE_COLUMNS),
+        (WATER_UTILITIES_FILE, utilities, UTILITY_COLUMNS),
+    ):
+        cols = [c for c in cols if c != "county_fips"]
+        d = df[cols].copy()
+        if "tract_geoid" in d:
+            d.insert(1, "county_fips", d.tract_geoid.str[2:5])
+        d["source_sha256"] = source_sha256
+        d["run_id"] = stamp.run_id
+        d["framework_commit"] = stamp.framework_commit
+        path = out / name
+        d.to_csv(path, index=False)
+        written[name] = path
+    return written
 
 
 def framework_commit() -> str:
@@ -456,7 +513,7 @@ def write_tract_surface(
 
     for name in copy_surface(out, surface_dir, layer_root):
         written[name] = out / name
-    for name in (SHARES_FILE, EARTHQUAKE_FILE):  # written beforehand by tract_overlays
+    for name in SIDE_FILES:
         if (out / name).exists():
             written[name] = out / name
     readme = out / README_FILE
@@ -570,6 +627,29 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
             if EARTHQUAKE_FILE in files
             else []
         ),
+        *(
+            [
+                "## Water supply (`tract_water_supply*.csv`, `water_utilities.csv`)",
+                "",
+                "A tract is served by several water utilities, or by none, so it gets a",
+                "distribution, not a category. Each 2020 block goes to the drinking-water",
+                "service area (SWRCB SABL, then DWR i07 small systems) at its representative",
+                "point; each utility is assessed once with the building method.",
+                "`tract_water_supply.csv`: per horizon, the share of residents (`pop_share`)",
+                "and land (`area_share`) whose utility is `high`, `medium` or `low`, or not",
+                "assessed: `mapping_in_progress`, `not_modelled`, `no_reliable_match` (the",
+                "building NA groups), `unscored` (mapped, but the model returned no value) or",
+                "`no_service_area` (self-supplied or domestic wells, most likely).",
+                "`tract_water_supply_values.csv`: the assessed, surface-runoff and groundwater",
+                "shares of residents, the largest utility, and a runoff deficit (fraction of",
+                "total supply, `deficit_p17`/`_p50`/`_p83` over GCMs) averaged over residents",
+                "of utilities scored on runoff, only where they are at least half the tract.",
+                "`water_utilities.csv`: one row per utility and horizon. Reported, never scored.",
+                "",
+            ]
+            if WATER_SHARES_FILE in files
+            else []
+        ),
         "## Do not",
         "",
         "- combine hazards, or rank tracts across hazards: one hazard per file, no",
@@ -604,6 +684,7 @@ __all__ = [
     "RESOLUTION_CAVEAT",
     "SHARES_COLUMNS",
     "SUMMARY_COLUMNS",
+    "WATER_SHARES_COLUMNS",
     "Stamp",
     "assert_one_hazard_per_column",
     "framework_commit",
@@ -615,4 +696,5 @@ __all__ = [
     "write_earthquake",
     "write_shares",
     "write_tract_surface",
+    "write_water",
 ]
