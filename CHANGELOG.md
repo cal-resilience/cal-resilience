@@ -260,6 +260,18 @@ what they change for a user. The entries after them predate dev#176.
   Statewide: 3.02 M residents in very high FHSZ, 0.50 M in high, 0.32 M in
   moderate; 0.40 M in a tsunami hazard area; class totals equal the 2020
   population. Blocks wholly in one class agree with the facility point lookup.
+- **Flood shares per tract (proposal 0012 PR 7b).** Two new NFHL sources,
+  `fema_nfhl_zone_d` (zone D) and `fema_firm_panels` (S_FIRM_PAN), let the
+  tract surface tell studied land from unmapped land. Flood classes, in
+  precedence: `sfha_coastal_v`, `sfha_riverine_a` (the building indicators'
+  split), `undetermined_d`, `mapped_outside_sfha`, and `unmapped` outside every
+  panel. Statewide: 1.39 M residents in an A zone, 14 k in a V zone, 1.58 M in
+  zone D (885 k of them in Santa Clara County), 0.33 M unmapped. Zone D land
+  reads as outside the SFHA for a building; the tract surface reports it.
+- **Fixed: a first sha256 record could land in another source.** For a source
+  with no `sha256:` key, `_patch_sha256` searched past its own record and
+  rewrote the next record's hash. The search now stops at the record's end
+  and asks for a `sha256: null` line instead.
 - **Planning and release hygiene.** Proposals 0010 (drought defensibility, dev#346)
   and 0011 (public atlas, published after a three-week notice period to DGS, dev#360); a ROADMAP refresh (dev#345);
   SECURITY.md and CITATION.cff, and private-reference scrubbing ahead of the

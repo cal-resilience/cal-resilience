@@ -286,6 +286,62 @@ sources:
         # recorded in data/interim/fema_nfhl/skipped_objectids.json.
         sha256: "b7208ea0975e0633349a5fc0e03acf69a3f995e695554e8337f838a1f9a20645"
 
+  fema_nfhl_zone_d:
+    name: "FEMA National Flood Hazard Layer, zone D"
+    url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer"
+    rest_service: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
+    vintage: 2025
+    citation: >
+      Federal Emergency Management Agency. National Flood Hazard Layer.
+      Public domain (US federal government work).
+    download:
+      # Zone D: studied, flood hazard undetermined. Not an SFHA, so the
+      # fema_nfhl layer (SFHA only) cannot tell it from minimal hazard. The
+      # tract surface reports it as its own class (proposal 0012 PR 7b;
+      # tract_surface.md section 6). Same service and paging as fema_nfhl.
+      files: []
+      processor: fema_nfhl
+      processor_config:
+        layer_url: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28"
+        bbox: [-124.5, 32.5, -114.0, 42.0]
+        where: "FLD_ZONE='D'"
+        out_fields: "FLD_ZONE,FLD_AR_ID"
+        keep_fields: ["FLD_ZONE", "FLD_AR_ID"]
+        page_size: 100
+        geometry_precision_fallback: 4
+      processed:
+        path: "data/interim/fema_nfhl_zone_d/nfhl_ca_zone_d.geoparquet"
+        # 1,744 polygons (2026-11-04); a new NFHL vintage changes it (--force).
+        sha256: "2fbe26b08fe1e50a880d2aa5dbf1edf9934ea613f0ee9fa93dc91b4b012aaa93"
+
+  fema_firm_panels:
+    name: "FEMA National Flood Hazard Layer, FIRM panels"
+    url: "https://www.fema.gov/flood-maps/national-flood-hazard-layer"
+    rest_service: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer"
+    vintage: 2025
+    citation: >
+      Federal Emergency Management Agency. National Flood Hazard Layer,
+      S_FIRM_PAN (FIRM panel index). Public domain (US federal government work).
+    download:
+      # The footprint of every effective FIRM panel in California, printed or
+      # not ("not printed" panels were studied and hold no SFHA). Land outside
+      # every panel is unmapped, which the tract surface reports as its own
+      # class so it never reads as 0% flood (tract_surface.md section 6).
+      files: []
+      processor: fema_nfhl
+      processor_config:
+        layer_url: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/3"
+        bbox: [-124.5, 32.5, -114.0, 42.0]
+        where: "ST_FIPS='06'"
+        out_fields: "DFIRM_ID,FIRM_PAN,PANEL_TYP,EFF_DATE"
+        keep_fields: ["DFIRM_ID", "FIRM_PAN", "PANEL_TYP", "EFF_DATE"]
+        page_size: 100
+        geometry_precision_fallback: 4
+      processed:
+        path: "data/interim/fema_firm_panels/firm_panels_ca.geoparquet"
+        # 8,539 panels (2026-11-04); a new NFHL vintage changes it (--force).
+        sha256: "29e0f04237d1df55727d69432c71346f1d465c81dd837b952dfee6f908385a34"
+
   usgs_nshm:
     name: "USGS National Seismic Hazard Model"
     url: "https://www.usgs.gov/programs/earthquake-hazards/national-seismic-hazard-model"

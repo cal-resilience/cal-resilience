@@ -25,6 +25,7 @@ from shapely.geometry import Polygon, box
 
 from cal_resilience.areas.overlay import (
     FHSZ,
+    FLOOD,
     SHARE_COLUMNS,
     TSUNAMI,
     WEIGHTING_AREA_FALLBACK,
@@ -180,35 +181,109 @@ def test_the_shares_file_is_stamped_and_never_crosses_hazards(tmp_path) -> None:
     assert "tract_shares.csv" in md and "2011 LRA" in md
 
 
+def _flood_layers() -> dict:
+    """VE over the west half of A, AE over all of A (V wins there); zone D over
+    the west half of B; panels over A and 80% of B. C has no panel."""
+
+    def g(rows, **cols):
+        return gpd.GeoDataFrame(cols, geometry=rows, crs=CRS)
+
+    return {
+        "fema_nfhl": g([box(0, 0, 500, 1000), box(0, 0, 1000, 1000)], FLD_ZONE=["VE", "AE"]),
+        "fema_nfhl_zone_d": g([box(1000, 0, 1500, 1000)], FLD_ZONE=["D"]),
+        "fema_firm_panels": g([box(0, 0, 1800, 1000)], FIRM_PAN=["06067C0001A"]),
+    }
+
+
+def test_flood_classes_follow_the_facility_split_and_unmapped_is_its_own_class() -> None:
+    s = overlay_shares(_blocks(), _flood_layers(), FLOOD)
+    t1, t2 = "06067000100", "06067000200"
+    area = {c: _share(s, t1, c, "area_share") for c in FLOOD.all_classes}
+    assert area == pytest.approx(
+        {
+            "sfha_coastal_v": 0.25,  # half of A
+            "sfha_riverine_a": 0.25,  # the other half of A: V took the overlap
+            "undetermined_d": 0.25,  # half of B
+            "mapped_outside_sfha": 0.15,  # 30% of B, inside the panel
+            "unmapped": 0.10,  # 20% of B, outside every panel
+        }
+    )
+    assert _share(s, t1, "sfha_riverine_a", "pop_share") == pytest.approx(50 / 400)
+    assert _share(s, t2, "unmapped", "area_share") == 1.0  # never read as 0% flood
+    assert set(s.hazard_id) == {"flooding"} and set(s.overlay_id) == {"nfhl"}
+
+
+def test_a_several_layer_overlay_needs_every_layer() -> None:
+    layers = _flood_layers()
+    del layers["fema_nfhl_zone_d"]
+    with pytest.raises(ValueError, match="missing layers"):
+        overlay_shares(_blocks(), layers, FLOOD)
+    with pytest.raises(ValueError, match="pass a mapping"):
+        overlay_shares(_blocks(), _flood_layers()["fema_nfhl"], FLOOD)
+
+
+def test_the_script_finds_every_overlay_layer_in_sources_yaml() -> None:
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("tov", root / "scripts/tract_overlays.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    paths = mod.layer_paths(root / "config/sources.yaml")
+    assert set(paths) == {s for o in (FHSZ, TSUNAMI, FLOOD) for s in o.source_ids}
+    assert paths["fema_firm_panels"].name == "firm_panels_ca.geoparquet"
+
+
 _FHSZ_CACHE = Path("data/interim/calfire_fhsz/fhsz_combined.geoparquet")
 _TSUNAMI_CACHE = Path("data/interim/cgs_tsunami/tsunami_hazard_areas.geoparquet")
 _BLOCKS_CACHE = Path("data/interim/census_blocks_2020/blocks.geoparquet")
+_FLOOD_CACHES = {
+    "fema_nfhl": Path("data/interim/fema_nfhl/nfhl_ca.geoparquet"),
+    "fema_nfhl_zone_d": Path("data/interim/fema_nfhl_zone_d/nfhl_ca_zone_d.geoparquet"),
+    "fema_firm_panels": Path("data/interim/fema_firm_panels/firm_panels_ca.geoparquet"),
+}
 
 
 @pytest.mark.slow
 @pytest.mark.skipif(
-    not all(p.exists() for p in (_FHSZ_CACHE, _TSUNAMI_CACHE, _BLOCKS_CACHE)),
-    reason="needs the FHSZ, tsunami and census block caches",
+    not all(
+        p.exists() for p in (_FHSZ_CACHE, _TSUNAMI_CACHE, _BLOCKS_CACHE, *_FLOOD_CACHES.values())
+    ),
+    reason="needs the FHSZ, tsunami, NFHL and census block caches",
 )
 def test_real_blocks_wholly_in_one_class_agree_with_the_facility_lookup() -> None:
     """Los Angeles County (``OVERLAY_XCHECK_COUNTY`` to change): for blocks
     lying wholly in one class, the facility point lookup at the block's
-    representative point returns that class."""
+    representative point returns that class. The facility flood lookup sees
+    SFHA polygons only, so flood is checked on the V and A classes and on
+    "not SFHA" for the rest."""
     import shapely
 
     from cal_resilience.areas.census import load_blocks
     from cal_resilience.data_sources.calfire_fhsz import CalFireFhszSource
     from cal_resilience.data_sources.cgs_tsunami import CgsTsunamiSource
+    from cal_resilience.data_sources.fema_nfhl import FemaNfhlSource
+    from cal_resilience.hazards.flooding import classify_zone
 
     county = os.environ.get("OVERLAY_XCHECK_COUNTY", "037")
     b = load_blocks(columns=["GEOID20", "tract_geoid", "POP20", "ALAND20", "geometry"])
     b = b[b.tract_geoid.str[2:5] == county].reset_index(drop=True)
     fhsz, tsunami = CalFireFhszSource(), CgsTsunamiSource()
+    nfhl = FemaNfhlSource(layer_path=_FLOOD_CACHES["fema_nfhl"])
     rng = np.random.default_rng(0)
-    for overlay, path in ((FHSZ, _FHSZ_CACHE), (TSUNAMI, _TSUNAMI_CACHE)):
+    envelope = b.to_crs(4326).union_all().envelope
+
+    def near(path):
         layer = gpd.read_parquet(path)
-        layer = layer[layer.intersects(b.to_crs(layer.crs).union_all().envelope)]
-        f = block_fractions(b, dissolve(overlay.zones(layer), overlay.classes), overlay.remainder)
+        return layer[layer.to_crs(4326).intersects(envelope)]
+
+    for overlay, layers in (
+        (FHSZ, near(_FHSZ_CACHE)),
+        (TSUNAMI, near(_TSUNAMI_CACHE)),
+        (FLOOD, {k: near(v) for k, v in _FLOOD_CACHES.items()}),
+    ):
+        zones = overlay.zones(overlay.layers(layers))
+        f = block_fractions(b, dissolve(zones, overlay.classes), overlay.remainder)
         whole = f[f.frac > 1 - 1e-9]
         for cls in overlay.all_classes:
             ids = whole[whole["class"] == cls].GEOID20.to_numpy()
@@ -216,5 +291,10 @@ def test_real_blocks_wholly_in_one_class_agree_with_the_facility_lookup() -> Non
                 p = shapely.point_on_surface(b[g == b.GEOID20].to_crs(4326).geometry.iloc[0])
                 if overlay is FHSZ:
                     assert fhsz.classify(p.y, p.x) == cls, g
+                elif overlay is FLOOD:
+                    v, a = classify_zone(nfhl.classify(p.y, p.x))
+                    got = "sfha_coastal_v" if v else "sfha_riverine_a" if a else "not_sfha"
+                    want = cls if cls.startswith("sfha_") else "not_sfha"
+                    assert got == want, g
                 else:
                     assert tsunami.in_hazard_area(p.y, p.x) == (cls == "in_hazard_area"), g

@@ -169,8 +169,19 @@ def _patch_sha256(sources_path: Path, dotted_path: list[str | int], new_sha256: 
     sibling_indent = (
         indent + "  " if line_with_dash[len(indent) : len(indent) + 2] == "- " else indent
     )
-    # Find the sha256 line within the next ~12 lines at the same indent level.
+    # Find the sha256 line within this record only: the tail up to the first
+    # line indented less than its keys. Searching further would patch the next
+    # record's hash when this one has no ``sha256:`` key.
     tail = text[m.end() :]
+    lines = tail.split("\n")
+    pos, end = len(lines[0]) + 1, len(tail)
+    for line in lines[1:]:
+        body = line.strip()
+        if body and not body.startswith("#") and not line.startswith(sibling_indent):
+            end = pos
+            break
+        pos += len(line) + 1
+    tail = tail[:end]
     # Trailing whitespace and a YAML-style ``#`` comment after the value are
     # both tolerated; the comment is dropped from the rewritten line.
     sha_pattern = re.compile(
@@ -181,7 +192,8 @@ def _patch_sha256(sources_path: Path, dotted_path: list[str | int], new_sha256: 
     sha_m = sha_pattern.search(tail)
     if sha_m is None:
         raise RuntimeError(
-            f"could not locate sha256 line near url/path={target_url!r} in {sources_path}"
+            f"could not locate sha256 line near url/path={target_url!r} in {sources_path}; "
+            "add `sha256: null` under it"
         )
     new_line = f'{sibling_indent}sha256: "{new_sha256}"'
     abs_start = m.end() + sha_m.start()
@@ -1178,6 +1190,10 @@ def _process_fema_nfhl(workspace: Path, cfg: dict[str, Any], processed_target: P
     ``STATIC_BFE``, and geometry. Other columns (DFIRM_ID, ZONE_SUBTY,
     BFE_REVERT, ...) are dropped so the runtime layer load stays
     cheap.
+
+    The same processor serves the other NFHL layers the tract surface reads
+    (zone D, FIRM panels; proposal 0012 PR 7b) through ``layer_url``,
+    ``where`` and ``keep_fields`` in ``processor_config``.
     """
     import geopandas as gpd
 
@@ -1212,7 +1228,8 @@ def _process_fema_nfhl(workspace: Path, cfg: dict[str, Any], processed_target: P
     gdf = gpd.read_file(geojson_path)
     if gdf.crs is not None and gdf.crs.to_epsg() != 4326:
         gdf = gdf.to_crs(epsg=4326)
-    keep = [c for c in ("FLD_ZONE", "FLD_AR_ID", "STATIC_BFE", "geometry") if c in gdf.columns]
+    fields = cfg.get("keep_fields", ["FLD_ZONE", "FLD_AR_ID", "STATIC_BFE"])
+    keep = [c for c in (*fields, "geometry") if c in gdf.columns]
     gdf = gdf[keep]
     processed_target.parent.mkdir(parents=True, exist_ok=True)
     gdf.to_parquet(processed_target, index=False)
