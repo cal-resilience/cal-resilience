@@ -249,6 +249,17 @@ what they change for a user. The entries after them predate dev#176.
   the tract median lies inside its cells' range is reported, not gated: the
   median of a weighted mean need not lie between the cells' medians. The
   Sacramento report follows from an EC2 run.
+- **Hazard-zone shares per tract (proposal 0012 PR 7a).** `areas/overlay.py` and
+  `scripts/tract_overlays.py` write `tract_shares.csv`: for CAL FIRE FHSZ and
+  the CGS tsunami layer, the share of each tract's residents and land in each
+  class. Zones are dissolved with precedence (very high over high over
+  moderate; hazard area over outside), so overlaps count once; land in no zone
+  is `non_classified` (FHSZ) or `unmapped` (tsunami, counties CGS did not
+  map). Blocks are intersected in EPSG:3310 and weighted by `POP20` and
+  `ALAND20`, as the Pattern A weights are. Shares are reported, never scored.
+  Statewide: 3.02 M residents in very high FHSZ, 0.50 M in high, 0.32 M in
+  moderate; 0.40 M in a tsunami hazard area; class totals equal the 2020
+  population. Blocks wholly in one class agree with the facility point lookup.
 - **Planning and release hygiene.** Proposals 0010 (drought defensibility, dev#346)
   and 0011 (public atlas, published after a three-week notice period to DGS, dev#360); a ROADMAP refresh (dev#345);
   SECURITY.md and CITATION.cff, and private-reference scrubbing ahead of the

@@ -49,6 +49,7 @@ RESOLUTION_CAVEAT = (
 METADATA_KEY = "cal_resilience"
 
 SUMMARY_FILE = "tract_summary.csv"
+SHARES_FILE = "tract_shares.csv"
 INDICATORS_FILE = "tract_indicators.parquet"
 TRACTS_FILE = "tracts.parquet"
 README_FILE = "README_tract_surface.md"
@@ -99,6 +100,19 @@ def summary_columns(horizon_ids: Sequence[str]) -> list[str]:
 
 #: For the default horizons (``config/settings.yaml``); tests hold the files to it.
 SUMMARY_COLUMNS = tuple(summary_columns(["baseline_1961_1990", "mid_2031_2060", "end_2070_2099"]))
+#: ``tract_shares.csv``: hazards in rows, like the summary (R13).
+SHARES_COLUMNS = (
+    "tract_geoid",
+    "county_fips",
+    "hazard_id",
+    "overlay_id",
+    "class",
+    "pop_share",
+    "area_share",
+    "weighting_used",
+    "source_sha256",
+    *_STAMP_COLUMNS,
+)
 INDICATOR_COLUMNS = (
     "tract_geoid",
     "hazard_id",
@@ -135,6 +149,25 @@ class Stamp:
 
     def as_dict(self) -> dict:
         return {k: v for k, v in asdict(self).items() if v is not None}
+
+
+def write_shares(out: Path, shares: pd.DataFrame, stamp: Stamp, sources: Mapping[str, str]) -> Path:
+    """``tract_shares.csv``: the Pattern B/C shares (``areas/overlay.py``), one
+    row per tract, overlay and class, each with its source layer's sha256."""
+    from cal_resilience.areas.overlay import SHARE_COLUMNS
+
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    df = shares[list(SHARE_COLUMNS)].copy()
+    df.insert(1, "county_fips", df.tract_geoid.str[2:5])
+    df["source_sha256"] = df.overlay_id.map(sources)
+    if df.source_sha256.isna().any():
+        raise ValueError("every overlay needs its source sha256")
+    df["run_id"] = stamp.run_id
+    df["framework_commit"] = stamp.framework_commit
+    path = out / SHARES_FILE
+    df[list(SHARES_COLUMNS)].to_csv(path, index=False)
+    return path
 
 
 def framework_commit() -> str:
@@ -390,6 +423,8 @@ def write_tract_surface(
 
     for name in copy_surface(out, surface_dir, layer_root):
         written[name] = out / name
+    if (out / SHARES_FILE).exists():  # written beforehand by write_shares
+        written[SHARES_FILE] = out / SHARES_FILE
     readme = out / README_FILE
     readme.write_text(readme_text(stamp, hids, sorted(written), list(results)))
     written[README_FILE] = readme
@@ -454,6 +489,23 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
         "and area spreads differ on purpose: a large gap means the extremes sit where few",
         "people live. The spread is reported, never scored.",
         "",
+        *(
+            [
+                "## Hazard-zone shares (`tract_shares.csv`)",
+                "",
+                "One row per tract, overlay and class: the share of the tract's residents",
+                "(`pop_share`) and land (`area_share`) in each class of a mapped hazard layer",
+                "(CAL FIRE FHSZ, CGS tsunami). Overlapping zones count once, in the worse",
+                "class; `unmapped` is land the layer does not cover, never outside the hazard.",
+                "Shares are reported, never scored: no category is derived from them.",
+                "FHSZ caveat: the layer pairs the 2024 SRA maps (very high, high, moderate)",
+                "with the 2011 LRA layer (very high only), so in local responsibility areas",
+                "`non_classified` includes land newer LRA maps class high or moderate.",
+                "",
+            ]
+            if SHARES_FILE in files
+            else []
+        ),
         "## Do not",
         "",
         "- combine hazards, or rank tracts across hazards: one hazard per file, no",
@@ -485,6 +537,7 @@ def assert_one_hazard_per_column(columns: Iterable[str], hazards: Iterable[str])
 __all__ = [
     "INDICATOR_COLUMNS",
     "RESOLUTION_CAVEAT",
+    "SHARES_COLUMNS",
     "SUMMARY_COLUMNS",
     "Stamp",
     "assert_one_hazard_per_column",
@@ -494,5 +547,6 @@ __all__ = [
     "read_stamp",
     "summary_columns",
     "summary_rows",
+    "write_shares",
     "write_tract_surface",
 ]

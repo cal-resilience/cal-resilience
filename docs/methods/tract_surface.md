@@ -194,6 +194,15 @@ California or federal guidance says what share of a tract in a zone makes it
 - **Engine:** zones are dissolved by class with a precedence order (e.g. very
   high, then high, then moderate), so overlapping zones are not double counted.
   Unmapped land is counted as its own class.
+- **FHSZ** (proposal 0012 PR 7a): very high, then high, then moderate; land in
+  no zone is `non_classified`, the class a building there gets. The layer pairs
+  the 2024 SRA maps (all three classes) with the 2011 LRA layer (very high
+  only), so in local responsibility areas `non_classified` includes land that
+  newer LRA maps class high or moderate. The tract shares carry the building
+  layer's vintage, and say so.
+- **Tsunami:** the CGS emergency-planning layer tiles each of the 20 mapped
+  counties into a hazard area and the rest; land in a county it does not map is
+  `unmapped`, not outside the hazard.
 - **Flood:** the local NFHL layer holds Special Flood Hazard Areas only, which
   cannot tell "mapped, outside the SFHA" from "never mapped". **FIRM panel
   coverage** (`S_FIRM_PAN`) is required, and `nfhl_mapped_share` is reported, so
