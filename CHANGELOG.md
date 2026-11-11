@@ -287,6 +287,22 @@ what they change for a user. The entries after them predate dev#176.
   its spread per tract; `tract_shares.csv` adds the share in each building
   band. Reported, never scored. Statewide: tract `pgauh` 0.10-1.50 g (median
   0.74 g); 32.1 M residents at 0.40 g or more, 7.5 M at 0.10-0.40 g.
+- **Water supply per tract (proposal 0012 PR 8).** `areas/water.py` assigns
+  each 2020 census block to a water system: the SABL area containing its
+  representative point (potable first, then the smallest area), else the
+  nearest potable SABL area within 500 m, else a DWR i07 small-system area,
+  else `no_service_area`. Each utility is assessed once by the building method
+  (`WaterSupplyDroughtHazard.assess_utility`); `tract_water_supply.csv` holds
+  each tract's resident share in every class, and
+  `tract_water_supply_values.csv` the B2 deficit (17/50/83) where at least half
+  the tract is on surface-scored supply. `water_utilities.csv` lists every
+  utility with its residents. Sacramento County: all 1,585,055 residents
+  placed; 750,561 `high` and 29,255 `medium` (groundwater band), 595,314 `low`
+  (surface B2), 191,154 not assessed and 18,771 in no service area. The 13
+  utilities also in run 017 take the same class there. Where SABL areas
+  overlap, a building's lookup can take a different system than the block
+  rule (2.0% of Sacramento residents, mostly a large jurisdictional polygon);
+  building results are unchanged.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end
