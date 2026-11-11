@@ -291,13 +291,18 @@ wells). The tract result is a **distribution, not a score**:
   2026 SB 535 designation (CalEPA), and CDC SVI 2022. Each source's release date,
   tract vintage, licence and checksum are recorded.
   - **PR 9 versions:** CalEnviroScreen 5.0 final (2026-07-01), SB 535 2026 final
-    (September 2026) and SVI 2022. All three are on 2020 tracts, and every ID
-    each lists is a 2020 tract.
+    (September 2026), SVI 2022 and ACS 2020-2024 5-year B03002. All four are on
+    2020 tracts, and every ID each lists is a 2020 tract.
+  - **ACS source:** the Census Bureau's table-based Summary File for B03002
+    (one national file, pinned by sha256), not the Data API, so a run needs no
+    key and the input is fixed. Counts and MOEs travel unchanged; shares, share
+    MOEs (the Census proportion formula) and `<group>_cv_high` are derived.
+    `cv_high` is 0.30, provisional. At that line most tract estimates for the
+    smaller groups are flagged (e.g. 87% of non-Hispanic Black estimates).
   - **Configuration:** `config/area_context.yaml` names the columns carried.
   - **Blanks:** a tract a publisher does not list is blank, never zero.
     SB 535 lists only designated tracts.
   - **Not yet joined:**
-    - ACS B03002 needs a Census Data API key;
     - HPI 3.0's terms ask for written consent before redistribution;
     - CCHVI is published through an application, with no direct file.
 - **Lenses on 2010 tracts** (HPI and CCHVI, to be verified) take a crosswalk

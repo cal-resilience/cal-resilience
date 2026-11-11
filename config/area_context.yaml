@@ -10,12 +10,19 @@
 #   source:   config/sources.yaml id; its one file is read
 #   id:       the publisher's tract ID column
 #   id_form:  "integer" (leading zero lost: zero-pad to 11), "float" (drop the
-#             decimals, then pad) or "geoid" (already 11 characters)
+#             decimals, then pad), "geoid" (already 11 characters) or "ucgid"
+#             (a Census GEO_ID, 1400000US + the GEOID)
+#   sep, keep_prefix: the file's delimiter, and the ID prefix of the rows kept
+#             (a national file: California's tracts only)
 #   missing:  publisher codes read as missing, besides blanks
 #   columns:  publisher column -> output column (prefixed by the lens)
 #   flag:     output column true for every tract the publisher lists (a lens
 #             that lists only the designated tracts, e.g. SB 535)
 #   licence:  as stated by the publisher (or that none is stated)
+#   estimates: survey estimates only (ACS). Every group's share of the
+#             denominator with its MOE, and <estimate>_cv_high where the
+#             coefficient of variation (MOE / 1.645 / estimate) exceeds cv_high.
+#             The counts and MOEs themselves travel unchanged.
 
 lenses:
   ces5:
@@ -67,3 +74,49 @@ lenses:
       RPL_THEME4: svi2022_housing_transport_percentile
       F_TOTAL: svi2022_flags
       E_TOTPOP: svi2022_population
+
+  acs5_2024:
+    title: "ACS 2020-2024 5-year, B03002 Hispanic or Latino origin by race"
+    publisher: "U.S. Census Bureau"
+    release: "2020-2024 5-year"
+    tract_vintage: 2020
+    source: census_acs5_2024_b03002
+    id: GEO_ID
+    id_form: ucgid
+    sep: "|"
+    keep_prefix: "1400000US06"
+    licence: "public domain (U.S. Government work)"
+    columns:
+      B03002_E001: acs5_total
+      B03002_M001: acs5_total_moe
+      B03002_E012: acs5_hispanic
+      B03002_M012: acs5_hispanic_moe
+      B03002_E003: acs5_nh_white
+      B03002_M003: acs5_nh_white_moe
+      B03002_E004: acs5_nh_black
+      B03002_M004: acs5_nh_black_moe
+      B03002_E005: acs5_nh_aian
+      B03002_M005: acs5_nh_aian_moe
+      B03002_E006: acs5_nh_asian
+      B03002_M006: acs5_nh_asian_moe
+      B03002_E007: acs5_nh_nhpi
+      B03002_M007: acs5_nh_nhpi_moe
+      B03002_E008: acs5_nh_other
+      B03002_M008: acs5_nh_other_moe
+      B03002_E009: acs5_nh_two_or_more
+      B03002_M009: acs5_nh_two_or_more_moe
+    estimates:
+      denominator: acs5_total
+      # Provisional: the memo asks for a flag "where the CV is high" without a
+      # number; 0.30 is a common use-with-caution line.
+      cv_high: 0.30
+      moe:
+        acs5_total: acs5_total_moe
+        acs5_hispanic: acs5_hispanic_moe
+        acs5_nh_white: acs5_nh_white_moe
+        acs5_nh_black: acs5_nh_black_moe
+        acs5_nh_aian: acs5_nh_aian_moe
+        acs5_nh_asian: acs5_nh_asian_moe
+        acs5_nh_nhpi: acs5_nh_nhpi_moe
+        acs5_nh_other: acs5_nh_other_moe
+        acs5_nh_two_or_more: acs5_nh_two_or_more_moe

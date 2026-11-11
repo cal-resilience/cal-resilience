@@ -45,6 +45,45 @@ def test_tract_ids_in_every_form() -> None:
     assert context.tract_ids(pd.Series(["6001400100"]), "integer").tolist() == ["06001400100"]
     assert context.tract_ids(pd.Series(["6001400900.000000"]), "float").tolist() == ["06001400900"]
     assert context.tract_ids(pd.Series(["06067000100"]), "geoid").tolist() == ["06067000100"]
+    assert context.tract_ids(pd.Series(["1400000US06001400100"]), "ucgid").tolist() == [
+        "06001400100"
+    ]
+
+
+def test_a_national_file_keeps_only_california_tract_rows(tmp_path) -> None:
+    p = tmp_path / "acs.dat"
+    p.write_text(
+        "GEO_ID|E1\n0100000US|334922499\n0400000US06|39000000\n"
+        "1400000US06001400100|3132\n1400000US36001000100|2000\n"
+    )
+    lens = _lens(
+        id="GEO_ID", id_form="ucgid", sep="|", keep_prefix="1400000US06", columns={"E1": "x_n"}
+    )
+    f = context.read_lens(lens, p)
+    assert f.index.tolist() == ["06001400100"]
+    assert f.x_n.tolist() == [3132]
+
+
+def test_shares_carry_the_census_proportion_moe() -> None:
+    f = pd.DataFrame(
+        {
+            "t": [1000.0, 0.0, 100.0],
+            "t_m": [100.0, 14.0, 10.0],
+            "a": [200.0, 0.0, 100.0],
+            "a_m": [50.0, 14.0, 5.0],
+        }
+    )
+    out = context.add_estimate_columns(f, "t", {"t": "t_m", "a": "a_m"}, cv_high=0.30)
+    # p = 0.2; sqrt(50^2 - 0.2^2 * 100^2) / 1000
+    assert out.a_share[0] == 0.2
+    assert out.a_share_moe[0] == pytest.approx(np.sqrt(50**2 - 0.04 * 100**2) / 1000)
+    # p = 1; 5^2 - 1 * 10^2 < 0, so the ratio form: sqrt(5^2 + 10^2) / 100
+    assert out.a_share_moe[2] == pytest.approx(np.sqrt(5**2 + 10**2) / 100)
+    assert np.isnan(out.a_share[1]) and np.isnan(out.a_share_moe[1])  # no total, no share
+    # CV = (MOE / 1.645) / estimate: a 50/1.645/200 = 0.152, low; t 100/1.645/1000 low
+    assert out.a_cv_high.tolist()[0] is False and out.t_cv_high.tolist()[0] is False
+    assert pd.isna(out.a_cv_high[1])  # a zero estimate has no CV
+    assert out.columns[:4].tolist() == ["t", "t_m", "a", "a_m"]  # counts unchanged
 
 
 def test_values_travel_unchanged_and_missing_codes_blank(tmp_path) -> None:
@@ -108,7 +147,7 @@ def test_shipped_config_names_known_sources() -> None:
 
     reg = yaml.safe_load((ROOT / "config/sources.yaml").read_text())["sources"]
     lenses = context.load_lenses(ROOT / context.CONFIG_PATH)
-    assert {lens.lens_id for lens in lenses} == {"ces5", "sb535_2026", "svi2022"}
+    assert {lens.lens_id for lens in lenses} == {"ces5", "sb535_2026", "svi2022", "acs5_2024"}
     for lens in lenses:
         (f,) = reg[lens.source]["download"]["files"]
         assert len(f["sha256"]) == 64
@@ -132,7 +171,7 @@ def test_written_files(tmp_path) -> None:
     assert "## Vulnerability context" in text and "unchanged" in text
 
 
-@pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022"])
+@pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022", "acs5_2024"])
 def test_real_lenses_match_2020_tracts_fully(lens_id) -> None:
     """Every ID each publisher lists is a 2020 tract (the 100% match gate)."""
     from cal_resilience.areas.census import TRACTS_PATH

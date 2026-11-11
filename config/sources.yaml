@@ -861,3 +861,16 @@ sources:
         - url: "https://svi.cdc.gov/Documents/Data/2022/csv/states/California.csv"
           target: "data/interim/area_context/svi_2022_california.csv"
           sha256: "9dacb6fdaef432e9f8d81a1083a6db44b98e8ab1d3c1bf68d7aadd62b9f0578a"
+
+  census_acs5_2024_b03002:
+    name: "ACS 2020-2024 5-year, table B03002 (Hispanic or Latino origin by race), all US geographies"
+    url: "https://www.census.gov/programs-surveys/acs/data/summary-file.html"
+    vintage: 2024
+    citation: >
+      U.S. Census Bureau. American Community Survey 2020-2024 5-Year Estimates,
+      Table B03002, table-based Summary File.
+    download:
+      files:
+        - url: "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b03002.dat"
+          target: "data/interim/area_context/acsdt5y2024-b03002.dat"
+          sha256: "ef1a9310905393bf477820de8edb2935c1e9bdb356be65b5ee5fb6fceda911c1"

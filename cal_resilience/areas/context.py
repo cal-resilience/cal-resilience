@@ -8,6 +8,10 @@ publisher does not list has blanks, never a value; ``<lens>_listed`` says which.
 A lens's IDs must all be 2020 tracts (:func:`check_ids`): a lens on another
 vintage needs a crosswalk, which this module does not do. No lens is preferred,
 combined with a hazard, used as a weight or used to rank.
+
+The one derived step is for survey estimates (ACS, :func:`add_estimate_columns`):
+each group's share of the total with its margin of error, and a flag where an
+estimate's coefficient of variation is high. The counts themselves are unchanged.
 """
 
 from __future__ import annotations
@@ -16,12 +20,15 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import yaml
 
 CONFIG_PATH = Path("config/area_context.yaml")
 SOURCES_YAML = Path("config/sources.yaml")
-ID_FORMS = ("integer", "float", "geoid")
+ID_FORMS = ("integer", "float", "geoid", "ucgid")
+# z for the 90% margins of error the ACS publishes
+ACS_Z90 = 1.645
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,8 @@ class Lens:
     columns: Mapping[str, str]
     missing: tuple[str, ...] = ()
     flag: str | None = None
+    sep: str = ","
+    keep_prefix: str | None = None
     extra: Mapping[str, object] = field(default_factory=dict)
 
     @property
@@ -45,8 +54,29 @@ class Lens:
         return f"{self.lens_id}_listed"
 
     @property
+    def estimates(self) -> Mapping | None:
+        """``{denominator, cv_high, moe: {estimate column: its MOE column}}``."""
+        return self.extra.get("estimates")
+
+    @property
+    def derived_columns(self) -> list[str]:
+        e = self.estimates
+        if not e:
+            return []
+        groups = [c for c in e["moe"] if c != e["denominator"]]
+        return [
+            *(c for g in groups for c in (f"{g}_share", f"{g}_share_moe")),
+            *(f"{c}_cv_high" for c in e["moe"]),
+        ]
+
+    @property
     def output_columns(self) -> list[str]:
-        return [self.listed_column, *([self.flag] if self.flag else []), *self.columns.values()]
+        return [
+            self.listed_column,
+            *([self.flag] if self.flag else []),
+            *self.columns.values(),
+            *self.derived_columns,
+        ]
 
 
 def load_lenses(path: Path = CONFIG_PATH) -> list[Lens]:
@@ -80,6 +110,8 @@ def source_path(lens: Lens, sources_yaml: Path = SOURCES_YAML) -> Path:
 def tract_ids(raw: pd.Series, form: str) -> pd.Series:
     """Publisher tract IDs as 11-character 2020 GEOIDs."""
     s = raw.astype(str).str.strip()
+    if form == "ucgid":  # Census GEO_ID, e.g. 1400000US06001400100
+        s = s.str.split("US").str[-1]
     if form == "float":
         s = s.str.split(".").str[0]
     if form in ("integer", "float"):
@@ -90,7 +122,9 @@ def tract_ids(raw: pd.Series, form: str) -> pd.Series:
 def read_lens(lens: Lens, path: Path | None = None) -> pd.DataFrame:
     """The lens's columns, renamed, indexed by ``tract_geoid``."""
     path = source_path(lens) if path is None else Path(path)
-    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, sep=lens.sep)
+    if lens.keep_prefix:  # a national file: keep California's tract rows
+        df = df[df[lens.id].str.startswith(lens.keep_prefix)]
     missing = {"", *lens.missing}
     ids = tract_ids(df[lens.id], lens.id_form)
     if ids.duplicated().any():
@@ -102,9 +136,40 @@ def read_lens(lens: Lens, path: Path | None = None) -> pd.DataFrame:
         # numbers stay numbers; text (e.g. a designation type) stays text
         is_text = num.isna().to_numpy() & pd.notna(col)
         out[dst] = col if is_text.any() else num.to_numpy()
+    if lens.estimates:
+        out = add_estimate_columns(out, **lens.estimates)
     out.insert(0, lens.listed_column, True)
     if lens.flag:
         out.insert(1, lens.flag, True)
+    return out
+
+
+def add_estimate_columns(
+    frame: pd.DataFrame, denominator: str, moe: Mapping[str, str], cv_high: float
+) -> pd.DataFrame:
+    """Shares of ``denominator`` with their MOEs, and coefficient-of-variation flags.
+
+    The share MOE is the Census Bureau's formula for a proportion (ACS General
+    Handbook, ch. 8): ``sqrt(MOE_x**2 - p**2 * MOE_y**2) / y``, with ``+`` in place
+    of ``-`` where the term under the root is negative. A share is blank where
+    the total is zero. ``<estimate>_cv_high`` is true where ``(MOE / 1.645) /
+    estimate`` exceeds ``cv_high``, and blank where the estimate is zero (no CV).
+    """
+    out = frame.copy()
+    y, my = out[denominator].astype(float), out[moe[denominator]].astype(float)
+    for est, m in moe.items():
+        if est == denominator:
+            continue
+        x, mx = out[est].astype(float), out[m].astype(float)
+        p = (x / y).where(y > 0)
+        under = mx**2 - p**2 * my**2
+        under = under.where(under >= 0, mx**2 + p**2 * my**2)
+        out[f"{est}_share"] = p
+        out[f"{est}_share_moe"] = np.sqrt(under) / y.where(y > 0)
+    for est, m in moe.items():
+        x, mx = out[est].astype(float), out[m].astype(float)
+        cv = (mx / ACS_Z90) / x.where(x > 0)
+        out[f"{est}_cv_high"] = (cv > cv_high).astype("boolean").mask(cv.isna())
     return out
 
 
