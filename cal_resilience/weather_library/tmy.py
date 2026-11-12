@@ -325,22 +325,26 @@ def _ensure_climakitae_standard_time_patch() -> None:
     """Make climakitae's TMY work in local standard time (no DST).
 
     ``typical_meteorological_year`` imports ``convert_to_local_time`` by name
-    and calls it on every variable it loads; rebinding that name routes both
-    the period and the warming-level paths through :func:`to_standard_time`.
-    Fails loudly if the name is absent: silently keeping DST is the defect
-    this patch exists to prevent.
+    and calls it on every variable it loads (climakitae 1.5.x); rebinding that
+    name routes both the period and the warming-level paths through
+    :func:`to_standard_time`. climakitae 1.6 converts with a fixed
+    standard-time offset itself (``TMY._get_utc_offset_hours``, the January
+    offset), so there is nothing to patch. Fails loudly if a build has
+    neither: silently keeping DST is the defect this patch exists to prevent.
     """
     global _CLIMAKITAE_STANDARD_TIME_PATCHED
     if _CLIMAKITAE_STANDARD_TIME_PATCHED:
         return
     import climakitae.explore.typical_meteorological_year as _cktmy
 
-    if not hasattr(_cktmy, "convert_to_local_time"):
+    if hasattr(_cktmy, "convert_to_local_time"):
+        _cktmy.convert_to_local_time = to_standard_time
+    elif not hasattr(getattr(_cktmy, "TMY", None), "_get_utc_offset_hours"):
         raise RuntimeError(
-            "climakitae TMY no longer imports convert_to_local_time; check how this "
-            "build converts to local time before generating EPWs"
+            "climakitae TMY has neither convert_to_local_time nor "
+            "TMY._get_utc_offset_hours; check how this build converts to local "
+            "time before generating EPWs"
         )
-    _cktmy.convert_to_local_time = to_standard_time
     _CLIMAKITAE_STANDARD_TIME_PATCHED = True
 
 

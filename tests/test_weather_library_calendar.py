@@ -116,3 +116,47 @@ def test_the_structural_validator_catches_the_v011_defects(tmp_path) -> None:
     )
     dst = write("dst.epw", "DATA PERIODS,1,1,Data,Sunday,1/ 1,12/31", gap)
     assert any("contiguous" in i for i in dst.issues)
+
+
+def _fake_tmy_module(monkeypatch, **attrs):
+    import types
+
+    import climakitae.explore.typical_meteorological_year as real
+
+    fake = types.ModuleType(real.__name__)
+    for name, value in attrs.items():
+        setattr(fake, name, value)
+    monkeypatch.setitem(__import__("sys").modules, real.__name__, fake)
+    monkeypatch.setattr(
+        __import__("climakitae.explore").explore, "typical_meteorological_year", fake
+    )
+    monkeypatch.setattr(tmy, "_CLIMAKITAE_STANDARD_TIME_PATCHED", False)
+    return fake
+
+
+def test_the_dst_conversion_is_rebound_where_climakitae_imports_it(monkeypatch) -> None:
+    """climakitae 1.5.x: the named-time-zone conversion is replaced."""
+    fake = _fake_tmy_module(monkeypatch, convert_to_local_time=lambda d, **k: d)
+    tmy._ensure_climakitae_standard_time_patch()
+    assert fake.convert_to_local_time is tmy.to_standard_time
+
+
+def test_a_build_already_on_standard_time_needs_no_patch(monkeypatch) -> None:
+    """climakitae 1.6: TMY applies the fixed January offset itself."""
+
+    class TMY:
+        def _get_utc_offset_hours(self):
+            return -8
+
+    fake = _fake_tmy_module(monkeypatch, TMY=TMY)
+    tmy._ensure_climakitae_standard_time_patch()
+    assert not hasattr(fake, "convert_to_local_time")
+
+
+def test_a_build_with_neither_conversion_is_refused(monkeypatch) -> None:
+    class TMY:
+        pass
+
+    _fake_tmy_module(monkeypatch, TMY=TMY)
+    with pytest.raises(RuntimeError, match="local time"):
+        tmy._ensure_climakitae_standard_time_patch()
