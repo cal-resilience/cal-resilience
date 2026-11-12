@@ -530,10 +530,18 @@ to produce a syntactically valid EnergyPlus EPW. The header
 records:
 
 * `LOCATION` — `{city} (T24 {zone label}),CA,USA,cal-resilience,{IATA},{lat},{lon},{tz},{elev}`. The "T24 CZ NN" framing in the location string is the methodology hook a reviewer reads first.
-* `DESIGN CONDITIONS` — derived from the TMY data per ASHRAE convention.
-* `TYPICAL/EXTREME PERIODS` — per EPW spec.
-* `GROUND TEMPERATURES` — standard estimation methodology (default soil-thermal-diffusivity assumption, per the EPW spec).
-* `HOLIDAYS/DAYLIGHT SAVINGS` — standard.
+* `DESIGN CONDITIONS` — `0` (none). Earlier text here said they were
+  derived from the TMY data; they never were. A typical year cannot give
+  design values (the 99.6% and 0.4% conditions need the full multi-year
+  hourly record), so the library ships no design conditions and no `.ddy`.
+  Future design days are separate work.
+* `TYPICAL/EXTREME PERIODS` — `0` (none).
+* `GROUND TEMPERATURES` — `0` (none).
+* `HOLIDAYS/DAYLIGHT SAVINGS` — `No,0,0,0`: no leap day, no daylight
+  saving. Every hour is local **standard** time (UTC−8 in California) all
+  year.
+* `DATA PERIODS` — `1,1,Data,Sunday,1/ 1,12/31`: the 8760 hours of a
+  non-leap year, in order.
 * `COMMENTS 1` — brief data source description.
 * `COMMENTS 2` — detailed methodology citation: cal-resilience version, Cal-Adapt vintage, WRF model identifiers, ensemble-aggregation method, generation timestamp, methods-doc URL.
 
@@ -622,6 +630,32 @@ The EPW spec allows missing-data sentinels (`9999.` for most
 columns, defaults documented in the EnergyPlus Auxiliary Programs
 manual); cal-resilience uses the standard sentinels for any
 column it cannot populate from the WRF data.
+
+## Erratum: v0.1.0 and v0.1.1 (fixed in v0.1.2)
+
+Every file in `weather-library-v0.1.0` and `v0.1.1` is affected; EnergyPlus
+26.2 runs none of them unmodified.
+
+* **Blank start day of week** in `DATA PERIODS` (all 207 files). EnergyPlus
+  stops with "Invalid Start Day of Week".
+* **Daylight saving in the time axis.** climakitae converts UTC to the named
+  zone (`America/Los_Angeles`), so the spring-forward hour is missing and the
+  months between are an hour late. With the header repaired, 72 files still
+  stop at the missing hour, and 133 carry month blocks shifted by 0.5–2 h
+  (solar noon moves by about 40 minutes in April–October).
+* **29 February** in 71 files marked non-leap; each year then ended 23 hours
+  short of 31 December hour 24.
+* **Members matched by row, not by date.** The ensemble median paired hour
+  *n* of each model, so one model's extra or missing hour shifted it against
+  the others for the rest of the year.
+
+v0.1.2 converts to fixed standard time, drops 29 February, matches the four
+members on (month, day, hour) — filling at most 12 absent hours by
+interpolation and recording each fill — and refuses to write rows that are not
+the 8760-hour calendar. Every file is checked structurally and by an
+EnergyPlus annual run (`scripts/check_epw_energyplus.py`) before release.
+Cal-Adapt's own TMY files, made with the same tool, do not have the first
+three defects; 41 of 204 checked lack 28 February 17:00–24:00.
 
 ## Limitations (lead with these for external review)
 

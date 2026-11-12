@@ -405,9 +405,12 @@ class EPWWriter:
             f"Generated: {timestamp}. Methods doc: {self.methods_doc_url}"
         )
 
-        # Per EPW spec, DATA PERIODS line: 1 period, 1 record/hour,
-        # name 'Data', start day-of-week empty, start 1/ 1, end 12/31.
-        data_periods = "DATA PERIODS,1,1,Data,,1/ 1,12/31"
+        # Per EPW spec, DATA PERIODS line: 1 period, 1 record/hour, name
+        # 'Data', start day of week, start 1/ 1, end 12/31. EnergyPlus
+        # refuses a blank start day ("Invalid Start Day of Week"), which every
+        # v0.1.0/v0.1.1 file had; 'Sunday' is the convention of published TMY
+        # files (a simulation's RunPeriod sets its own start day).
+        data_periods = "DATA PERIODS,1,1,Data,Sunday,1/ 1,12/31"
 
         return EPWHeaderRecords(
             location=location,
@@ -432,6 +435,7 @@ class EPWWriter:
         import pandas as pd
 
         df = tmy_df.copy()
+        synth_year: int | None = None
 
         # Normalize the time axis. climakitae's per-simulation TMY
         # outputs carry a "time" column; the aggregated DataFrame
@@ -449,13 +453,10 @@ class EPWWriter:
             # data-source-and-uncertainty field is the constant
             # EPW_DATA_SOURCE_FLAGS ("?9" = unknown). Recording it is
             # issue #24.
-            time_index = pd.Series(
-                pd.date_range(
-                    start=f"{period_start}-01-01 00:00",
-                    periods=8760,
-                    freq="h",
-                )
-            )
+            # Built on a non-leap year so a leap period_start cannot add
+            # 29 February; the year column is period_start (below).
+            time_index = pd.Series(pd.date_range("2001-01-01 00:00", periods=8760, freq="h"))
+            synth_year = period_start
 
         # Defensive NaT handling. Observed on the 2026-06-26 Step 8 run:
         # 14 of 48 failures raised pandas IntCastingNaNError ("Cannot
@@ -479,16 +480,36 @@ class EPWWriter:
                 len(time_index),
                 period_start,
             )
-            time_index = pd.Series(
-                pd.date_range(
-                    start=f"{period_start}-01-01 00:00",
-                    periods=len(time_index),
-                    freq="h",
-                )
+            # Built on a non-leap year so a leap period_start cannot add
+            # 29 February; the year column is period_start (below).
+            time_index = pd.Series(pd.date_range("2001-01-01 00:00", periods=8760, freq="h"))
+            synth_year = period_start
+
+        # The rows must be the 8760 hours of a non-leap year in order, in local
+        # standard time: EnergyPlus stops at a missing hour and skips 29
+        # February. Refuse to write anything else.
+        expected = list(
+            zip(
+                *(
+                    getattr(pd.Series(pd.date_range("2001-01-01", periods=8760, freq="h")).dt, a)
+                    for a in ("month", "day", "hour")
+                ),
+                strict=True,
+            )
+        )
+        got = list(zip(time_index.dt.month, time_index.dt.day, time_index.dt.hour, strict=True))
+        if got != expected:
+            first = next(i for i, (g, e) in enumerate(zip(got, expected, strict=True)) if g != e)
+            raise ValueError(
+                f"TMY rows are not the 8760-hour calendar: row {first} is "
+                f"month/day/hour {got[first]}, expected {expected[first]} "
+                f"(a missing or repeated hour, daylight saving, or 29 February)"
             )
 
         # Build the per-row time fields. EPW hour is 1-24, not 0-23.
         years = time_index.dt.year.astype(int)
+        if synth_year is not None:
+            years = pd.Series([synth_year] * len(time_index))
         months = time_index.dt.month.astype(int)
         days = time_index.dt.day.astype(int)
         hours = (time_index.dt.hour + 1).astype(int)
