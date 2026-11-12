@@ -287,6 +287,13 @@ what they change for a user. The entries after them predate dev#176.
   its spread per tract; `tract_shares.csv` adds the share in each building
   band. Reported, never scored. Statewide: tract `pgauh` 0.10-1.50 g (median
   0.74 g); 32.1 M residents at 0.40 g or more, 7.5 M at 0.10-0.40 g.
+- **Tract validation V11: the store against Cal-Adapt's county files.**
+  `areas/county_xcheck.py` compares the gathered store's monthly means, cell by
+  cell, with Cal-Adapt's published `loca2-county` files (the same LOCA2 grid cut
+  to each county, monthly) for a fixed sample of counties, variables, runs and
+  years. Gate: relative difference at most 1e-5 (provisional), equal units, no
+  store cell blank where the file has a value. `scripts/validate_tract_slice.py
+  --county-xcheck` adds it to the report.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end

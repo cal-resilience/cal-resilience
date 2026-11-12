@@ -1,4 +1,4 @@
-"""Checks on a tract-surface slice (proposal 0012 PR 6; plan §5, V6-V10).
+"""Checks on a tract-surface slice (proposal 0012 PR 6; plan §5, V6-V11).
 
 From a store, its per-cell layer and the tract files written by
 ``areas/writers.py`` for a slice of tracts (Sacramento County for PR 6):
@@ -19,6 +19,10 @@ From a store, its per-cell layer and the tract files written by
   category also carries the fire-zone and near-field terms (gate). Drought is
   reported with its deltas, since the facility Hargreaves latitude is the
   site's, not the cell centre's.
+
+- **V11** (with ``county_xcheck``) the store's monthly means equal Cal-Adapt's
+  published county files, cell by cell, for a fixed sample (gate;
+  :mod:`cal_resilience.areas.county_xcheck`).
 
 V2 (gather) and V3 (kernel) parity are the slow EC2 tests
 (``tests/test_gridded_gather*.py``, ``tests/test_gridded_engine*.py``); the
@@ -332,6 +336,9 @@ def validate_slice(
     facility_summary: pd.DataFrame | None = None,
     facility_coords: pd.DataFrame | None = None,
     parity: Mapping[str, str] | None = None,
+    county_xcheck: bool = False,
+    xcheck_counties: Sequence[str] | None = None,
+    xcheck_cache: Path | None = None,
 ) -> SliceReport:
     """Every check on one tract-surface slice."""
     import geopandas as gpd
@@ -363,6 +370,18 @@ def validate_slice(
         checks.append(
             Check(name, gate=True, passed=outcome == "passed", detail={"outcome": outcome})
         )
+    if county_xcheck:
+        from cal_resilience.areas import county_xcheck as xc
+
+        counties = xcheck_counties or sorted({t[2:5] for t in tracts})
+        table = xc.run_xcheck(
+            store,
+            weights,
+            xc.default_samples(store, counties),
+            **({"cache": Path(xcheck_cache)} if xcheck_cache else {}),
+        )
+        checks.append(xc.check_from_table(table))
+        tables["county_xcheck"] = table
     tables["distributions"] = distributions(summary, cells, horizons, facility_summary)
     facts = {
         "tracts": len(tracts),

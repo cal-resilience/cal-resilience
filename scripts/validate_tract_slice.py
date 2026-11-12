@@ -10,6 +10,10 @@
 ``bldg_id, latitude, longitude``)
 the report adds V4 and the facility-vs-tract table. ``--parity NAME=OUTCOME``
 records an EC2 parity test result (V2, V3), e.g. ``--parity "V3 kernel=passed"``.
+``--county-xcheck`` adds V11: the store's monthly means against Cal-Adapt's
+published county files for a fixed sample (``areas/county_xcheck.py``; fetches
+a few MB per county into ``data/interim/cal_adapt_county/``);
+``--xcheck-counties 067,019`` names the counties.
 
 Exits 1 if any gate fails.
 """
@@ -58,6 +62,9 @@ def main() -> int:
     ap.add_argument("--facility-summary", type=Path)
     ap.add_argument("--facility-coords", type=Path)
     ap.add_argument("--parity", action="append", default=[], metavar="NAME=OUTCOME")
+    ap.add_argument("--county-xcheck", action="store_true", help="add V11")
+    ap.add_argument("--xcheck-counties", help="comma-separated 3-digit FIPS")
+    ap.add_argument("--xcheck-cache", type=Path)
     args = ap.parse_args()
     if bool(args.facility_summary) != bool(args.facility_coords):
         ap.error("--facility-summary and --facility-coords go together")
@@ -81,6 +88,9 @@ def main() -> int:
         facility_summary=fsum,
         facility_coords=fcoords,
         parity=parity,
+        county_xcheck=args.county_xcheck,
+        xcheck_counties=args.xcheck_counties.split(",") if args.xcheck_counties else None,
+        xcheck_cache=args.xcheck_cache,
     )
     extra = {"store_bytes": _bytes(args.store_root)}
     if (args.layer_root / "_done").exists():
