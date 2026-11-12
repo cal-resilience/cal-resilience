@@ -123,6 +123,7 @@ def compare(ours: xr.DataArray, theirs: xr.DataArray, cells: pd.DataFrame, varia
         [theirs.values[:, row[store_cells[n][0]], col[store_cells[n][1]]] for n in both], 1
     )
     has = np.isfinite(b)
+    # nan-ok: counts a boolean mask, which has no NaN.
     blank = int((has & ~np.isfinite(a)).sum())
     diff = np.abs(a - b)[has & np.isfinite(a)]
     scale = np.maximum(np.abs(b[has & np.isfinite(a)]), ABS_FLOOR.get(variable, 0.0))
@@ -230,7 +231,9 @@ def check_from_table(table: pd.DataFrame):
     detail = {
         "samples": len(table),
         "compared": len(compared),
+        # nan-ok: counts a boolean mask, which has no NaN.
         "failed": int((table.status == "fail").sum()),
+        # nan-ok: counts a boolean mask, which has no NaN.
         "not_published": int((table.status == "not_published").sum()),
         "max_rel": float(compared.max_rel.max()) if len(compared) else None,
         "tolerance": REL_TOLERANCE,
