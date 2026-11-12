@@ -329,6 +329,18 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **Weather-library memos: how the WRF data is bias-adjusted (#49).**
+  `tmy_methodology.md` and `weather_library_methodology.md` described the WRF
+  bias adjustment as post-processing of the output against PRISM and Livneh.
+  The CEC data-justification memos (Pierce et al. 2023; Rahimi 2024) describe
+  an *a priori* correction: the driving GCMs' monthly-mean temperature and
+  wind are forced to match ERA5 before downscaling, and WRF's output is not
+  adjusted afterwards. The per-variable table, the morphing rationale and the
+  reviewer summary now say so; no EPW column is corrected after downscaling.
+  The memos also gave the WRF grid as 9 km; climakitae's TMY reads the 3 km
+  `d03` grid. A `BiasCorrection` header token the memo described was never
+  written and is no longer claimed. Documentation only; no file changes.
+
 - **The two live Cal-Adapt tests pass again (#26).** Both failures were test
   bugs, not upstream changes. `sources=["ACCESS-CM2"]` filters on `source_id`,
   so it returns all three ACCESS-CM2 members; the test assumed one. The backend

@@ -91,13 +91,16 @@ the diurnal and synoptic structure of the underlying observations.
 cal-resilience's input data is fundamentally different. Cal-Adapt's
 5th-Assessment WRF dynamical downscaling delivers California-
 specific hourly weather already produced by a regional climate
-model with bias-adjustment against PRISM and Livneh observational
-data. Morphing this would mean stretching/shifting *already-
-downscaled* California WRF output using *additional* offsets — a
-methodologically suspect double-correction. Applying TMY
-methodology directly to the WRF hourly time series produces an EPW
-that reflects the WRF physics directly, without an intermediate
-morphing step.
+model, driven by GCMs whose monthly-mean climatology was corrected
+toward ERA5 before downscaling (the a priori bias correction; see
+[Underlying climate data](#underlying-climate-data)). The future
+signal is already resolved at the regional scale, so morphing a
+station baseline with offsets taken from this output would discard
+the hourly weather the downscaling produced and keep only its
+monthly means. Applying TMY methodology directly to the WRF hourly
+time series produces an EPW that reflects the WRF physics directly,
+including its remaining biases, without an intermediate morphing
+step.
 
 The trade-off is empirical: TMY-on-WRF preserves the physical
 consistency of dynamical downscaling at the cost of ensemble breadth
@@ -117,15 +120,22 @@ typical-condition simulation, WeatherShift is the appropriate tool.
   * `WRF_MPI-ESM1-2-HR_r3i1p1f1` (ECS ~2.9 K)
   * `WRF_TaiESM1_r1i1p1f1` (ECS ~4.4 K)
   * `WRF_MIROC6_r1i1p1f1` (ECS ~2.7 K)
-* **Native resolution**: 9 km, hourly cadence.
+* **Native resolution**: 3 km (the WRF `d03` California grid, which
+  climakitae's TMY reads), hourly cadence.
 * **Domain**: California, embedded in a wider WECC outer domain.
   Outside California, cal-resilience's EPW capability hard-fails
   with a message pointing users at WeatherShift for global coverage.
-* **Bias-adjustment**: statistical post-processing against PRISM
-  monthly precipitation/temperature climatology and Livneh
-  observed daily reanalysis (the methodology Cal-Adapt's
-  scientific documentation describes — see the Analytics Engine
-  variable catalog at https://analytics.cal-adapt.org/data/).
+* **Bias-adjustment**: *a priori* only. Before WRF ingests a GCM,
+  the GCM's climatological monthly-mean temperature and wind fields
+  are forced to match ERA5, and the same corrections are kept for
+  the future period (Pierce et al. 2023; Rahimi 2024; Rahimi et al.
+  2024, GRL). The WRF output is not adjusted afterwards: the hourly
+  fields climakitae's TMY reads carry WRF's own biases, including
+  in variability and extremes. Cal-Adapt also publishes WRF runs
+  with an *a posteriori* (post-downscaling) correction; the TMY
+  does not use them. In the CEC's evaluation the a priori runs have
+  much smaller historical biases than the uncorrected ones, mostly
+  within observational uncertainty (Rahimi 2024).
 * **Emissions scenario coverage**: `Historical Climate` and `SSP 3-7.0`
   only. Cal-Adapt does not publish WRF dynamical-downscaling for
   SSP 2-4.5 or SSP 5-8.5; the v0.1 deliverable is therefore
@@ -161,10 +171,9 @@ models on three grounds:
    Hamburg, Taiwan's Academia Sinica + Central Weather Bureau,
    Japan's JAMSTEC/AORI).
 2. **Historical performance over North America**: skill against
-   PRISM/Livneh observations for temperature seasonal cycle,
-   precipitation climatology, and Pacific teleconnection
-   patterns relevant to California (ENSO, atmospheric river
-   landfall, marine layer).
+   observations for temperature seasonal cycle, precipitation
+   climatology, and Pacific teleconnection patterns relevant to
+   California (ENSO, atmospheric river landfall, marine layer).
 3. **ECS plausibility**: equilibrium climate sensitivity inside
    IPCC AR6 WG1's *likely* 2.5–4.0 K range or the *very likely*
    2.0–5.0 K range, avoiding the "hot model" tail (Hausfather et
@@ -406,9 +415,9 @@ counterpart, factually and respectfully.
 
 | Aspect | cal-resilience (v0.1) | WeatherShift Weather File Module |
 |---|---|---|
-| **Data generation** | Cal-Adapt 5th Assessment, WRF dynamical downscaling at 9 km, hourly | Morphing applied to TMY3 baseline using GCM monthly offsets |
+| **Data generation** | Cal-Adapt 5th Assessment, WRF dynamical downscaling at 3 km, hourly | Morphing applied to TMY3 baseline using GCM monthly offsets |
 | **Model generation** | CMIP6 / SSP | CMIP5 / RCP |
-| **Resolution** | 9 km California-specific | TMY3-station-based, location-dependent |
+| **Resolution** | 3 km California-specific | TMY3-station-based, location-dependent |
 | **Ensemble** | 4 bias-adjusted WRF models | 14-21 GCMs depending on product |
 | **Percentile reporting** | Median (v0.1); 17/50/83 (v0.2 plan) | 10/50/90 (Weather File Module); 5/50/95 (Water Tools) |
 | **Time horizons** | 1961-1990 baseline, 2031-2060 mid-century, 2070-2099 end-century | Configurable; defaults around 2050 and 2080 |
@@ -568,7 +577,7 @@ comparison and reports the per-horizon HDD/CDD as context only.
 support a tighter bound. Three independent error sources contribute
 to the baseline-vs-CEC delta and none are negligible:
 
-1. **WRF dynamical-downscaling skill at the 9-km grid**. The CEC
+1. **WRF dynamical-downscaling skill at the 3-km grid**. The CEC
    values are anchored to specific TMY3 station observations; the
    cal-resilience EPW samples the WRF cell containing or nearest
    to the station. Coastal stations (CZ 1, 3, 4, 5, 6, 7) hit the
@@ -637,8 +646,9 @@ column it cannot populate from the WRF data.
 * **Solar radiation accuracy depends on WRF cloud-cover skill.**
   WRF's microphysics parameterisation has known biases (typically
   a low-cloud underestimation in the Pacific marine layer that
-  affects coastal stations). The bias-adjustment step partially
-  corrects monthly means but not sub-daily timing. v0.2 may add a
+  affects coastal stations). The a priori bias adjustment corrects
+  only the driving GCM's mean temperature and wind, not WRF's
+  clouds or radiation. v0.2 may add a
   cloud-cover-aware sanity-check pass against satellite-derived
   GHI.
 * **Smaller ensemble than WeatherShift.** 4 bias-adjusted WRF
