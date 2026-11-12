@@ -33,6 +33,7 @@ The available WRF simulations and scenarios are fixed by climakitae:
 
 from __future__ import annotations
 
+import functools
 import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -67,6 +68,25 @@ def canonical_calendar() -> pd.DatetimeIndex:
     return pd.date_range("2001-01-01 00:00", periods=8760, freq="h")
 
 
+def _vector_wind_direction(members: dict[str, pd.DataFrame], method: str) -> np.ndarray:
+    """Ensemble wind direction from the members' wind vectors.
+
+    A median of angles is not a direction: 350 and 10 degrees have a median
+    of 180. Each member's (speed, direction) becomes eastward and northward
+    components, these are combined across members (mean for ``method ==
+    "mean"``, otherwise the median, since a percentile of direction has no
+    meaning), and the direction is taken from the combined vector.
+    """
+    rad = np.radians(
+        np.column_stack([df[WIND_DIR_COLUMN].to_numpy(float) for df in members.values()])
+    )
+    ws = np.column_stack([df[WIND_SPEED_COLUMN].to_numpy(float) for df in members.values()])
+    u, v = -ws * np.sin(rad), -ws * np.cos(rad)
+    reduce = np.nanmean if method == "mean" else np.nanmedian
+    ue, ve = reduce(u, axis=1), reduce(v, axis=1)
+    return np.mod(np.degrees(np.arctan2(-ue, -ve)), 360.0)
+
+
 def align_to_calendar(df: pd.DataFrame, label: str = "") -> tuple[pd.DataFrame, int]:
     """One member's TMY on the canonical calendar, keyed by (month, day, hour).
 
@@ -76,11 +96,22 @@ def align_to_calendar(df: pd.DataFrame, label: str = "") -> tuple[pd.DataFrame, 
     to ``_MAX_FILLED_HOURS`` absent hours are interpolated in time. The
     ``time`` column is rebuilt on the calendar, keeping each month's source
     year. Returns ``(aligned, n_filled)``; raises if more hours are absent.
+
+    A 29 February hour whose 28 February hour is absent moves back a day
+    instead of being dropped. That is the shape a leap day removed in UTC
+    leaves after the shift to local time (climakitae drops leap days before
+    converting): 28 February 16-23 h local is gone and 29 February 16-23 h,
+    which is 1 March 00-07 UTC, remains. climakitae's own EPW export moves
+    those hours back for its no-leap model; this does it for any member.
     """
     import pandas as pd
 
     t = pd.to_datetime(df["time"], errors="coerce")
-    keep = t.notna() & ~((t.dt.month == 2) & (t.dt.day == 29))
+    feb29 = (t.dt.month == 2) & (t.dt.day == 29)
+    feb28_hours = set(t[(t.dt.month == 2) & (t.dt.day == 28)].dt.hour)
+    orphan = feb29 & ~t.dt.hour.isin(feb28_hours)
+    t = t.where(~orphan, t - pd.Timedelta(days=1))
+    keep = t.notna() & ~(feb29 & ~orphan)
     d = df.loc[keep.to_numpy()].copy()
     t = t[keep]
     key = pd.MultiIndex.from_arrays([t.dt.month, t.dt.day, t.dt.hour])
@@ -281,6 +312,9 @@ def _ensure_climakitae_time_dedup_patch() -> None:
 
 
 _CLIMAKITAE_STANDARD_TIME_PATCHED = False
+_CLIMAKITAE_WINDS_CHECKED = False
+WIND_DIR_COLUMN = "Wind direction at 10m"
+WIND_SPEED_COLUMN = "Wind speed at 10m"
 
 
 def _standard_utc_offset(lat: float, lon: float):
@@ -319,6 +353,59 @@ def to_standard_time(data: Any, lon: Any = None, lat: Any = None) -> Any:
     offset = _standard_utc_offset(lat, lon)
     data["time"] = (pd.DatetimeIndex(data["time"].values) + offset).astype("datetime64[ns]")
     return data
+
+
+@functools.lru_cache(maxsize=1)
+def _wrf_wind_store_paths() -> tuple[tuple[str, str, str], ...]:
+    """``(source_id, variable_id, path)`` for every hourly 3 km WRF ``u10``/``v10``
+    store in the data catalog climakitae reads."""
+    import intake
+    from climakitae.core.paths import DATA_CATALOG_URL
+
+    df = intake.open_esm_datastore(DATA_CATALOG_URL).df
+    rows = df[
+        (df["activity_id"] == "WRF")
+        & (df["table_id"] == "1hr")
+        & (df["grid_label"] == "d03")
+        & df["variable_id"].isin(["u10", "v10"])
+    ]
+    return tuple(zip(rows["source_id"], rows["variable_id"], rows["path"], strict=True))
+
+
+def _ensure_climakitae_earth_relative_winds() -> None:
+    """Fail unless climakitae's TMY derives wind direction from earth-relative
+    winds, rotated exactly once.
+
+    WRF writes 10 m winds relative to its Lambert conformal grid, turned about
+    35 degrees from true north across California. Since 2026-10-16 the
+    Cal-Adapt catalog serves ``u10``/``v10`` for the GCM-driven runs from
+    already-rotated ``u10_earth``/``v10_earth`` stores (ERA5 still points at the
+    grid-relative ones), and climakitae 1.6 uses them as they come.
+    climakitae 1.5.x rotates whatever the catalog returns, so it would now
+    rotate these winds a second time.
+    """
+    global _CLIMAKITAE_WINDS_CHECKED
+    if _CLIMAKITAE_WINDS_CHECKED:
+        return
+    import climakitae.core.data_load as _ckload
+
+    if hasattr(_ckload, "_get_Uearth"):
+        raise RuntimeError(
+            "this climakitae build rotates WRF winds itself, but the catalog now "
+            "serves them earth-relative; use climakitae>=1.6 so they are not "
+            "rotated twice"
+        )
+    sources = {sim.split("_")[1] for sim in DEFAULT_WRF_SIMULATIONS}
+    paths = [(src, var, path) for src, var, path in _wrf_wind_store_paths() if src in sources]
+    found = {src for src, _, _ in paths}
+    grid_relative = [path for _, var, path in paths if f"/{var}_earth/" not in path]
+    if found != sources or grid_relative:
+        raise RuntimeError(
+            "the data catalog no longer serves earth-relative u10/v10 for every "
+            f"TMY simulation (missing: {sorted(sources - found)}, grid-relative: "
+            f"{grid_relative}); wind directions would be about 35 degrees off"
+        )
+    _CLIMAKITAE_WINDS_CHECKED = True
 
 
 def _ensure_climakitae_standard_time_patch() -> None:
@@ -565,6 +652,8 @@ class TMYGenerator:
         _ensure_climakitae_time_dedup_patch()
         # EPW hours are local standard time; climakitae converts with DST.
         _ensure_climakitae_standard_time_patch()
+        # Wind direction must come from earth-relative winds, rotated once.
+        _ensure_climakitae_earth_relative_winds()
 
         return TMY(
             start_year=period_start,
@@ -704,6 +793,8 @@ class TMYGenerator:
                 # percentile_value was set above for any 'p<N>' method.
                 assert percentile_value is not None
                 agg_numeric = grouped.quantile(percentile_value)
+            if WIND_DIR_COLUMN in numeric_columns and WIND_SPEED_COLUMN in numeric_columns:
+                agg_numeric[WIND_DIR_COLUMN] = _vector_wind_direction(aligned, method)
         else:
             agg_numeric = pd.DataFrame(index=pd.RangeIndex(target_n))
 

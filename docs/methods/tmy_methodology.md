@@ -648,14 +648,33 @@ Every file in `weather-library-v0.1.0` and `v0.1.1` is affected; EnergyPlus
 * **Members matched by row, not by date.** The ensemble median paired hour
   *n* of each model, so one model's extra or missing hour shifted it against
   the others for the rest of the year.
+* **Wind direction combined as a number.** The median of the four models'
+  angles fails across north (350° and 10° give 180°), so in 166 of the 207
+  files fewer than 2% of hours blow from the north sector.
 
-v0.1.2 converts to fixed standard time, drops 29 February, matches the four
-members on (month, day, hour) — filling at most 12 absent hours by
+v0.1.2 is generated with climakitae 1.6 (v0.1.0 and v0.1.1 used 1.5.2),
+which converts to fixed standard time itself. It drops 29 February, matches the
+four members on (month, day, hour) — filling at most 12 absent hours by
 interpolation and recording each fill — and refuses to write rows that are not
-the 8760-hour calendar. Every file is checked structurally and by an
-EnergyPlus annual run (`scripts/check_epw_energyplus.py`) before release.
-Cal-Adapt's own TMY files, made with the same tool, do not have the first
-three defects; 41 of 204 checked lack 28 February 17:00–24:00.
+the 8760-hour calendar. climakitae removes leap days in UTC, before the shift
+to local time, so a leap source year loses 28 February 16:00–23:00 local and
+keeps 29 February 16:00–23:00 (1 March 00:00–07:00 UTC); those hours move back
+a day, as climakitae's own export does for TaiESM1. Wind direction comes from
+the combined wind vector of the four models. WRF writes 10 m winds relative to
+its Lambert conformal grid, turned about 35° from true north across
+California. Since 16 October 2026 the Cal-Adapt catalog serves the four
+models' winds already rotated to earth-relative, and climakitae 1.6 uses them
+as they come; climakitae 1.5.2 rotated the winds itself, which was right for
+v0.1.0 and v0.1.1 but would now rotate them twice. The generator stops unless
+the catalog serves earth-relative winds for all four models and climakitae
+does not rotate them again. Every file is checked
+structurally and by an EnergyPlus annual run
+(`scripts/check_epw_energyplus.py`) before release. Cal-Adapt's own TMY files,
+made with the same tool, do not have the first three defects; 41 of 204
+checked lack 28 February 17:00–24:00, the hours the leap-day order removes,
+and their wind directions match unrotated grid winds (at Fresno 45% of hours
+from the north, where the airport record and the rotated winds give the
+north-west).
 
 ## Limitations (lead with these for external review)
 
@@ -736,7 +755,7 @@ Cal-Adapt and climakitae:
 
 * Cal-Adapt Analytics Engine variable catalog —
   https://analytics.cal-adapt.org/data/.
-* climakitae 1.5.2,
+* climakitae 1.6.0 (v0.1.2; 1.5.2 for v0.1.0 and v0.1.1),
   https://github.com/cal-adapt/climakitae.
 * `climakitae.explore.typical_meteorological_year.TMY` source
   (the `generate_tmy()` workflow this capability wraps).

@@ -34,6 +34,22 @@ def test_feb_29_is_dropped_and_the_year_is_8760_hours() -> None:
     assert out.time.iloc[-1] == "2004-12-31 23:00"
 
 
+def test_a_leap_day_dropped_in_utc_moves_back_not_filled() -> None:
+    """climakitae drops 29 Feb in UTC, then shifts to local time: 28 Feb
+    16-23 h local is absent and 29 Feb 16-23 h (1 Mar 00-07 UTC) remains."""
+    utc = pd.date_range("2004-01-01 08:00", "2005-01-01 07:00", freq="h")
+    utc = utc[~((utc.month == 2) & (utc.day == 29))]
+    member = _member(utc - pd.Timedelta(hours=8))
+    out, filled = align_to_calendar(member)
+    assert filled == 0 and len(out) == 8760
+    evening = out.time.tolist().index("2004-02-28 16:00")
+    march_1_utc = member.time.tolist().index("2004-02-29 16:00")
+    assert (
+        out["Air Temperature at 2m"].iloc[evening]
+        == member["Air Temperature at 2m"].iloc[march_1_utc]
+    )
+
+
 def test_a_dst_gap_is_filled_and_reported() -> None:
     t = _year(2001)
     t = t[t != pd.Timestamp("2001-04-01 02:00")]  # the spring-forward hour
@@ -160,3 +176,49 @@ def test_a_build_with_neither_conversion_is_refused(monkeypatch) -> None:
     _fake_tmy_module(monkeypatch, TMY=TMY)
     with pytest.raises(RuntimeError, match="local time"):
         tmy._ensure_climakitae_standard_time_patch()
+
+
+def test_ensemble_wind_direction_is_a_vector_not_a_median_of_angles() -> None:
+    def member(direction):
+        return pd.DataFrame({"Wind direction at 10m": [direction], "Wind speed at 10m": [3.0]})
+
+    members = {"a": member(350.0), "b": member(10.0)}
+    (median,) = tmy._vector_wind_direction(members, "median")
+    assert min(median, 360 - median) < 1e-6  # north, not 180
+    agg = TMYGenerator._aggregate(members, method="median")
+    assert (
+        min(agg["Wind direction at 10m"].iloc[0], 360 - agg["Wind direction at 10m"].iloc[0]) < 1e-6
+    )
+
+
+def test_winds_must_reach_the_tmy_earth_relative_and_rotated_once(monkeypatch) -> None:
+    import types
+
+    import climakitae.core.data_load as real_load
+
+    def run(load_attrs, rows):
+        fake_load = types.ModuleType(real_load.__name__)
+        for k, val in load_attrs.items():
+            setattr(fake_load, k, val)
+        monkeypatch.setitem(__import__("sys").modules, real_load.__name__, fake_load)
+        monkeypatch.setattr(__import__("climakitae.core").core, "data_load", fake_load)
+        monkeypatch.setattr(tmy, "_wrf_wind_store_paths", lambda: tuple(rows))
+        monkeypatch.setattr(tmy, "_CLIMAKITAE_WINDS_CHECKED", False)
+        tmy._ensure_climakitae_earth_relative_winds()
+
+    def store(src, var, earth=True):
+        return (
+            src,
+            var,
+            f"s3://cadcat/wrf/ucla/{src.lower()}/historical/1hr/{var}{'_earth' if earth else ''}/d03/",
+        )
+
+    sources = [sim.split("_")[1] for sim in tmy.DEFAULT_WRF_SIMULATIONS]
+    earth = [store(s, v) for s in sources for v in ("u10", "v10")]
+    run({}, [*earth, store("ERA5", "u10", earth=False)])  # catalog rotates; ERA5 unused
+    with pytest.raises(RuntimeError, match="rotated twice"):  # 1.5.x rotates again
+        run({"_get_Uearth": lambda s: None}, earth)
+    with pytest.raises(RuntimeError, match="35 degrees"):
+        run({}, [*earth[:-1], store(sources[-1], "v10", earth=False)])
+    with pytest.raises(RuntimeError, match="missing"):
+        run({}, earth[2:])

@@ -41,6 +41,7 @@ def test_build_tmy_constructs_warming_level_and_applies_patch(
     # on the tmy module where the from-import resolves.
     monkeypatch.setattr(tmymod, "_ensure_climakitae_time_dedup_patch", spy_patch)
     monkeypatch.setattr(tmymod, "_ensure_climakitae_standard_time_patch", spy_standard_time)
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_earth_relative_winds", lambda: None)
 
     gen = BridgeTMYGenerator(verbose=False)
     tmy = gen._build_tmy(latitude=32.95, longitude=-115.55, warming_level=2.1)

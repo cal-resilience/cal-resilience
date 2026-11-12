@@ -186,6 +186,7 @@ def test_build_tmy_constructs_climakitae_and_applies_patch(
     # _FakeTMY replaces the class the standard-time patch inspects; that patch
     # has its own tests in test_weather_library_calendar.py.
     monkeypatch.setattr(tmymod, "_ensure_climakitae_standard_time_patch", lambda: None)
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_earth_relative_winds", lambda: None)
 
     gen = TMYGenerator(verbose=True)
     tmy = gen._build_tmy(

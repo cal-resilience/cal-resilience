@@ -25,7 +25,16 @@ what they change for a user. The entries after them predate dev#176.
   matches members by month, day and hour, and refuses to write anything but
   the 8760-hour calendar; `validate_epw_structure` checks the calendar and the
   start day, and `scripts/check_epw_energyplus.py` runs every file through an
-  EnergyPlus annual simulation. See the erratum in
+  EnergyPlus annual simulation. v0.1.2 is generated with climakitae 1.6
+  (now the minimum version), which converts to standard time itself; a leap
+  day climakitae removes in UTC leaves 28 February 16:00-23:00 local empty,
+  and the generator moves the surviving 29 February hours back a day rather
+  than interpolating. Wind direction was a median of angles, which fails
+  across north (166 of 207 files have under 2% of hours from the north); it
+  now comes from the combined wind vector. The Cal-Adapt catalog now serves
+  the WRF winds already rotated to earth-relative, so climakitae 1.5.x, which
+  rotates them itself, would rotate them twice; the generator refuses it and
+  checks the catalog before each build. See the erratum in
   `docs/methods/tmy_methodology.md`.
 
 - **Drought: cutoff −1.5 (McKee "severe") with bands 0.13 / 0.27, re-swept on
