@@ -8,7 +8,8 @@ From a store, its per-cell layer and the tract files written by
   exceeds 1, and the population total matches when one is expected (gate);
 - **V8** every scored tract and cell names a governing metric (gate);
 - **V9** category shares for cells, tracts (both weightings) and, when given,
-  facilities, plus the weighting divergences (report, not a gate);
+  the facilities inside the slice's tracts, plus the weighting divergences
+  (report, not a gate);
 - **V10** the within-tract spread is ordered, ``min <= p90 <= max`` (gate). How
   often the tract median falls inside the cells' range is reported, not
   gated: the median over GCMs of a weighted mean need not lie between the
@@ -283,6 +284,9 @@ def check_facilities(
     f = facility_summary[facility_summary.hazard_id.isin(FACILITY_COMPARABLE)].merge(
         located, on="bldg_id"
     )
+    # the slice's facilities: in one of its tracts, or on one of its cells
+    in_tracts = f.tract_geoid.isin(summary.tract_geoid)
+    f = f[in_tracts | f.cell_idx.isin(cells.cell_idx)]
     own = f[(f.climate_sampling == "own_cell") & f.cell_idx.notna()].astype({"cell_idx": int})
     m = own.merge(cells[["cell_idx", "hazard_id", end]], on=["cell_idx", "hazard_id"])
     m["match"] = m.service_life == m[end]
@@ -298,6 +302,9 @@ def check_facilities(
         passed=bool(gated.match.all()),
         detail={
             "facilities": int(f.bldg_id.nunique()),
+            "facilities_in_slice_tracts": int(
+                f[f.tract_geoid.isin(summary.tract_geoid)].bldg_id.nunique()
+            ),
             "own_cell_rows": len(m),
             "by_hazard": {
                 k: {kk: int(vv) for kk, vv in v.items()}
@@ -354,16 +361,21 @@ def validate_slice(
         check_spread(indicators),
     ]
     tables = {}
+    slice_facilities = None
     if facility_summary is not None and facility_coords is not None:
         located = locate_facilities(facility_coords, store, gpd.read_parquet(out_dir / TRACTS_FILE))
         check, context = check_facilities(facility_summary, located, cells, summary, horizons)
         checks.append(check)
         tables["facility_vs_tract"] = context
+        # V9 compares like with like: the facilities inside the slice's tracts,
+        # not every facility in a statewide run
+        inside = located.bldg_id[located.tract_geoid.isin(tracts)]
+        slice_facilities = facility_summary[facility_summary.bldg_id.isin(inside)]
     for name, outcome in (parity or {}).items():
         checks.append(
             Check(name, gate=True, passed=outcome == "passed", detail={"outcome": outcome})
         )
-    tables["distributions"] = distributions(summary, cells, horizons, facility_summary)
+    tables["distributions"] = distributions(summary, cells, horizons, slice_facilities)
     facts = {
         "tracts": len(tracts),
         "cells": len(slice_cells),

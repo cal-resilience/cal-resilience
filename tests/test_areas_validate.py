@@ -166,6 +166,41 @@ def test_v4_a_facility_on_its_own_cell_has_its_cells_category(built, cfg) -> Non
     assert c.detail["substituted_or_off_grid"] == [fsum.bldg_id[0]]
 
 
+def test_facilities_outside_the_slice_stay_out_of_its_counts_and_shares(built, cfg) -> None:
+    import geopandas as gpd
+
+    out = built[0]
+    store, coords, fsum, cells, horizons = _facilities(built, cfg)
+    far = pd.DataFrame({"bldg_id": ["FAR"], "latitude": [41.9], "longitude": [-124.1]})
+    far_rows = pd.DataFrame(
+        {
+            "bldg_id": "FAR",
+            "hazard_id": ["extreme_heat", "drought"],
+            "service_life": "high",
+            "climate_sampling": "substituted",
+        }
+    )
+    coords_all = pd.concat([coords, far], ignore_index=True)
+    fsum_all = pd.concat([fsum, far_rows], ignore_index=True)
+    located = locate_facilities(coords_all, store, gpd.read_parquet(out / TRACTS_FILE))
+    c = check_facilities(fsum_all, located, cells, _summary(out), horizons)[0]
+    assert c.passed and "FAR" not in c.detail["substituted_or_off_grid"]
+    assert c.detail["facilities"] == fsum.bldg_id.nunique()
+
+    r = validate_slice(
+        out,
+        store,
+        out.parent / "layer",
+        cfg,
+        horizons,
+        facility_summary=fsum_all,
+        facility_coords=coords_all,
+    )
+    inside = located.bldg_id[located.tract_geoid.notna()].nunique()
+    d = r.tables["distributions"]
+    assert set(d[d.unit == "facilities"].n) == {inside}
+
+
 def test_parity_outcomes_are_gates_and_the_report_lists_them(built, cfg) -> None:
     out, _, _, horizons = built
     store = LandStore.open(out.parent / "store")
