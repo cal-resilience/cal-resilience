@@ -86,7 +86,7 @@ detail-driven Sensitivity / Adaptive Capacity / Potential Impact columns derived
 [`methods/portfolio_sources.md`](methods/portfolio_sources.md).
 
 **Architecture D data acquisition.** Direct `xr.open_zarr` against `s3://cadcat/` at
-LOCA2-Hybrid native resolution, single-nearest-cell. climakitae 1.5.2 retained as the
+LOCA2-Hybrid native resolution, single-nearest-cell. climakitae (1.6) retained as the
 WRF/hourly fallback. See [`methods/cal_adapt_data_acquisition.md`](methods/cal_adapt_data_acquisition.md).
 
 **Portfolio analytics.** `analyze agency-dashboard` / `analyze portfolio-summary` /

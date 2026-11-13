@@ -530,10 +530,18 @@ to produce a syntactically valid EnergyPlus EPW. The header
 records:
 
 * `LOCATION` — `{city} (T24 {zone label}),CA,USA,cal-resilience,{IATA},{lat},{lon},{tz},{elev}`. The "T24 CZ NN" framing in the location string is the methodology hook a reviewer reads first.
-* `DESIGN CONDITIONS` — derived from the TMY data per ASHRAE convention.
-* `TYPICAL/EXTREME PERIODS` — per EPW spec.
-* `GROUND TEMPERATURES` — standard estimation methodology (default soil-thermal-diffusivity assumption, per the EPW spec).
-* `HOLIDAYS/DAYLIGHT SAVINGS` — standard.
+* `DESIGN CONDITIONS` — `0` (none). Earlier text here said they were
+  derived from the TMY data; they never were. A typical year cannot give
+  design values (the 99.6% and 0.4% conditions need the full multi-year
+  hourly record), so the library ships no design conditions and no `.ddy`.
+  Future design days are separate work.
+* `TYPICAL/EXTREME PERIODS` — `0` (none).
+* `GROUND TEMPERATURES` — `0` (none).
+* `HOLIDAYS/DAYLIGHT SAVINGS` — `No,0,0,0`: no leap day, no daylight
+  saving. Every hour is local **standard** time (UTC−8 in California) all
+  year.
+* `DATA PERIODS` — `1,1,Data,Sunday,1/ 1,12/31`: the 8760 hours of a
+  non-leap year, in order.
 * `COMMENTS 1` — brief data source description.
 * `COMMENTS 2` — detailed methodology citation: cal-resilience version, Cal-Adapt vintage, WRF model identifiers, ensemble-aggregation method, generation timestamp, methods-doc URL.
 
@@ -623,6 +631,51 @@ columns, defaults documented in the EnergyPlus Auxiliary Programs
 manual); cal-resilience uses the standard sentinels for any
 column it cannot populate from the WRF data.
 
+## Erratum: v0.1.0 and v0.1.1 (fixed in v0.1.2)
+
+Every file in `weather-library-v0.1.0` and `v0.1.1` is affected; EnergyPlus
+26.2 runs none of them unmodified.
+
+* **Blank start day of week** in `DATA PERIODS` (all 207 files). EnergyPlus
+  stops with "Invalid Start Day of Week".
+* **Daylight saving in the time axis.** climakitae converts UTC to the named
+  zone (`America/Los_Angeles`), so the spring-forward hour is missing and the
+  months between are an hour late. With the header repaired, 72 files still
+  stop at the missing hour, and 133 carry month blocks shifted by 0.5–2 h
+  (solar noon moves by about 40 minutes in April–October).
+* **29 February** in 71 files marked non-leap; each year then ended 23 hours
+  short of 31 December hour 24.
+* **Members matched by row, not by date.** The ensemble median paired hour
+  *n* of each model, so one model's extra or missing hour shifted it against
+  the others for the rest of the year.
+* **Wind direction combined as a number.** The median of the four models'
+  angles fails across north (350° and 10° give 180°), so in 166 of the 207
+  files fewer than 2% of hours blow from the north sector.
+
+v0.1.2 is generated with climakitae 1.6 (v0.1.0 and v0.1.1 used 1.5.2),
+which converts to fixed standard time itself. It drops 29 February, matches the
+four members on (month, day, hour) — filling at most 12 absent hours by
+interpolation and recording each fill — and refuses to write rows that are not
+the 8760-hour calendar. climakitae removes leap days in UTC, before the shift
+to local time, so a leap source year loses 28 February 16:00–23:00 local and
+keeps 29 February 16:00–23:00 (1 March 00:00–07:00 UTC); those hours move back
+a day, as climakitae's own export does for TaiESM1. Wind direction comes from
+the combined wind vector of the four models. WRF writes 10 m winds relative to
+its Lambert conformal grid, turned about 35° from true north across
+California. Since 16 October 2026 the Cal-Adapt catalog serves the four
+models' winds already rotated to earth-relative, and climakitae 1.6 uses them
+as they come; climakitae 1.5.2 rotated the winds itself, which was right for
+v0.1.0 and v0.1.1 but would now rotate them twice. The generator stops unless
+the catalog serves earth-relative winds for all four models and climakitae
+does not rotate them again. Every file is checked
+structurally and by an EnergyPlus annual run
+(`scripts/check_epw_energyplus.py`) before release. Cal-Adapt's own TMY files,
+made with the same tool, do not have the first three defects; 41 of 204
+checked lack 28 February 17:00–24:00, the hours the leap-day order removes,
+and their wind directions match unrotated grid winds (at Fresno 45% of hours
+from the north, where the airport record and the rotated winds give the
+north-west).
+
 ## Limitations (lead with these for external review)
 
 * **TMY methodology smooths multi-day extreme events.** The
@@ -702,7 +755,7 @@ Cal-Adapt and climakitae:
 
 * Cal-Adapt Analytics Engine variable catalog —
   https://analytics.cal-adapt.org/data/.
-* climakitae 1.5.2,
+* climakitae 1.6.0 (v0.1.2; 1.5.2 for v0.1.0 and v0.1.1),
   https://github.com/cal-adapt/climakitae.
 * `climakitae.explore.typical_meteorological_year.TMY` source
   (the `generate_tmy()` workflow this capability wraps).

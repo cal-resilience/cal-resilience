@@ -58,7 +58,7 @@ for Cal-Adapt's S3 bucket if you have a choice.
    ```bash
    python -c "import climakitae; print(climakitae.__version__)"
    ```
-   should print `1.5.2` (or whatever ships in `environment.yml`).
+   should print `1.6.0` (or whatever ships in `environment.yml`).
 3. Disk space: per-WRF-cell NetCDF cache files run ~200 MB each,
    8 cells (one per zone, plus margin) x 4 simulations x 3
    horizons = 24 files = ~5 GB at peak. Plan for 10 GB free under

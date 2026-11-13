@@ -14,6 +14,29 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Methodology (these change results)
 
+- **Weather library: EPW files EnergyPlus can read (v0.1.2 erratum).** Every
+  `weather-library-v0.1.0`/`v0.1.1` file left the `DATA PERIODS` start day
+  blank, which EnergyPlus refuses. The time axis also carried daylight saving
+  (climakitae converts to `America/Los_Angeles`): 72 files miss an hour and
+  stop EnergyPlus even with the header repaired, and 133 have month blocks an
+  hour late. 71 files carried 29 February. The four-model median matched rows
+  by position, so an extra or missing hour in one model shifted it against the
+  others. The generator now works in local standard time, drops 29 February,
+  matches members by month, day and hour, and refuses to write anything but
+  the 8760-hour calendar; `validate_epw_structure` checks the calendar and the
+  start day, and `scripts/check_epw_energyplus.py` runs every file through an
+  EnergyPlus annual simulation. v0.1.2 is generated with climakitae 1.6
+  (now the minimum version), which converts to standard time itself; a leap
+  day climakitae removes in UTC leaves 28 February 16:00-23:00 local empty,
+  and the generator moves the surviving 29 February hours back a day rather
+  than interpolating. Wind direction was a median of angles, which fails
+  across north (166 of 207 files have under 2% of hours from the north); it
+  now comes from the combined wind vector. The Cal-Adapt catalog now serves
+  the WRF winds already rotated to earth-relative, so climakitae 1.5.x, which
+  rotates them itself, would rotate them twice; the generator refuses it and
+  checks the catalog before each build. See the erratum in
+  `docs/methods/tmy_methodology.md`.
+
 - **Drought: cutoff −1.5 (McKee "severe") with bands 0.13 / 0.27, re-swept on
   corrected precipitation (dev#383; run 019).** On corrected values no cutoff
   saturates and the baseline sits where a standardised index should (15.5% of
