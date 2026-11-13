@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | Draft (2026-11-12) |
+| Status | Accepted (2026-11-12): D1-D6 as recommended; D7 waits on JA2 |
 | Date | 2026-11-12 |
 | Target release | A weather-library point release after v0.1.2 |
 | Target effort | 4-6 contributor-weeks across six PRs; WRF reads on EC2 (cost measured in PR 3) |
-| Prerequisites | Weather library v0.1.2 (EnergyPlus-readable EPWs, climakitae 1.6); the WRF bias-adjustment memo correction (#49) |
+| Prerequisites | Weather library v0.1.2 (EnergyPlus-readable EPWs, climakitae 1.6); the WRF bias-adjustment memo correction (#49, done) |
 | Author | cal-resilience contributors |
 | Cross-references | Issue #50; proposal 0003 (future weather library); `docs/methods/tmy_methodology.md`, `weather_library_methodology.md`, `ensemble_handling.md` |
 
@@ -210,8 +210,8 @@ climatological. A fitted-tau option is out of scope (D4).
 
 | PR | Content | Gate |
 |---|---|---|
-| 0 | This proposal; the `ensemble_handling.md` decision 1 amendment for n = 4 | review |
-| 1 | `docs/methods/design_conditions.md` | review |
+| 0 | This proposal | review |
+| 1 | `docs/methods/design_conditions.md`; the `ensemble_handling.md` decision 1 amendment for n = 4 | review |
 | 2 | Statistics engine on psychrolib, plus ISD hourly acquisition for the library's stations | **V0** at the validation stations |
 | 3 | WRF hourly reads per model and window (direct S3, same cells as the library); per-model statistics and changes | V1, V3; cost measured |
 | 4 | Writers: `.ddy`, EPW `DESIGN CONDITIONS`, the summary table | V4 |
@@ -219,7 +219,8 @@ climatological. A fitted-tau option is out of scope (D4).
 
 ## Decisions
 
-Recommended options first; the maintainer decides.
+Decided 2026-11-12: D1-D6 take the recommended option. D7 waits until the
+current Joint Appendix JA2 is confirmed.
 
 - **D1, anchoring.** (a) Observed ISD baseline plus each model's change
   (**recommended**); (b) raw WRF, consistent with the EPW; (c) climakitae
