@@ -173,14 +173,17 @@ can reason about what the EPW does and does not warrant.
 
 Three points in the pipeline:
 
-1. **WRF model bias-adjustment** (upstream, baked into Cal-Adapt's
-   dataset). Cal-Adapt's WRF runs include statistical
-   post-processing against PRISM monthly precipitation /
-   temperature climatology and Livneh observed daily reanalysis.
-   This step happens before climakitae reads anything, in
-   Cal-Adapt's catalog ingestion. It corrects **monthly means**
-   for the variables PRISM/Livneh cover; it does not correct
-   sub-daily timing or amplitude.
+1. **WRF a priori bias-adjustment** (upstream, baked into
+   Cal-Adapt's dataset). Before WRF ingests a GCM, the GCM's
+   climatological **monthly-mean temperature and wind** fields are
+   forced to match the ERA5 reanalysis, and the same corrections
+   are kept for the future period (Pierce et al. 2023, CEC data
+   justification memo; Rahimi et al. 2024, GRL). The correction
+   acts on the boundary forcing, not on WRF's output: the 3 km
+   hourly fields the TMY reads are WRF's own, with its own biases
+   in means, variability and extremes. Cal-Adapt also publishes
+   WRF runs with an *a posteriori* (post-downscaling) correction;
+   the TMY does not use them.
 2. **climakitae TMY weighted-month selection** (in our pipeline, no
    bias-correction). climakitae's `TMY` class selects "typical"
    calendar months from the bias-adjusted WRF output using the
@@ -193,19 +196,20 @@ Three points in the pipeline:
    conventions, etc.). No additional statistical adjustment.
 
 The net result: **the only bias-correction in the pipeline is the
-upstream Cal-Adapt WRF step.** Everything downstream is selection
-and format conversion.
+a priori step on the driving GCMs.** No EPW variable is corrected
+against observations at the site or grid cell. Everything
+downstream is selection and format conversion.
 
 ### Per-variable bias-correction status at the EPW output
 
 | EPW variable | WRF source field | Upstream bias-corrected? | Reference dataset | Limitation reviewers should know |
 |---|---|---|---|---|
-| Dry-bulb temperature | Air Temperature at 2m (°C) | Yes (monthly means) | PRISM monthly + Livneh daily | Hourly diurnal range inherits WRF's microphysics; sub-daily extremes are not corrected. |
-| Dew-point temperature | Dew point temperature (°C) | Indirectly (via temperature + RH) | PRISM + Livneh | Diurnal humidity cycle is WRF-physics-driven; not directly corrected. |
-| Relative humidity | Relative humidity (0-100) | Partial (via the bias-adjusted T) | None directly | WRF over-predicts RH in the Pacific marine layer; this propagates to the EPW. See note below. |
+| Dry-bulb temperature | Air Temperature at 2m (°C) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's own 3 km output is not adjusted; means, diurnal range and extremes are WRF's. |
+| Dew-point temperature | Derived from mixing ratio and pressure | No (inherits the corrected large-scale temperature) | n/a | Humidity is WRF-physics-driven; not directly corrected. |
+| Relative humidity | Derived from temperature, mixing ratio and pressure | No (inherits the corrected large-scale temperature) | n/a | WRF over-predicts RH in the Pacific marine layer; this propagates to the EPW. See note below. |
 | Atmospheric pressure | Surface Pressure (Pa) | No | n/a | Pressure is a model field, not bias-corrected. Elevation-driven first-order accuracy from WRF terrain. |
-| Wind speed | Wind speed at 10m (m/s) | No | n/a | WRF 10-m winds are known to under-predict at coastal stations and over-predict in complex terrain. Not corrected. |
-| Wind direction | Wind direction at 10m (deg) | No | n/a | Inherited from WRF dynamics; no observational bias-correction. |
+| Wind speed | Wind speed at 10m (m/s) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's 10-m winds are not adjusted; known to under-predict at coastal stations and over-predict in complex terrain. |
+| Wind direction | Wind direction at 10m (deg) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Inherited from WRF dynamics; no correction of WRF's output. |
 | Global horizontal radiation (GHI) | Instantaneous downwelling shortwave at bottom (W/m²) | No | n/a | GHI inherits WRF cloud-cover skill. Pacific marine layer low-cloud underestimation is the known bias. |
 | Direct normal radiation (DNI) | Shortwave surface downward direct normal irradiance (W/m²) | No | n/a | WRF-computed (not derived via Erbs decomposition); inherits cloud-cover skill. |
 | Diffuse horizontal radiation (DHI) | Shortwave surface downward diffuse irradiance (W/m²) | No | n/a | Same as DNI. |
@@ -213,10 +217,12 @@ and format conversion.
 | Liquid precipitation depth | n/a (sentinel `999`) | n/a | n/a | Not populated; EPW consumers should not rely on the precipitation column. |
 | Visibility, ceiling, sky cover | n/a (EPW defaults) | n/a | n/a | EPW conventional sentinels; not derived from WRF. |
 
-The **summary that matters for external reviewers**: temperature is
-the only EPW variable with a direct observational bias-correction
-behind it, and only at the monthly-mean level. Every other
-variable is dynamical-downscaling output with format conversion.
+The **summary that matters for external reviewers**: no EPW
+variable is bias-corrected after downscaling. The driving GCMs'
+monthly-mean temperature and wind were corrected toward ERA5 before
+WRF ran, which removes the large inherited biases the CEC found in
+uncorrected runs; every EPW column is then dynamical-downscaling
+output with format conversion, carrying WRF's own biases.
 Users of the EPWs should weight their conclusions accordingly.
 
 ### Specific known biases users should know about
@@ -238,7 +244,7 @@ literature; cal-resilience inherits them.
   Not bias-corrected.
 - **Complex-terrain wind over-prediction.** WRF 10-m wind speeds at
   mountain stations (CZ 16, parts of CZ 14) tend to over-predict
-  in passes and ridge stations where the WRF 9 km grid cannot
+  in passes and ridge stations where the WRF 3 km grid cannot
   resolve the terrain. Not bias-corrected.
 - **GHI / DNI cloud-cover dependence.** Solar radiation columns are
   high-skill in California's clear-sky-dominant interior climates
@@ -249,17 +255,16 @@ literature; cal-resilience inherits them.
 
 ### How the bias-correction status is exposed in the output
 
-The published library exposes the bias-correction status in three
-places, escalating from terse to detailed:
+The published library exposes the bias-correction status in two
+places, from terse to detailed (an earlier version of this section
+also described a `BiasCorrection` token in COMMENTS 1; the writer
+has never emitted one):
 
-1. **EPW COMMENTS 1 header**: a one-line token
-   `BiasCorrection: WRF_PRISM_Livneh_monthly_means_only` that names
-   the upstream step and its scope.
-2. **EPW COMMENTS 2 header**: a per-EPW provenance token that
+1. **EPW COMMENTS 2 header**: a per-EPW provenance token that
    identifies the climakitae version, the WRF catalog version, and
    the warming-level (for bridges) or scenario (for primary
    EPWs) — so a reviewer can trace back to the dataset.
-3. **Published-library README.md**: a dedicated "Bias-correction at
+2. **Published-library README.md**: a dedicated "Bias-correction at
    a glance" subsection summarising the per-variable status above,
    plus the specific known biases, with a link back to this
    document.
