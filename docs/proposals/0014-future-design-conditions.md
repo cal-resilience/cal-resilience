@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted (2026-11-12): D1-D6 as recommended; D7 waits on JA2 |
+| Status | Accepted (2026-11-12): D1-D6 as recommended; D7 adds the JA2 columns |
 | Date | 2026-11-12 |
 | Target release | A weather-library point release after v0.1.2 |
 | Target effort | 4-6 contributor-weeks across six PRs; WRF reads on EC2 (cost measured in PR 3) |
@@ -219,8 +219,8 @@ climatological. A fitted-tau option is out of scope (D4).
 
 ## Decisions
 
-Decided 2026-11-12: D1-D6 take the recommended option. D7 waits until the
-current Joint Appendix JA2 is confirmed.
+Decided 2026-11-12: D1-D6 take the recommended option; D7 adds the Title 24
+JA2 columns to the summary.
 
 - **D1, anchoring.** (a) Observed ISD baseline plus each model's change
   (**recommended**); (b) raw WRF, consistent with the EPW; (c) climakitae
@@ -238,9 +238,22 @@ current Joint Appendix JA2 is confirmed.
   anchored values, with raw WRF as a flagged diagnostic only
   (**recommended**), or (b) borrows the nearest qualifying station with a
   documented distance cap.
-- **D7, Title 24 columns.** Title 24 design temperatures use 0.5% and 1%
-  cooling and the winter median of extremes. Whether to add them to the
-  summary, after confirming the current Joint Appendix JA2.
+- **D7, Title 24 columns (decided: add them).** Title 24's design-day
+  reference is Reference Appendices JA2, Table 2-3 ("Design Day Data for
+  California Cities"). It is drawn from ASHRAE's *Climatic Data for Region X*
+  (SPCDX, 1982, with a 1994 supplement). Its columns are:
+  - cooling dry bulb at 0.1%, 0.5%, 1% and 2%, with mean coincident wet bulb;
+  - design wet bulb at 0.1% and 0.5%;
+  - outdoor daily range;
+  - winter median of extremes;
+  - heating dry bulb at 0.2% and 0.6%.
+
+  The summary table adds these columns, computed by the same method and
+  anchoring, under their JA2 names. The "winter median of extremes" is the
+  median of the annual minimum dry bulb. JA2's values describe an older
+  period than the 1985–2014 baseline, so they are a column definition, not a
+  validation target. Check the column set against the edition of the
+  Reference Appendices in force before PR 4.
 
 ## Risks
 
