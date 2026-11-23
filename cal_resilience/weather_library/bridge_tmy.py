@@ -192,6 +192,7 @@ class BridgeTMYGenerator:
 
         from cal_resilience.weather_library.tmy import (
             _ensure_climakitae_earth_relative_winds,
+            _ensure_climakitae_exact_simulation_match,
             _ensure_climakitae_standard_time_patch,
             _ensure_climakitae_time_dedup_patch,
         )
@@ -204,6 +205,7 @@ class BridgeTMYGenerator:
         _ensure_climakitae_time_dedup_patch()
         _ensure_climakitae_standard_time_patch()
         _ensure_climakitae_earth_relative_winds()
+        _ensure_climakitae_exact_simulation_match()
 
         return TMY(
             warming_level=warming_level,

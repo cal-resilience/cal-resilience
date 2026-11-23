@@ -313,6 +313,76 @@ def _ensure_climakitae_time_dedup_patch() -> None:
 
 _CLIMAKITAE_STANDARD_TIME_PATCHED = False
 _CLIMAKITAE_WINDS_CHECKED = False
+_CLIMAKITAE_EXACT_SIMULATIONS_PATCHED = False
+
+
+def _source_of(sim: object) -> str:
+    """Model (source_id) of a ClimateData simulation name, lower case:
+    ``wrf_ucla_ec-earth3-veg_historical+ssp370_r1i1p1f1`` -> ``ec-earth3-veg``."""
+    parts = str(sim).lower().split("_")
+    return parts[2] if len(parts) > 2 else ""
+
+
+def drop_lookalike_simulations(data, simulations=None):  # type: ignore[no-untyped-def]
+    """Drop simulations whose model name merely contains a TMY model's name.
+
+    climakitae 1.6's TMY maps its four simulations onto the loaded ones by
+    substring: ``"ec-earth3" in name``, first hit wins. Its query loads every
+    UCLA WRF model, and ``ec-earth3-veg`` contains ``ec-earth3``, so the order
+    the models arrive in (it varies from run to run) decides whether the
+    "EC-Earth3" member is EC-Earth3 or EC-Earth3-Veg, variable by variable.
+    Removing the look-alikes leaves one candidate per TMY model. Simulations
+    that match no TMY model by substring (and ERA5) are left as they are.
+
+    Returns the data and the names dropped.
+    """
+    if simulations is None:
+        simulations = DEFAULT_WRF_SIMULATIONS
+    if data is None or "sim" not in getattr(data, "dims", {}):
+        return data, []
+    wanted = {s.split("_")[1].lower() for s in simulations}
+    drop = [
+        s
+        for s in data["sim"].values
+        if _source_of(s) not in wanted and any(w in _source_of(s) for w in wanted)
+    ]
+    if drop:
+        data = data.sel(sim=[s for s in data["sim"].values if s not in drop])
+    return data, [str(s) for s in drop]
+
+
+def _ensure_climakitae_exact_simulation_match() -> None:
+    """Make climakitae's TMY see one candidate per TMY model.
+
+    The TMY module fetches every variable through ``ClimateData`` (imported by
+    name); rebinding it to a subclass whose ``get`` applies
+    :func:`drop_lookalike_simulations` removes EC-Earth3-Veg before the
+    substring match can pick it as EC-Earth3. Fails loudly on a build without
+    that name, rather than generating with the ambiguous match.
+    """
+    global _CLIMAKITAE_EXACT_SIMULATIONS_PATCHED
+    if _CLIMAKITAE_EXACT_SIMULATIONS_PATCHED:
+        return
+    import climakitae.explore.typical_meteorological_year as _cktmy
+
+    base = getattr(_cktmy, "ClimateData", None)
+    if base is None:
+        raise RuntimeError(
+            "climakitae TMY no longer imports ClimateData; check how this build "
+            "matches its four simulations before generating EPWs"
+        )
+
+    class _ExactSimulationClimateData(base):  # type: ignore[misc, valid-type]
+        def get(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+            data, dropped = drop_lookalike_simulations(super().get(*args, **kwargs))
+            if dropped:
+                log.info("TMY fetch: dropped look-alike simulation(s) %s", dropped)
+            return data
+
+    _cktmy.ClimateData = _ExactSimulationClimateData
+    _CLIMAKITAE_EXACT_SIMULATIONS_PATCHED = True
+
+
 WIND_DIR_COLUMN = "Wind direction at 10m"
 WIND_SPEED_COLUMN = "Wind speed at 10m"
 
@@ -654,6 +724,8 @@ class TMYGenerator:
         _ensure_climakitae_standard_time_patch()
         # Wind direction must come from earth-relative winds, rotated once.
         _ensure_climakitae_earth_relative_winds()
+        # EC-Earth3 must not be matched to EC-Earth3-Veg.
+        _ensure_climakitae_exact_simulation_match()
 
         return TMY(
             start_year=period_start,

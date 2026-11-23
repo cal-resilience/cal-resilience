@@ -685,6 +685,49 @@ and their wind directions match unrotated grid winds (at Fresno 45% of hours
 from the north, where the airport record and the rotated winds give the
 north-west).
 
+### Consistency between variables (v0.1.2)
+
+The ensemble median is taken for each variable separately, so in an hour
+where the four models disagree the median dew point can exceed the median
+dry bulb, and the median diffuse radiation can exceed the median global
+horizontal. Neither is physical. The writer caps dew point at dry bulb and
+diffuse at global horizontal
+(`weather_library.epw.clamp_dew_point_and_diffuse`). In the first v0.1.2
+build the cap would have changed 203 hours of dew point in 43 files (by at
+most 0.9 °C) and 3,068 hours of diffuse in 91 files, mostly at foggy coastal
+sites. `scripts/clamp_epw_consistency.py` applies the same rule to files
+written before the cap; rounding preserves order, so the result is the field
+the writer would have written.
+
+Direct normal radiation is not adjusted. Across the first build, direct normal
+times the cosine of the solar zenith plus diffuse sums to 94–99% of global
+horizontal over the year (median 97%; airport TMYx files: 98–99%).
+EnergyPlus uses direct normal and diffuse, so a model sees slightly less sun
+than the global horizontal column shows.
+
+### Month selection
+
+climakitae's TMY drops 1991–1994 as candidate years, as standard TMY practice
+does after the Pinatubo eruption (`remove_pinatubo_years`): the volcanic
+aerosol lowered surface radiation and cooling degree days. A 1985–2014
+baseline therefore draws its months from 26 years.
+
+### EC-Earth3 and EC-Earth3-Veg
+
+climakitae 1.6 loads every UCLA WRF model for each TMY variable, then maps its
+four simulations onto them by substring: the first loaded model whose name
+contains `ec-earth3` becomes "EC-Earth3". `ec-earth3-veg`, also bias-adjusted
+and loaded, contains it too, and the models arrive in a different order from
+run to run. So, variable by variable, the "EC-Earth3" member was sometimes
+EC-Earth3-Veg. Two runs of Sacramento's baseline chose different years for
+EC-Earth3 in 6 of 12 months; the other three models were identical. The first
+v0.1.2 build shows it in locations that share a sampling point: identical in
+v0.1.1, different in most months in that build.
+
+The generator now drops the look-alike before climakitae matches
+(`drop_lookalike_simulations`, applied to every TMY fetch), so each TMY model
+has exactly one candidate. v0.1.2 is generated with it.
+
 ## Limitations (lead with these for external review)
 
 * **TMY methodology smooths multi-day extreme events.** The
