@@ -624,6 +624,7 @@ def clamp_dew_point_and_diffuse(
         dhi_fix = (ghi < EPW_MISSING_RADIATION) & (dhi < EPW_MISSING_RADIATION) & (dhi > ghi)
     dew[dew_fix] = dry_bulb[dew_fix]
     dhi[dhi_fix] = ghi[dhi_fix]
+    # nan-ok: counting True values in boolean masks; no data is summed
     return dew, dhi, int(dew_fix.sum()), int(dhi_fix.sum())
 
 
