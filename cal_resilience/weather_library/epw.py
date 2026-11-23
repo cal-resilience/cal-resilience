@@ -31,6 +31,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import numpy as np
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -527,6 +529,21 @@ class EPWWriter:
                     [_missing_for_slot(slot_key)] * len(df),
                 )
 
+        dew, dhi, n_dew, n_dhi = clamp_dew_point_and_diffuse(
+            slots["dry_bulb_C"].to_numpy(),
+            slots["dew_point_C"].to_numpy(),
+            slots["ghi_Wm2"].to_numpy(),
+            slots["dhi_Wm2"].to_numpy(),
+        )
+        slots["dew_point_C"] = pd.Series(dew)
+        slots["dhi_Wm2"] = pd.Series(dhi)
+        if n_dew or n_dhi:
+            log.info(
+                "clamped %d hour(s) of dew point to dry bulb and %d of diffuse to global",
+                n_dew,
+                n_dhi,
+            )
+
         # Stitch fields in EPW order. Per-row formatting decisions
         # match climakitae's _epw_format_data so files written by
         # the two implementations are diff-comparable.
@@ -576,6 +593,39 @@ class EPWWriter:
             rows.append(",".join(fields))
 
         return rows
+
+
+def clamp_dew_point_and_diffuse(
+    dry_bulb: np.ndarray,
+    dew_point: np.ndarray,
+    ghi: np.ndarray,
+    dhi: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, int, int]:
+    """Cap dew point at dry bulb and diffuse at global horizontal radiation.
+
+    The ensemble median is taken per variable, so in an hour where the
+    four models disagree the median dew point can exceed the median dry
+    bulb, and the median diffuse can exceed the median global (coastal fog
+    hours). Neither is physical. Missing-value sentinels (dew point/dry
+    bulb >= 99, radiation >= 9999) and NaN are left as they are.
+
+    Rounding preserves order, so clamping rounded values (a written EPW)
+    gives the same fields as clamping before formatting.
+
+    Returns the clamped dew point and diffuse, and the number of hours
+    changed in each.
+    """
+    dry_bulb = np.asarray(dry_bulb, dtype=float)
+    dew = np.asarray(dew_point, dtype=float).copy()
+    ghi = np.asarray(ghi, dtype=float)
+    dhi = np.asarray(dhi, dtype=float).copy()
+    with np.errstate(invalid="ignore"):
+        dew_fix = (dry_bulb < 99) & (dew < 99) & (dew > dry_bulb)
+        dhi_fix = (ghi < EPW_MISSING_RADIATION) & (dhi < EPW_MISSING_RADIATION) & (dhi > ghi)
+    dew[dew_fix] = dry_bulb[dew_fix]
+    dhi[dhi_fix] = ghi[dhi_fix]
+    # nan-ok: counting True values in boolean masks; no data is summed
+    return dew, dhi, int(dew_fix.sum()), int(dhi_fix.sum())
 
 
 def _missing_for_slot(slot_key: str) -> int | float:

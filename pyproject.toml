@@ -39,6 +39,10 @@ dependencies = [
     # Not imported here: climakitae -> xsdba 0.7 imports xclim.indices, which
     # xclim 1.0 removed. Lift once xsdba supports xclim 1.x.
     "xclim<1.0",
+    # xsdba 0.8 imports xclim.compute, which exists only in xclim 1.x, without
+    # requiring it; with xclim<1.0 climakitae then fails to import. Lift with
+    # the xclim pin.
+    "xsdba<0.8",
     "pandas>=2.1",
     "numpy>=1.26",
     "geopandas>=0.14",

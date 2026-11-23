@@ -57,10 +57,13 @@ def check(epw: Path, model: Path, workdir: Path) -> tuple[Path, str | None]:
     """``(epw, None)`` when EnergyPlus reads the whole year cleanly, else the
     first blocking message."""
     run = Path(tempfile.mkdtemp(dir=workdir))
+    # ReadVarsESO (-r) writes readvars.audit into the working directory, so
+    # parallel runs sharing one directory collide; give each run its own.
     proc = subprocess.run(
-        ["energyplus", "-r", "-d", str(run), "-w", str(epw), str(model)],
+        ["energyplus", "-r", "-d", str(run), "-w", str(epw.resolve()), str(model.resolve())],
         capture_output=True,
         text=True,
+        cwd=run,
     )
     err = (
         (run / "eplusout.err").read_text(errors="replace")

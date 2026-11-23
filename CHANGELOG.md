@@ -37,6 +37,24 @@ what they change for a user. The entries after them predate dev#176.
   checks the catalog before each build. See the erratum in
   `docs/methods/tmy_methodology.md`.
 
+- **Weather library: dew point and diffuse radiation consistent with
+  temperature and global radiation.** The four-model median is taken per
+  variable, so in v0.1.2 as generated 43 files had hours with dew point above
+  dry bulb and 91 had diffuse above global horizontal radiation. The EPW
+  writer now caps both (`clamp_dew_point_and_diffuse`), and
+  `scripts/clamp_epw_consistency.py` applies the same rule to files already
+  written. The methods memo also records climakitae's Pinatubo exclusion
+  (1991-1994 are not candidate years).
+- **Weather library: the EC-Earth3 member is EC-Earth3.** climakitae 1.6's TMY
+  matches its four models by substring, so `ec-earth3-veg` could stand in for
+  EC-Earth3, variable by variable, depending on the order the models loaded
+  (it changes between runs). The generator now drops look-alike models before
+  the match (`drop_lookalike_simulations`) on both the period and the
+  warming-level paths.
+- **`scripts/check_epw_energyplus.py` runs each simulation in its own working
+  directory.** EnergyPlus's ReadVarsESO writes `readvars.audit` into the
+  current directory, so parallel runs collided and reported false failures.
+
 - **Drought: cutoff −1.5 (McKee "severe") with bands 0.13 / 0.27, re-swept on
   corrected precipitation (dev#383; run 019).** On corrected values no cutoff
   saturates and the baseline sits where a standardised index should (15.5% of
