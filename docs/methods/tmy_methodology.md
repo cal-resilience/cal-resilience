@@ -91,13 +91,16 @@ the diurnal and synoptic structure of the underlying observations.
 cal-resilience's input data is fundamentally different. Cal-Adapt's
 5th-Assessment WRF dynamical downscaling delivers California-
 specific hourly weather already produced by a regional climate
-model with bias-adjustment against PRISM and Livneh observational
-data. Morphing this would mean stretching/shifting *already-
-downscaled* California WRF output using *additional* offsets — a
-methodologically suspect double-correction. Applying TMY
-methodology directly to the WRF hourly time series produces an EPW
-that reflects the WRF physics directly, without an intermediate
-morphing step.
+model, driven by GCMs whose monthly-mean climatology was corrected
+toward ERA5 before downscaling (the a priori bias correction; see
+[Underlying climate data](#underlying-climate-data)). The future
+signal is already resolved at the regional scale, so morphing a
+station baseline with offsets taken from this output would discard
+the hourly weather the downscaling produced and keep only its
+monthly means. Applying TMY methodology directly to the WRF hourly
+time series produces an EPW that reflects the WRF physics directly,
+including its remaining biases, without an intermediate morphing
+step.
 
 The trade-off is empirical: TMY-on-WRF preserves the physical
 consistency of dynamical downscaling at the cost of ensemble breadth
@@ -117,15 +120,22 @@ typical-condition simulation, WeatherShift is the appropriate tool.
   * `WRF_MPI-ESM1-2-HR_r3i1p1f1` (ECS ~2.9 K)
   * `WRF_TaiESM1_r1i1p1f1` (ECS ~4.4 K)
   * `WRF_MIROC6_r1i1p1f1` (ECS ~2.7 K)
-* **Native resolution**: 9 km, hourly cadence.
+* **Native resolution**: 3 km (the WRF `d03` California grid, which
+  climakitae's TMY reads), hourly cadence.
 * **Domain**: California, embedded in a wider WECC outer domain.
   Outside California, cal-resilience's EPW capability hard-fails
   with a message pointing users at WeatherShift for global coverage.
-* **Bias-adjustment**: statistical post-processing against PRISM
-  monthly precipitation/temperature climatology and Livneh
-  observed daily reanalysis (the methodology Cal-Adapt's
-  scientific documentation describes — see the Analytics Engine
-  variable catalog at https://analytics.cal-adapt.org/data/).
+* **Bias-adjustment**: *a priori* only. Before WRF ingests a GCM,
+  the GCM's climatological monthly-mean temperature and wind fields
+  are forced to match ERA5, and the same corrections are kept for
+  the future period (Pierce et al. 2023; Rahimi 2024; Rahimi et al.
+  2024, GRL). The WRF output is not adjusted afterwards: the hourly
+  fields climakitae's TMY reads carry WRF's own biases, including
+  in variability and extremes. Cal-Adapt also publishes WRF runs
+  with an *a posteriori* (post-downscaling) correction; the TMY
+  does not use them. In the CEC's evaluation the a priori runs have
+  much smaller historical biases than the uncorrected ones, mostly
+  within observational uncertainty (Rahimi 2024).
 * **Emissions scenario coverage**: `Historical Climate` and `SSP 3-7.0`
   only. Cal-Adapt does not publish WRF dynamical-downscaling for
   SSP 2-4.5 or SSP 5-8.5; the v0.1 deliverable is therefore
@@ -161,10 +171,9 @@ models on three grounds:
    Hamburg, Taiwan's Academia Sinica + Central Weather Bureau,
    Japan's JAMSTEC/AORI).
 2. **Historical performance over North America**: skill against
-   PRISM/Livneh observations for temperature seasonal cycle,
-   precipitation climatology, and Pacific teleconnection
-   patterns relevant to California (ENSO, atmospheric river
-   landfall, marine layer).
+   observations for temperature seasonal cycle, precipitation
+   climatology, and Pacific teleconnection patterns relevant to
+   California (ENSO, atmospheric river landfall, marine layer).
 3. **ECS plausibility**: equilibrium climate sensitivity inside
    IPCC AR6 WG1's *likely* 2.5–4.0 K range or the *very likely*
    2.0–5.0 K range, avoiding the "hot model" tail (Hausfather et
@@ -406,9 +415,9 @@ counterpart, factually and respectfully.
 
 | Aspect | cal-resilience (v0.1) | WeatherShift Weather File Module |
 |---|---|---|
-| **Data generation** | Cal-Adapt 5th Assessment, WRF dynamical downscaling at 9 km, hourly | Morphing applied to TMY3 baseline using GCM monthly offsets |
+| **Data generation** | Cal-Adapt 5th Assessment, WRF dynamical downscaling at 3 km, hourly | Morphing applied to TMY3 baseline using GCM monthly offsets |
 | **Model generation** | CMIP6 / SSP | CMIP5 / RCP |
-| **Resolution** | 9 km California-specific | TMY3-station-based, location-dependent |
+| **Resolution** | 3 km California-specific | TMY3-station-based, location-dependent |
 | **Ensemble** | 4 bias-adjusted WRF models | 14-21 GCMs depending on product |
 | **Percentile reporting** | Median (v0.1); 17/50/83 (v0.2 plan) | 10/50/90 (Weather File Module); 5/50/95 (Water Tools) |
 | **Time horizons** | 1961-1990 baseline, 2031-2060 mid-century, 2070-2099 end-century | Configurable; defaults around 2050 and 2080 |
@@ -530,10 +539,18 @@ to produce a syntactically valid EnergyPlus EPW. The header
 records:
 
 * `LOCATION` — `{city} (T24 {zone label}),CA,USA,cal-resilience,{IATA},{lat},{lon},{tz},{elev}`. The "T24 CZ NN" framing in the location string is the methodology hook a reviewer reads first.
-* `DESIGN CONDITIONS` — derived from the TMY data per ASHRAE convention.
-* `TYPICAL/EXTREME PERIODS` — per EPW spec.
-* `GROUND TEMPERATURES` — standard estimation methodology (default soil-thermal-diffusivity assumption, per the EPW spec).
-* `HOLIDAYS/DAYLIGHT SAVINGS` — standard.
+* `DESIGN CONDITIONS` — `0` (none). Earlier text here said they were
+  derived from the TMY data; they never were. A typical year cannot give
+  design values (the 99.6% and 0.4% conditions need the full multi-year
+  hourly record), so the library ships no design conditions and no `.ddy`.
+  Future design days are separate work.
+* `TYPICAL/EXTREME PERIODS` — `0` (none).
+* `GROUND TEMPERATURES` — `0` (none).
+* `HOLIDAYS/DAYLIGHT SAVINGS` — `No,0,0,0`: no leap day, no daylight
+  saving. Every hour is local **standard** time (UTC−8 in California) all
+  year.
+* `DATA PERIODS` — `1,1,Data,Sunday,1/ 1,12/31`: the 8760 hours of a
+  non-leap year, in order.
 * `COMMENTS 1` — brief data source description.
 * `COMMENTS 2` — detailed methodology citation: cal-resilience version, Cal-Adapt vintage, WRF model identifiers, ensemble-aggregation method, generation timestamp, methods-doc URL.
 
@@ -568,7 +585,7 @@ comparison and reports the per-horizon HDD/CDD as context only.
 support a tighter bound. Three independent error sources contribute
 to the baseline-vs-CEC delta and none are negligible:
 
-1. **WRF dynamical-downscaling skill at the 9-km grid**. The CEC
+1. **WRF dynamical-downscaling skill at the 3-km grid**. The CEC
    values are anchored to specific TMY3 station observations; the
    cal-resilience EPW samples the WRF cell containing or nearest
    to the station. Coastal stations (CZ 1, 3, 4, 5, 6, 7) hit the
@@ -623,6 +640,94 @@ columns, defaults documented in the EnergyPlus Auxiliary Programs
 manual); cal-resilience uses the standard sentinels for any
 column it cannot populate from the WRF data.
 
+## Erratum: v0.1.0 and v0.1.1 (fixed in v0.1.2)
+
+Every file in `weather-library-v0.1.0` and `v0.1.1` is affected; EnergyPlus
+26.2 runs none of them unmodified.
+
+* **Blank start day of week** in `DATA PERIODS` (all 207 files). EnergyPlus
+  stops with "Invalid Start Day of Week".
+* **Daylight saving in the time axis.** climakitae converts UTC to the named
+  zone (`America/Los_Angeles`), so the spring-forward hour is missing and the
+  months between are an hour late. With the header repaired, 72 files still
+  stop at the missing hour, and 133 carry month blocks shifted by 0.5–2 h
+  (solar noon moves by about 40 minutes in April–October).
+* **29 February** in 71 files marked non-leap; each year then ended 23 hours
+  short of 31 December hour 24.
+* **Members matched by row, not by date.** The ensemble median paired hour
+  *n* of each model, so one model's extra or missing hour shifted it against
+  the others for the rest of the year.
+* **Wind direction combined as a number.** The median of the four models'
+  angles fails across north (350° and 10° give 180°), so in 166 of the 207
+  files fewer than 2% of hours blow from the north sector.
+
+v0.1.2 is generated with climakitae 1.6 (v0.1.0 and v0.1.1 used 1.5.2),
+which converts to fixed standard time itself. It drops 29 February, matches the
+four members on (month, day, hour) — filling at most 12 absent hours by
+interpolation and recording each fill — and refuses to write rows that are not
+the 8760-hour calendar. climakitae removes leap days in UTC, before the shift
+to local time, so a leap source year loses 28 February 16:00–23:00 local and
+keeps 29 February 16:00–23:00 (1 March 00:00–07:00 UTC); those hours move back
+a day, as climakitae's own export does for TaiESM1. Wind direction comes from
+the combined wind vector of the four models. WRF writes 10 m winds relative to
+its Lambert conformal grid, turned about 35° from true north across
+California. Since 16 October 2026 the Cal-Adapt catalog serves the four
+models' winds already rotated to earth-relative, and climakitae 1.6 uses them
+as they come; climakitae 1.5.2 rotated the winds itself, which was right for
+v0.1.0 and v0.1.1 but would now rotate them twice. The generator stops unless
+the catalog serves earth-relative winds for all four models and climakitae
+does not rotate them again. Every file is checked
+structurally and by an EnergyPlus annual run
+(`scripts/check_epw_energyplus.py`) before release. Cal-Adapt's own TMY files,
+made with the same tool, do not have the first three defects; 41 of 204
+checked lack 28 February 17:00–24:00, the hours the leap-day order removes,
+and their wind directions match unrotated grid winds (at Fresno 45% of hours
+from the north, where the airport record and the rotated winds give the
+north-west).
+
+### Consistency between variables (v0.1.2)
+
+The ensemble median is taken for each variable separately, so in an hour
+where the four models disagree the median dew point can exceed the median
+dry bulb, and the median diffuse radiation can exceed the median global
+horizontal. Neither is physical. The writer caps dew point at dry bulb and
+diffuse at global horizontal
+(`weather_library.epw.clamp_dew_point_and_diffuse`). In the first v0.1.2
+build the cap would have changed 203 hours of dew point in 43 files (by at
+most 0.9 °C) and 3,068 hours of diffuse in 91 files, mostly at foggy coastal
+sites. `scripts/clamp_epw_consistency.py` applies the same rule to files
+written before the cap; rounding preserves order, so the result is the field
+the writer would have written.
+
+Direct normal radiation is not adjusted. Across the first build, direct normal
+times the cosine of the solar zenith plus diffuse sums to 94–99% of global
+horizontal over the year (median 97%; airport TMYx files: 98–99%).
+EnergyPlus uses direct normal and diffuse, so a model sees slightly less sun
+than the global horizontal column shows.
+
+### Month selection
+
+climakitae's TMY drops 1991–1994 as candidate years, as standard TMY practice
+does after the Pinatubo eruption (`remove_pinatubo_years`): the volcanic
+aerosol lowered surface radiation and cooling degree days. A 1985–2014
+baseline therefore draws its months from 26 years.
+
+### EC-Earth3 and EC-Earth3-Veg
+
+climakitae 1.6 loads every UCLA WRF model for each TMY variable, then maps its
+four simulations onto them by substring: the first loaded model whose name
+contains `ec-earth3` becomes "EC-Earth3". `ec-earth3-veg`, also bias-adjusted
+and loaded, contains it too, and the models arrive in a different order from
+run to run. So, variable by variable, the "EC-Earth3" member was sometimes
+EC-Earth3-Veg. Two runs of Sacramento's baseline chose different years for
+EC-Earth3 in 6 of 12 months; the other three models were identical. The first
+v0.1.2 build shows it in locations that share a sampling point: identical in
+v0.1.1, different in most months in that build.
+
+The generator now drops the look-alike before climakitae matches
+(`drop_lookalike_simulations`, applied to every TMY fetch), so each TMY model
+has exactly one candidate. v0.1.2 is generated with it.
+
 ## Limitations (lead with these for external review)
 
 * **TMY methodology smooths multi-day extreme events.** The
@@ -637,8 +742,9 @@ column it cannot populate from the WRF data.
 * **Solar radiation accuracy depends on WRF cloud-cover skill.**
   WRF's microphysics parameterisation has known biases (typically
   a low-cloud underestimation in the Pacific marine layer that
-  affects coastal stations). The bias-adjustment step partially
-  corrects monthly means but not sub-daily timing. v0.2 may add a
+  affects coastal stations). The a priori bias adjustment corrects
+  only the driving GCM's mean temperature and wind, not WRF's
+  clouds or radiation. v0.2 may add a
   cloud-cover-aware sanity-check pass against satellite-derived
   GHI.
 * **Smaller ensemble than WeatherShift.** 4 bias-adjusted WRF
@@ -702,7 +808,7 @@ Cal-Adapt and climakitae:
 
 * Cal-Adapt Analytics Engine variable catalog —
   https://analytics.cal-adapt.org/data/.
-* climakitae 1.5.2,
+* climakitae 1.6.0 (v0.1.2; 1.5.2 for v0.1.0 and v0.1.1),
   https://github.com/cal-adapt/climakitae.
 * `climakitae.explore.typical_meteorological_year.TMY` source
   (the `generate_tmy()` workflow this capability wraps).

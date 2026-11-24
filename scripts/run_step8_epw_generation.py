@@ -99,7 +99,7 @@ def main() -> None:
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
     cal_resilience_version = _version("cal-resilience", "0.1.0")
-    climakitae_version = _version("climakitae", "1.5.2")
+    climakitae_version = _version("climakitae", "1.6.0")
 
     pipeline = WeatherLibraryPipeline(
         output_root=OUTPUT_ROOT,

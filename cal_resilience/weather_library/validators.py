@@ -197,6 +197,8 @@ def validate_epw_structure(path: str | Path) -> EpwStructuralResult:
                 f"requires Dec 31 hour 24 (12/31/24)"
             )
 
+        issues.extend(_calendar_issues(header_lines, data_lines))
+
     return EpwStructuralResult(
         path=path,
         ok=not issues,
@@ -208,6 +210,43 @@ def validate_epw_structure(path: str | Path) -> EpwStructuralResult:
         last_data_row_calendar=last_cal,
         issues=tuple(issues),
     )
+
+
+_WEEKDAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+
+
+def _calendar_issues(header_lines: list[str], data_lines: list[str]) -> list[str]:
+    """What EnergyPlus refuses: a blank or invalid start day of week, and rows
+    that are not the 8760 hours of a non-leap year in order (a missing or
+    repeated hour from daylight saving, or 29 February)."""
+    import pandas as pd
+
+    issues: list[str] = []
+    dp = next((h for h in header_lines if h.startswith("DATA PERIODS")), None)
+    if dp is not None:
+        fields = dp.split(",")
+        day = fields[4].strip() if len(fields) > 4 else ""
+        if day not in _WEEKDAYS:
+            issues.append(
+                f"DATA PERIODS start day of week is {day!r}; EnergyPlus requires a "
+                f"weekday name (e.g. Sunday)"
+            )
+    cal = pd.date_range("2001-01-01", periods=EPW_HOURS_PER_YEAR, freq="h")
+    want = list(zip(cal.month, cal.day, cal.hour + 1, strict=True))
+    try:
+        got = [tuple(int(x) for x in r.split(",")[1:4]) for r in data_lines]
+    except ValueError as e:
+        return [*issues, f"month/day/hour parse failed: {e}"]
+    feb29 = sum(1 for m, d, _ in got if (m, d) == (2, 29))
+    if feb29:
+        issues.append(f"{feb29} rows dated 29 February (a typical year has 365 days)")
+    bad = next((i for i, (g, w) in enumerate(zip(got, want, strict=False)) if g != w), None)
+    if bad is not None:
+        issues.append(
+            f"row {bad + 1} is month/day/hour {got[bad]}, expected {want[bad]}: the "
+            f"rows are not the contiguous 8760-hour calendar in standard time"
+        )
+    return issues
 
 
 # --------------------------------------------------------------------------- #

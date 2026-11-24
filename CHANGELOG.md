@@ -14,6 +14,47 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Methodology (these change results)
 
+- **Weather library: EPW files EnergyPlus can read (v0.1.2 erratum).** Every
+  `weather-library-v0.1.0`/`v0.1.1` file left the `DATA PERIODS` start day
+  blank, which EnergyPlus refuses. The time axis also carried daylight saving
+  (climakitae converts to `America/Los_Angeles`): 72 files miss an hour and
+  stop EnergyPlus even with the header repaired, and 133 have month blocks an
+  hour late. 71 files carried 29 February. The four-model median matched rows
+  by position, so an extra or missing hour in one model shifted it against the
+  others. The generator now works in local standard time, drops 29 February,
+  matches members by month, day and hour, and refuses to write anything but
+  the 8760-hour calendar; `validate_epw_structure` checks the calendar and the
+  start day, and `scripts/check_epw_energyplus.py` runs every file through an
+  EnergyPlus annual simulation. v0.1.2 is generated with climakitae 1.6
+  (now the minimum version), which converts to standard time itself; a leap
+  day climakitae removes in UTC leaves 28 February 16:00-23:00 local empty,
+  and the generator moves the surviving 29 February hours back a day rather
+  than interpolating. Wind direction was a median of angles, which fails
+  across north (166 of 207 files have under 2% of hours from the north); it
+  now comes from the combined wind vector. The Cal-Adapt catalog now serves
+  the WRF winds already rotated to earth-relative, so climakitae 1.5.x, which
+  rotates them itself, would rotate them twice; the generator refuses it and
+  checks the catalog before each build. See the erratum in
+  `docs/methods/tmy_methodology.md`.
+
+- **Weather library: dew point and diffuse radiation consistent with
+  temperature and global radiation.** The four-model median is taken per
+  variable, so in v0.1.2 as generated 43 files had hours with dew point above
+  dry bulb and 91 had diffuse above global horizontal radiation. The EPW
+  writer now caps both (`clamp_dew_point_and_diffuse`), and
+  `scripts/clamp_epw_consistency.py` applies the same rule to files already
+  written. The methods memo also records climakitae's Pinatubo exclusion
+  (1991-1994 are not candidate years).
+- **Weather library: the EC-Earth3 member is EC-Earth3.** climakitae 1.6's TMY
+  matches its four models by substring, so `ec-earth3-veg` could stand in for
+  EC-Earth3, variable by variable, depending on the order the models loaded
+  (it changes between runs). The generator now drops look-alike models before
+  the match (`drop_lookalike_simulations`) on both the period and the
+  warming-level paths.
+- **`scripts/check_epw_energyplus.py` runs each simulation in its own working
+  directory.** EnergyPlus's ReadVarsESO writes `readvars.audit` into the
+  current directory, so parallel runs collided and reported false failures.
+
 - **Drought: cutoff −1.5 (McKee "severe") with bands 0.13 / 0.27, re-swept on
   corrected precipitation (dev#383; run 019).** On corrected values no cutoff
   saturates and the baseline sits where a standardised index should (15.5% of
@@ -338,6 +379,18 @@ what they change for a user. The entries after them predate dev#176.
   right (+3.6%), and the bias comes from warm, high-solar and dry LOCA2 inputs.
 
 ### Fixed
+
+- **Weather-library memos: how the WRF data is bias-adjusted (#49).**
+  `tmy_methodology.md` and `weather_library_methodology.md` described the WRF
+  bias adjustment as post-processing of the output against PRISM and Livneh.
+  The CEC data-justification memos (Pierce et al. 2023; Rahimi 2024) describe
+  an *a priori* correction: the driving GCMs' monthly-mean temperature and
+  wind are forced to match ERA5 before downscaling, and WRF's output is not
+  adjusted afterwards. The per-variable table, the morphing rationale and the
+  reviewer summary now say so; no EPW column is corrected after downscaling.
+  The memos also gave the WRF grid as 9 km; climakitae's TMY reads the 3 km
+  `d03` grid. A `BiasCorrection` header token the memo described was never
+  written and is no longer claimed. Documentation only; no file changes.
 
 - **The two live Cal-Adapt tests pass again (#26).** Both failures were test
   bugs, not upstream changes. `sources=["ACCESS-CM2"]` filters on `source_id`,
