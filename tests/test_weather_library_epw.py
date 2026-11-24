@@ -20,6 +20,7 @@ from cal_resilience.weather_library.epw import (
     PACIFIC_STANDARD_TIME_OFFSET_HOURS,
     EPWHeaderRecords,
     EPWWriter,
+    clamp_dew_point_and_diffuse,
 )
 
 # ----------------------------------------------------------------------
@@ -487,6 +488,56 @@ def test_synthetic_temperature_round_trips(
     fields = line_100.split(",")
     # field index 6 = dry-bulb temperature
     assert float(fields[6]) == pytest.approx(expected_temp, abs=0.05)
+
+
+def test_clamp_caps_dew_point_and_diffuse_and_counts_changes() -> None:
+    dew, dhi, n_dew, n_dhi = clamp_dew_point_and_diffuse(
+        dry_bulb=np.array([10.0, 10.0, 99.9, 12.0]),
+        dew_point=np.array([10.4, 9.0, 5.0, 99.9]),
+        ghi=np.array([100.0, 0.0, 9999.0, 50.0]),
+        dhi=np.array([120.0, 0.0, 30.0, 9999.0]),
+    )
+    # capped where above; sentinels on either side are left alone
+    assert dew.tolist() == [10.0, 9.0, 5.0, 99.9]
+    assert dhi.tolist() == [100.0, 0.0, 30.0, 9999.0]
+    assert (n_dew, n_dhi) == (1, 1)
+
+
+def test_clamp_on_rounded_values_matches_clamp_before_rounding() -> None:
+    rng = np.random.default_rng(0)
+    dry = rng.uniform(-5, 30, 5000)
+    dew = dry + rng.normal(-2, 1.5, 5000)
+    ghi = rng.uniform(0, 900, 5000)
+    dhi = ghi * rng.uniform(0.2, 1.3, 5000)
+    d1, h1, _, _ = clamp_dew_point_and_diffuse(dry, dew, ghi, dhi)
+    d2, h2, _, _ = clamp_dew_point_and_diffuse(
+        np.round(dry, 1), np.round(dew, 1), np.round(ghi), np.round(dhi)
+    )
+    assert np.array_equal(np.round(d1, 1), d2)
+    assert np.array_equal(np.round(h1), h2)
+
+
+def test_writer_never_writes_dew_point_above_dry_bulb_or_diffuse_above_global(
+    writer: EPWWriter,
+    baseline_request: EPWGenerationRequest,
+) -> None:
+    df = _synthetic_tmy_df()
+    df["Dew point temperature"] = df["Air Temperature at 2m"] + 0.5
+    df["Shortwave surface downward diffuse irradiance"] = (
+        df["Instantaneous downwelling shortwave flux at bottom"] + 20.0
+    )
+    writer.write(
+        tmy_df=df,
+        zone=T24_ZONES_V0_1[3][0],
+        request=baseline_request,
+        simulations_used=("WRF_EC-Earth3_r1i1p1f1",),
+        ensemble_aggregation="median",
+        output_path=baseline_request.output_path,
+        generated_at=datetime(2026, 4, 28, 12, 0, tzinfo=UTC),
+    )
+    rows = [line.split(",") for line in baseline_request.output_path.read_text().splitlines()[8:]]
+    assert all(float(r[7]) <= float(r[6]) for r in rows)
+    assert all(float(r[15]) <= float(r[13]) for r in rows)
 
 
 # ----------------------------------------------------------------------

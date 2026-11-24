@@ -1,6 +1,6 @@
 # Pip-only requirements for Colab / lightweight environments.
 # For the recommended full-scientific-stack install, use environment.yml + conda.
-climakitae>=1.5.0
+climakitae>=1.6.0
 pandas>=2.1
 numpy>=1.26
 geopandas>=0.14

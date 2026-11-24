@@ -183,6 +183,10 @@ def test_build_tmy_constructs_climakitae_and_applies_patch(
 
     monkeypatch.setattr(_cktmy, "TMY", _FakeTMY)
     monkeypatch.setattr(tmymod, "_ensure_climakitae_time_dedup_patch", spy_patch)
+    # _FakeTMY replaces the class the standard-time patch inspects; that patch
+    # has its own tests in test_weather_library_calendar.py.
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_standard_time_patch", lambda: None)
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_earth_relative_winds", lambda: None)
 
     gen = TMYGenerator(verbose=True)
     tmy = gen._build_tmy(
@@ -301,3 +305,66 @@ def test_patch_tolerates_missing_climakitae_target(monkeypatch: pytest.MonkeyPat
     assert tmymod._CLIMAKITAE_TIME_DEDUP_PATCHED is True
     # The absent target was left un-wrapped, not fabricated.
     assert not hasattr(_cktmy.TMY, "_load_single_variable")
+
+
+def _sims_array(names: list[str]) -> xr.DataArray:
+    return xr.DataArray(
+        [[float(i)] for i in range(len(names))],
+        dims=("sim", "time"),
+        coords={"sim": names, "time": pd.to_datetime(["2000-01-01"])},
+    )
+
+
+def test_lookalike_simulation_is_dropped_whatever_the_order() -> None:
+    """EC-Earth3-Veg contains "ec-earth3"; climakitae's substring match would
+    take it for EC-Earth3 whenever it arrives first."""
+    names = [
+        "wrf_ucla_ec-earth3-veg_historical+ssp370_r1i1p1f1",
+        "wrf_ucla_mpi-esm1-2-hr_historical+ssp370_r3i1p1f1",
+        "wrf_ucla_ec-earth3_historical+ssp370_r1i1p1f1",
+        "wrf_ucla_taiesm1_historical+ssp370_r1i1p1f1",
+        "wrf_ucla_miroc6_historical+ssp370_r1i1p1f1",
+    ]
+    for order in (names, names[::-1]):
+        kept, dropped = tmymod.drop_lookalike_simulations(_sims_array(order))
+        assert dropped == ["wrf_ucla_ec-earth3-veg_historical+ssp370_r1i1p1f1"]
+        assert len(kept["sim"]) == 4
+        first_ec = next(s for s in kept["sim"].values if "ec-earth3" in s)
+        assert first_ec == "wrf_ucla_ec-earth3_historical+ssp370_r1i1p1f1"
+
+
+def test_unrelated_and_era5_simulations_are_kept() -> None:
+    names = ["wrf_ucla_era5_reanalysis_r1i1p1f1", "wrf_ucla_cesm2_historical_r11i1p1f1"]
+    kept, dropped = tmymod.drop_lookalike_simulations(_sims_array(names))
+    assert dropped == []
+    assert list(kept["sim"].values) == names
+    assert tmymod.drop_lookalike_simulations(None) == (None, [])
+
+
+def test_exact_simulation_patch_filters_every_tmy_fetch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = [
+        "wrf_ucla_ec-earth3-veg_historical+ssp370_r1i1p1f1",
+        "wrf_ucla_ec-earth3_historical+ssp370_r1i1p1f1",
+    ]
+
+    class FakeClimateData:
+        def get(self):  # type: ignore[no-untyped-def]
+            return _sims_array(names)
+
+    monkeypatch.setattr(_cktmy, "ClimateData", FakeClimateData)
+    monkeypatch.setattr(tmymod, "_CLIMAKITAE_EXACT_SIMULATIONS_PATCHED", False)
+    tmymod._ensure_climakitae_exact_simulation_match()
+    got = _cktmy.ClimateData().get()
+    assert list(got["sim"].values) == ["wrf_ucla_ec-earth3_historical+ssp370_r1i1p1f1"]
+    assert issubclass(_cktmy.ClimateData, FakeClimateData)
+
+
+def test_exact_simulation_patch_refuses_a_build_without_climatedata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delattr(_cktmy, "ClimateData", raising=False)
+    monkeypatch.setattr(tmymod, "_CLIMAKITAE_EXACT_SIMULATIONS_PATCHED", False)
+    with pytest.raises(RuntimeError, match="ClimateData"):
+        tmymod._ensure_climakitae_exact_simulation_match()

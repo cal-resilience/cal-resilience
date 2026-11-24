@@ -121,7 +121,7 @@ trace it without external metadata. Example (`baseline/cz12_sacramento_baseline.
 ```
 LOCATION,SACRAMENTO (T24 CZ 12),CA,USA,Cal Resilience,CALRES_SAC,38.5000,-121.5000,-8.0,5.0
 COMMENTS 1,Cal Resilience v0.1.0 TMY-on-WRF EPW. Source: California 5th Climate Change
-  Assessment (Cal-Adapt) via climakitae v1.5.2. Scenario: Historical Climate. ...
+  Assessment (Cal-Adapt) via climakitae v1.6.0. Scenario: Historical Climate. ...
 COMMENTS 2,Methodology: TMY3 weighted-month selection per WRF simulation, then ensemble
   median across 4 simulations. Period: 1985-2014 (baseline). Simulations:
   WRF_EC-Earth3_r1i1p1f1;WRF_MPI-ESM1-2-HR_r3i1p1f1;WRF_TaiESM1_r1i1p1f1;WRF_MIROC6_r1i1p1f1.
@@ -138,7 +138,7 @@ mid-century mean for SSP2-4.5)`.
 
 - **Source data:** Cal-Adapt 5th Assessment **WRF dynamical downscaling**
   (California's Fifth Climate Change Assessment), accessed via
-  **climakitae v1.5.2**.
+  **climakitae v1.6.0** (v0.1.0 and v0.1.1: v1.5.2).
 - **Ensemble:** four bias-adjusted WRF simulations —
   **EC-Earth3** (r1i1p1f1), **MPI-ESM1-2-HR** (r3i1p1f1),
   **TaiESM1** (r1i1p1f1), **MIROC6** (r1i1p1f1) — aggregated by

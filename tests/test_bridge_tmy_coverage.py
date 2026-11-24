@@ -28,15 +28,20 @@ class _FakeTMY:
 def test_build_tmy_constructs_warming_level_and_applies_patch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    patch_calls = {"n": 0}
+    patch_calls = {"n": 0, "standard_time": 0}
 
     def spy_patch() -> None:
         patch_calls["n"] += 1
+
+    def spy_standard_time() -> None:
+        patch_calls["standard_time"] += 1
 
     monkeypatch.setattr(_cktmy, "TMY", _FakeTMY)
     # The bridge path imports the patch helper from tmy by name, so patch it
     # on the tmy module where the from-import resolves.
     monkeypatch.setattr(tmymod, "_ensure_climakitae_time_dedup_patch", spy_patch)
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_standard_time_patch", spy_standard_time)
+    monkeypatch.setattr(tmymod, "_ensure_climakitae_earth_relative_winds", lambda: None)
 
     gen = BridgeTMYGenerator(verbose=False)
     tmy = gen._build_tmy(latitude=32.95, longitude=-115.55, warming_level=2.1)
@@ -51,5 +56,7 @@ def test_build_tmy_constructs_warming_level_and_applies_patch(
         "verbose": False,
     }
     assert "start_year" not in tmy.kwargs
-    # The shared dedup repair is applied on the bridge path too.
+    # The shared dedup repair and standard-time patch apply on the bridge
+    # path too.
     assert patch_calls["n"] == 1
+    assert patch_calls["standard_time"] == 1
