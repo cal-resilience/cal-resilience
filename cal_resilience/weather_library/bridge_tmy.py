@@ -191,14 +191,21 @@ class BridgeTMYGenerator:
         from climakitae.explore.typical_meteorological_year import TMY
 
         from cal_resilience.weather_library.tmy import (
+            _ensure_climakitae_earth_relative_winds,
+            _ensure_climakitae_exact_simulation_match,
+            _ensure_climakitae_standard_time_patch,
             _ensure_climakitae_time_dedup_patch,
         )
 
-        # Repair climakitae's deterministic duplicate-timestamp failures on
-        # the warming-level bridge path too (the patch is global + idempotent;
-        # applied here so a bridge-first run is covered even if no regular
-        # TMY ran earlier in the process).
+        # Repair climakitae's deterministic duplicate-timestamp failures and
+        # keep local standard time (no DST) on the warming-level bridge path
+        # too (both patches are global + idempotent; applied here so a
+        # bridge-first run is covered even if no regular TMY ran earlier in
+        # the process).
         _ensure_climakitae_time_dedup_patch()
+        _ensure_climakitae_standard_time_patch()
+        _ensure_climakitae_earth_relative_winds()
+        _ensure_climakitae_exact_simulation_match()
 
         return TMY(
             warming_level=warming_level,

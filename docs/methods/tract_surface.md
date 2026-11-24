@@ -364,6 +364,8 @@ wells). The tract result is a **distribution, not a score**:
 - `drought_spei.md`;
 - proposal 0011 (DGS gate for any per-building overlay);
 - proposal 0012 (scope and phases);
+- `docs/validation/tract_surface_sacramento.md` (the Sacramento County check
+  against the building path, PR 6);
 - OEHHA, CalEnviroScreen 5.0 (July 2026);
 - CalEPA, Designation of Disadvantaged Communities (2026);
 - US Census Bureau, 2020 TIGER/Line and P.L. 94-171.
