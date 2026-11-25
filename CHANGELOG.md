@@ -328,6 +328,18 @@ what they change for a user. The entries after them predate dev#176.
   its spread per tract; `tract_shares.csv` adds the share in each building
   band. Reported, never scored. Statewide: tract `pgauh` 0.10-1.50 g (median
   0.74 g); 32.1 M residents at 0.40 g or more, 7.5 M at 0.10-0.40 g.
+- **Vulnerability context per tract (proposal 0012 PR 9).** Four new sources
+  are pinned by sha256: CalEnviroScreen 5.0 (OEHHA, final, 2026-07-01), the 2026
+  SB 535 designation (CalEPA), CDC/ATSDR SVI 2022 and ACS 2020-2024 5-year table
+  B03002 (Census Summary File). `areas/context.py` joins
+  them unchanged on the 2020 tract GEOID, using the columns named in
+  `config/area_context.yaml`, and refuses any ID that is not a 2020 tract (all
+  four match fully). ACS counts and MOEs travel unchanged, with each group's
+  share and its MOE, and every estimate's coefficient of variation with a
+  reliability class (high up to 0.12, medium up to 0.40, low above; a zero
+  estimate is `zero_estimate`, not blank). `tract_context.csv` holds the lenses, blank where a
+  publisher lists no row; `tract_context_sources.csv` records each lens's
+  release, licence and sha256. HPI and CCHVI are not yet joined.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end
