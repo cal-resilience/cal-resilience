@@ -20,8 +20,9 @@
 #             that lists only the designated tracts, e.g. SB 535)
 #   licence:  as stated by the publisher (or that none is stated)
 #   estimates: survey estimates only (ACS). Every group's share of the
-#             denominator with its MOE, and <estimate>_cv_high where the
-#             coefficient of variation (MOE / 1.645 / estimate) exceeds cv_high.
+#             denominator with its MOE, and for every estimate <estimate>_cv
+#             (MOE / 1.645 / estimate) and <estimate>_reliability: high (CV up
+#             to high_max), medium (up to medium_max), low, or zero_estimate.
 #             The counts and MOEs themselves travel unchanged.
 
 lenses:
@@ -107,9 +108,12 @@ lenses:
       B03002_M009: acs5_nh_two_or_more_moe
     estimates:
       denominator: acs5_total
-      # Provisional: the memo asks for a flag "where the CV is high" without a
-      # number; 0.30 is a common use-with-caution line.
-      cv_high: 0.30
+      # Esri's ACS reliability classes: high CV <= 12%, medium 12-40%, low > 40%
+      # (tract_surface.md §9). The CV itself is published, so a user can apply
+      # any other line.
+      reliability:
+        high_max: 0.12
+        medium_max: 0.40
       moe:
         acs5_total: acs5_total_moe
         acs5_hispanic: acs5_hispanic_moe

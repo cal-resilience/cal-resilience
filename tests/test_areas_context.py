@@ -73,16 +73,20 @@ def test_shares_carry_the_census_proportion_moe() -> None:
             "a_m": [50.0, 14.0, 5.0],
         }
     )
-    out = context.add_estimate_columns(f, "t", {"t": "t_m", "a": "a_m"}, cv_high=0.30)
+    out = context.add_estimate_columns(
+        f, "t", {"t": "t_m", "a": "a_m"}, reliability={"high_max": 0.12, "medium_max": 0.40}
+    )
     # p = 0.2; sqrt(50^2 - 0.2^2 * 100^2) / 1000
     assert out.a_share[0] == 0.2
     assert out.a_share_moe[0] == pytest.approx(np.sqrt(50**2 - 0.04 * 100**2) / 1000)
     # p = 1; 5^2 - 1 * 10^2 < 0, so the ratio form: sqrt(5^2 + 10^2) / 100
     assert out.a_share_moe[2] == pytest.approx(np.sqrt(5**2 + 10**2) / 100)
     assert np.isnan(out.a_share[1]) and np.isnan(out.a_share_moe[1])  # no total, no share
-    # CV = (MOE / 1.645) / estimate: a 50/1.645/200 = 0.152, low; t 100/1.645/1000 low
-    assert out.a_cv_high.tolist()[0] is False and out.t_cv_high.tolist()[0] is False
-    assert pd.isna(out.a_cv_high[1])  # a zero estimate has no CV
+    # CV = (MOE / 1.645) / estimate: a 50/1.645/200 = 0.152, t 100/1.645/1000 = 0.061
+    assert out.a_cv[0] == pytest.approx(50 / 1.645 / 200)
+    assert out.a_reliability[0] == "medium" and out.t_reliability[0] == "high"
+    # a zero estimate has no CV, and is classed as such rather than left blank
+    assert np.isnan(out.a_cv[1]) and out.a_reliability[1] == "zero_estimate"
     assert out.columns[:4].tolist() == ["t", "t_m", "a", "a_m"]  # counts unchanged
 
 
@@ -184,3 +188,20 @@ def test_real_lenses_match_2020_tracts_fully(lens_id) -> None:
     tracts = pd.read_parquet(tracts_path, columns=["GEOID"]).GEOID
     f = context.read_lens(lens, path)
     assert context.check_ids(lens, f.index, tracts) == []
+
+
+def test_reliability_classes_follow_the_cv_bounds() -> None:
+    moe = [1.645 * cv * 100 for cv in (0.11, 0.13, 0.39, 0.41)]
+    f = pd.DataFrame(
+        {
+            "t": [100.0] * 5,
+            "t_m": [*moe, 10.0],
+            "a": [*[100.0] * 4, np.nan],
+            "a_m": [*moe, np.nan],
+        }
+    )
+    out = context.add_estimate_columns(
+        f, "t", {"t": "t_m", "a": "a_m"}, reliability={"high_max": 0.12, "medium_max": 0.40}
+    )
+    assert out.a_reliability[:4].tolist() == ["high", "medium", "medium", "low"]
+    assert pd.isna(out.a_reliability[4]) and np.isnan(out.a_cv[4])  # blank estimate, blank class

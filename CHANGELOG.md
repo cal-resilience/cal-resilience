@@ -335,7 +335,9 @@ what they change for a user. The entries after them predate dev#176.
   them unchanged on the 2020 tract GEOID, using the columns named in
   `config/area_context.yaml`, and refuses any ID that is not a 2020 tract (all
   four match fully). ACS counts and MOEs travel unchanged, with each group's
-  share, its MOE and a flag where the coefficient of variation exceeds 0.30. `tract_context.csv` holds the lenses, blank where a
+  share and its MOE, and every estimate's coefficient of variation with a
+  reliability class (high up to 0.12, medium up to 0.40, low above; a zero
+  estimate is `zero_estimate`, not blank). `tract_context.csv` holds the lenses, blank where a
   publisher lists no row; `tract_context_sources.csv` records each lens's
   release, licence and sha256. HPI and CCHVI are not yet joined.
 - **Fixed: a first sha256 record could land in another source.** For a source

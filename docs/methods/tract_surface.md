@@ -296,9 +296,16 @@ wells). The tract result is a **distribution, not a score**:
   - **ACS source:** the Census Bureau's table-based Summary File for B03002
     (one national file, pinned by sha256), not the Data API, so a run needs no
     key and the input is fixed. Counts and MOEs travel unchanged; shares, share
-    MOEs (the Census proportion formula) and `<group>_cv_high` are derived.
-    `cv_high` is 0.30, provisional. At that line most tract estimates for the
-    smaller groups are flagged (e.g. 87% of non-Hispanic Black estimates).
+    MOEs (the Census proportion formula), and each estimate's coefficient of
+    variation `<group>_cv` with a class `<group>_reliability`, are derived.
+  - **Reliability classes (decided 2026-11-24):** high where the CV is at most
+    0.12, medium up to 0.40, low above, following Esri's ACS reliability
+    classes rather than a cutoff of the framework's own. The CV itself is
+    published, so users can apply any other line. A zero estimate has no CV and
+    is classed `zero_estimate`: an ACS zero carries a wide MOE and is no more
+    reliable than a small count. At tract scale most estimates for the smaller
+    groups are low (e.g. 74% of non-Hispanic Black estimates, 97% of AIAN); that
+    is the ACS sample, not the choice of line.
   - **Configuration:** `config/area_context.yaml` names the columns carried.
   - **Blanks:** a tract a publisher does not list is blank, never zero.
     SB 535 lists only designated tracts.
@@ -321,8 +328,8 @@ wells). The tract result is a **distribution, not a score**:
   - **What:** tract counts and shares from the most recent ACS 5-year release on
     2020 tracts (table B03002, Hispanic or Latino origin by race), with the vintage
     recorded.
-  - **Margins of error travel with every estimate,** with a flag where the
-    coefficient of variation is high. Small tracts have wide error bars, and
+  - **Margins of error travel with every estimate,** with its coefficient of
+    variation and a reliability class. Small tracts have wide error bars, and
     dropping the MOE would overstate precision.
   - **Why:** it answers the race critique of CalEnviroScreen with data, not
     commentary, and researchers can examine hazard and composition together

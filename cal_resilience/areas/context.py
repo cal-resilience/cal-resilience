@@ -10,8 +10,8 @@ vintage needs a crosswalk, which this module does not do. No lens is preferred,
 combined with a hazard, used as a weight or used to rank.
 
 The one derived step is for survey estimates (ACS, :func:`add_estimate_columns`):
-each group's share of the total with its margin of error, and a flag where an
-estimate's coefficient of variation is high. The counts themselves are unchanged.
+each group's share of the total with its margin of error, and each estimate's
+coefficient of variation with a reliability class. The counts themselves are unchanged.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ class Lens:
 
     @property
     def estimates(self) -> Mapping | None:
-        """``{denominator, cv_high, moe: {estimate column: its MOE column}}``."""
+        """``{denominator, reliability, moe: {estimate column: its MOE column}}``."""
         return self.extra.get("estimates")
 
     @property
@@ -66,7 +66,7 @@ class Lens:
         groups = [c for c in e["moe"] if c != e["denominator"]]
         return [
             *(c for g in groups for c in (f"{g}_share", f"{g}_share_moe")),
-            *(f"{c}_cv_high" for c in e["moe"]),
+            *(c for est in e["moe"] for c in (f"{est}_cv", f"{est}_reliability")),
         ]
 
     @property
@@ -145,15 +145,23 @@ def read_lens(lens: Lens, path: Path | None = None) -> pd.DataFrame:
 
 
 def add_estimate_columns(
-    frame: pd.DataFrame, denominator: str, moe: Mapping[str, str], cv_high: float
+    frame: pd.DataFrame,
+    denominator: str,
+    moe: Mapping[str, str],
+    reliability: Mapping[str, float],
 ) -> pd.DataFrame:
-    """Shares of ``denominator`` with their MOEs, and coefficient-of-variation flags.
+    """Shares of ``denominator`` with their MOEs, and each estimate's CV and reliability.
 
     The share MOE is the Census Bureau's formula for a proportion (ACS General
     Handbook, ch. 8): ``sqrt(MOE_x**2 - p**2 * MOE_y**2) / y``, with ``+`` in place
     of ``-`` where the term under the root is negative. A share is blank where
-    the total is zero. ``<estimate>_cv_high`` is true where ``(MOE / 1.645) /
-    estimate`` exceeds ``cv_high``, and blank where the estimate is zero (no CV).
+    the total is zero.
+
+    ``<estimate>_cv`` is ``(MOE / 1.645) / estimate``. ``<estimate>_reliability``
+    is ``high`` up to ``reliability["high_max"]``, ``medium`` up to
+    ``reliability["medium_max"]`` and ``low`` above it. A zero estimate has no
+    CV and is ``zero_estimate``: its MOE is still wide, so it is not a reliable
+    zero. Both are blank where the estimate itself is blank.
     """
     out = frame.copy()
     y, my = out[denominator].astype(float), out[moe[denominator]].astype(float)
@@ -169,7 +177,17 @@ def add_estimate_columns(
     for est, m in moe.items():
         x, mx = out[est].astype(float), out[m].astype(float)
         cv = (mx / ACS_Z90) / x.where(x > 0)
-        out[f"{est}_cv_high"] = (cv > cv_high).astype("boolean").mask(cv.isna())
+        cls = pd.Series(
+            np.select(
+                [x.isna(), x == 0, cv <= reliability["high_max"], cv <= reliability["medium_max"]],
+                [None, "zero_estimate", "high", "medium"],
+                default="low",
+            ),
+            index=out.index,
+            dtype="string",
+        )
+        out[f"{est}_cv"] = cv
+        out[f"{est}_reliability"] = cls
     return out
 
 
