@@ -815,3 +815,62 @@ sources:
     # historical fields (#247) and to measure the FAO-56 10 m -> 2 m wind
     # adjustment, which POWER can do because it publishes both WS10M and WS2M.
     scoring_eligible: false
+
+  # --- Tract vulnerability context (docs/methods/tract_surface.md §9; proposal
+  # 0012 PR 9). Joined unchanged on the 2020 tract GEOID by
+  # cal_resilience/areas/context.py; config/area_context.yaml names the columns
+  # carried. Never combined with a hazard, never re-derived.
+  oehha_calenviroscreen_5:
+    name: "CalEnviroScreen 5.0 results (OEHHA), 2020 census tracts"
+    url: "https://data.ca.gov/dataset/calenviroscreen-5-0"
+    vintage: "2026-07-01"
+    citation: >
+      Office of Environmental Health Hazard Assessment (2026). CalEnviroScreen
+      5.0. California Environmental Protection Agency, released July 2026.
+    download:
+      files:
+        - url: "https://publish.data.ca.gov/dataset/72b28c84-ceac-4886-9f71-d422470d2223/resource/c4e277e0-cf23-4a8f-b07e-c8544c5d3d2b/download/calenviroscreen50_070126.csv"
+          target: "data/interim/area_context/calenviroscreen50_070126.csv"
+          sha256: "3abb90971997cc151afe8c0ba46a01f544d1f8aaf4bc8b5d1f72c6d46007a296"
+
+  calepa_sb535_dac_2026:
+    name: "SB 535 disadvantaged communities, 2026 designation (CalEPA), census tracts"
+    url: "https://calepa.ca.gov/programs/dac2026/"
+    vintage: "2026-09"
+    citation: >
+      California Environmental Protection Agency (2026). Final Designation of
+      Disadvantaged Communities Pursuant to Senate Bill 535, 2026.
+    # Tribal-land designations are on separate sheets of the XLSX with no
+    # tract ID; only the tract list is joined.
+    download:
+      files:
+        - url: "https://publish.data.ca.gov/dataset/03cb4406-8160-4027-a4c8-983abbb16406/resource/243c2542-593e-4d75-8ce1-f719b6ee167c/download/sb535_dac_census_tracts_2026.csv"
+          target: "data/interim/area_context/sb535_dac_census_tracts_2026.csv"
+          sha256: "0387c082fa0cf624aa6fa062da602f46ae009b1b25d366b71d87c26f4bfd4a64"
+
+  cdc_svi_2022:
+    name: "CDC/ATSDR Social Vulnerability Index 2022, California census tracts"
+    url: "https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html"
+    vintage: 2022
+    citation: >
+      Centers for Disease Control and Prevention / Agency for Toxic Substances
+      and Disease Registry / Geospatial Research, Analysis, and Services
+      Program. CDC/ATSDR Social Vulnerability Index 2022 Database California.
+    download:
+      files:
+        - url: "https://svi.cdc.gov/Documents/Data/2022/csv/states/California.csv"
+          target: "data/interim/area_context/svi_2022_california.csv"
+          sha256: "9dacb6fdaef432e9f8d81a1083a6db44b98e8ab1d3c1bf68d7aadd62b9f0578a"
+
+  census_acs5_2024_b03002:
+    name: "ACS 2020-2024 5-year, table B03002 (Hispanic or Latino origin by race), all US geographies"
+    url: "https://www.census.gov/programs-surveys/acs/data/summary-file.html"
+    vintage: 2024
+    citation: >
+      U.S. Census Bureau. American Community Survey 2020-2024 5-Year Estimates,
+      Table B03002, table-based Summary File.
+    download:
+      files:
+        - url: "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b03002.dat"
+          target: "data/interim/area_context/acsdt5y2024-b03002.dat"
+          sha256: "ef1a9310905393bf477820de8edb2935c1e9bdb356be65b5ee5fb6fceda911c1"
