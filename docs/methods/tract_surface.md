@@ -318,6 +318,28 @@ wells). The tract result is a **distribution, not a score**:
 - **Joined unchanged on the 2020 GEOID:** CalEnviroScreen 5.0 (OEHHA, 2026), the
   2026 SB 535 designation (CalEPA), and CDC SVI 2022. Each source's release date,
   tract vintage, licence and checksum are recorded.
+  - **PR 9 versions:** CalEnviroScreen 5.0 final (2026-07-01), SB 535 2026 final
+    (September 2026), SVI 2022 and ACS 2020-2024 5-year B03002. All four are on
+    2020 tracts, and every ID each lists is a 2020 tract.
+  - **ACS source:** the Census Bureau's table-based Summary File for B03002
+    (one national file, pinned by sha256), not the Data API, so a run needs no
+    key and the input is fixed. Counts and MOEs travel unchanged; shares, share
+    MOEs (the Census proportion formula), and each estimate's coefficient of
+    variation `<group>_cv` with a class `<group>_reliability`, are derived.
+  - **Reliability classes (decided 2026-11-24):** high where the CV is at most
+    0.12, medium up to 0.40, low above, following Esri's ACS reliability
+    classes rather than a cutoff of the framework's own. The CV itself is
+    published, so users can apply any other line. A zero estimate has no CV and
+    is classed `zero_estimate`: an ACS zero carries a wide MOE and is no more
+    reliable than a small count. At tract scale most estimates for the smaller
+    groups are low (e.g. 74% of non-Hispanic Black estimates, 97% of AIAN); that
+    is the ACS sample, not the choice of line.
+  - **Configuration:** `config/area_context.yaml` names the columns carried.
+  - **Blanks:** a tract a publisher does not list is blank, never zero.
+    SB 535 lists only designated tracts.
+  - **Not yet joined:**
+    - HPI 3.0's terms ask for written consent before redistribution;
+    - CCHVI is published through an application, with no direct file.
 - **Lenses on 2010 tracts** (HPI and CCHVI, to be verified) take a crosswalk
   through the Census 2020-2010 relationship file, using block population. The
   dominant source tract's values are carried with a `crosswalk_quality` flag,
@@ -334,8 +356,8 @@ wells). The tract result is a **distribution, not a score**:
   - **What:** tract counts and shares from the most recent ACS 5-year release on
     2020 tracts (table B03002, Hispanic or Latino origin by race), with the vintage
     recorded.
-  - **Margins of error travel with every estimate,** with a flag where the
-    coefficient of variation is high. Small tracts have wide error bars, and
+  - **Margins of error travel with every estimate,** with its coefficient of
+    variation and a reliability class. Small tracts have wide error bars, and
     dropping the MOE would overstate precision.
   - **Why:** it answers the race critique of CalEnviroScreen with data, not
     commentary, and researchers can examine hazard and composition together
