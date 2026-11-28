@@ -382,6 +382,12 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **Weather library: a resumed step 8 run keeps the CSV rows of earlier
+  files.** `run(resume=True)` rewrote `comparison_metadata.csv` and
+  `summary_statistics.csv` from the resumed requests only, so a retry of one
+  failed EPW left one row in each. A resume now keeps the existing rows for
+  files it does not write and replaces the CSVs atomically.
+
 - **Weather-library memos: how the WRF data is bias-adjusted (#49).**
   `tmy_methodology.md` and `weather_library_methodology.md` described the WRF
   bias adjustment as post-processing of the output against PRISM and Livneh.

@@ -404,7 +404,8 @@ class WeatherLibraryPipeline:
             When True (default) the run finishes by writing
             ``comparison_metadata.csv`` and ``summary_statistics.csv``
             under ``output_root``. Tests can disable this to keep
-            the temp tree minimal.
+            the temp tree minimal. On a resume the rows for files this
+            run did not write are kept from the existing CSVs.
         resume
             When True, requests whose ``output_path`` already exists
             and is at least 1 KB are skipped. Use this for step 8
@@ -482,8 +483,8 @@ class WeatherLibraryPipeline:
                 )
 
         if write_summary_csvs and report.results:
-            report.metadata_csv_path = self._write_metadata_csv(report.results)
-            report.summary_csv_path = self._write_summary_csv(report.results)
+            report.metadata_csv_path = self._write_metadata_csv(report.results, merge=resume)
+            report.summary_csv_path = self._write_summary_csv(report.results, merge=resume)
 
         log.info(
             "EPW pipeline done: %d ok, %d failed",
@@ -884,6 +885,7 @@ class WeatherLibraryPipeline:
     def _write_metadata_csv(
         self,
         results: list[EPWGenerationResult],
+        merge: bool = False,
     ) -> Path:
         path = self.output_root / "comparison_metadata.csv"
         self.output_root.mkdir(parents=True, exist_ok=True)
@@ -948,158 +950,193 @@ class WeatherLibraryPipeline:
                 _num(result.wrf_cell_elevation_m, 1),
             ]
 
-        with path.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(site_header + tail_header)
-            for result in results:
-                request = result.request
-                zone = self._resolve_zone_for_request(request)
-                prefix = _site_prefix(zone, result)
-                writer.writerow(
+        rows: list[list] = []
+        for result in results:
+            request = result.request
+            zone = self._resolve_zone_for_request(request)
+            prefix = _site_prefix(zone, result)
+            rows.append(
+                [
+                    *prefix,
+                    request.horizon_label,
+                    request.period_start,
+                    request.period_end,
+                    request.scenario or "",
+                    result.output_path.name,
+                    ";".join(result.simulations_used),
+                    result.ensemble_aggregation,
+                    result.cal_resilience_version,
+                    result.climakitae_version,
+                    result.generated_at,
+                    result.wall_clock_seconds,
+                    result.file_size_bytes,
+                ]
+            )
+            # One row per per-model EPW alongside the headline row.
+            # Per-model rows reuse the headline's zone / request /
+            # version / timestamp metadata; the per-row deltas are
+            # the single contributing simulation id, the
+            # ``per_model`` aggregation tag, and the per-file size.
+            for per_model_path, sim_id in zip(
+                result.per_model_paths,
+                result.per_model_simulations,
+                strict=True,
+            ):
+                try:
+                    per_model_size = per_model_path.stat().st_size
+                except FileNotFoundError:
+                    per_model_size = 0
+                rows.append(
                     [
                         *prefix,
                         request.horizon_label,
                         request.period_start,
                         request.period_end,
                         request.scenario or "",
-                        result.output_path.name,
-                        ";".join(result.simulations_used),
-                        result.ensemble_aggregation,
+                        per_model_path.name,
+                        sim_id,
+                        "per_model",
                         result.cal_resilience_version,
                         result.climakitae_version,
                         result.generated_at,
-                        result.wall_clock_seconds,
-                        result.file_size_bytes,
+                        "",  # wall_clock is captured at the aggregate level only
+                        per_model_size,
                     ]
                 )
-                # One row per per-model EPW alongside the headline row.
-                # Per-model rows reuse the headline's zone / request /
-                # version / timestamp metadata; the per-row deltas are
-                # the single contributing simulation id, the
-                # ``per_model`` aggregation tag, and the per-file size.
-                for per_model_path, sim_id in zip(
-                    result.per_model_paths,
-                    result.per_model_simulations,
+            # One row per percentile-bracket EPW. The simulations_used
+            # column carries the full contributing ensemble (the
+            # bracket aggregation reduced the same per-sim TMYs as
+            # the median); the aggregation tag distinguishes the
+            # percentile (e.g. "p17", "p83" for the primary bracket
+            # or "p5", "p95" for the overlay). Primary and overlay
+            # rows share the same shape; iterating both lets the
+            # CSV stay flat with one row per percentile EPW.
+            bracket_rows = list(
+                zip(
+                    result.bracket_paths,
+                    result.bracket_percentiles,
                     strict=True,
-                ):
-                    try:
-                        per_model_size = per_model_path.stat().st_size
-                    except FileNotFoundError:
-                        per_model_size = 0
-                    writer.writerow(
-                        [
-                            *prefix,
-                            request.horizon_label,
-                            request.period_start,
-                            request.period_end,
-                            request.scenario or "",
-                            per_model_path.name,
-                            sim_id,
-                            "per_model",
-                            result.cal_resilience_version,
-                            result.climakitae_version,
-                            result.generated_at,
-                            "",  # wall_clock is captured at the aggregate level only
-                            per_model_size,
-                        ]
-                    )
-                # One row per percentile-bracket EPW. The simulations_used
-                # column carries the full contributing ensemble (the
-                # bracket aggregation reduced the same per-sim TMYs as
-                # the median); the aggregation tag distinguishes the
-                # percentile (e.g. "p17", "p83" for the primary bracket
-                # or "p5", "p95" for the overlay). Primary and overlay
-                # rows share the same shape; iterating both lets the
-                # CSV stay flat with one row per percentile EPW.
-                bracket_rows = list(
-                    zip(
-                        result.bracket_paths,
-                        result.bracket_percentiles,
-                        strict=True,
-                    )
-                ) + list(
-                    zip(
-                        result.overlay_paths,
-                        result.overlay_percentiles,
-                        strict=True,
-                    )
                 )
-                for bracket_path, percentile in bracket_rows:
-                    try:
-                        bracket_size = bracket_path.stat().st_size
-                    except FileNotFoundError:
-                        bracket_size = 0
-                    writer.writerow(
-                        [
-                            *prefix,
-                            request.horizon_label,
-                            request.period_start,
-                            request.period_end,
-                            request.scenario or "",
-                            bracket_path.name,
-                            ";".join(result.simulations_used),
-                            f"p{percentile}",
-                            result.cal_resilience_version,
-                            result.climakitae_version,
-                            result.generated_at,
-                            "",
-                            bracket_size,
-                        ]
-                    )
+            ) + list(
+                zip(
+                    result.overlay_paths,
+                    result.overlay_percentiles,
+                    strict=True,
+                )
+            )
+            for bracket_path, percentile in bracket_rows:
+                try:
+                    bracket_size = bracket_path.stat().st_size
+                except FileNotFoundError:
+                    bracket_size = 0
+                rows.append(
+                    [
+                        *prefix,
+                        request.horizon_label,
+                        request.period_start,
+                        request.period_end,
+                        request.scenario or "",
+                        bracket_path.name,
+                        ";".join(result.simulations_used),
+                        f"p{percentile}",
+                        result.cal_resilience_version,
+                        result.climakitae_version,
+                        result.generated_at,
+                        "",
+                        bracket_size,
+                    ]
+                )
+        header = site_header + tail_header
+        key_columns = (header.index("scenario"), header.index("output_filename"))
+        kept = _write_csv_rows(path, header, rows, key_columns, merge)
         n_per_model = sum(len(r.per_model_paths) for r in results)
         n_bracket = sum(len(r.bracket_paths) + len(r.overlay_paths) for r in results)
         log.info(
-            "wrote %s (%d headline + %d per-model + %d bracket rows)",
+            "wrote %s (%d headline + %d per-model + %d bracket rows, %d kept from before)",
             path,
             len(results),
             n_per_model,
             n_bracket,
+            kept,
         )
         return path
 
     def _write_summary_csv(
         self,
         results: list[EPWGenerationResult],
+        merge: bool = False,
     ) -> Path:
         """Annual TMY summary stats for QA. Reads each EPW back and aggregates."""
         path = self.output_root / "summary_statistics.csv"
         self.output_root.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(
+        header = [
+            "zone_label",
+            "city_name",
+            "horizon_label",
+            "scenario",
+            "annual_mean_temp_C",
+            "annual_min_temp_C",
+            "annual_max_temp_C",
+            "annual_mean_rh_pct",
+            "annual_mean_wind_speed_ms",
+            "annual_total_ghi_Whm2",
+        ]
+        rows: list[list] = []
+        for result in results:
+            stats = _epw_annual_stats(result.output_path)
+            request = result.request
+            zone = self._resolve_zone_for_request(request)
+            rows.append(
                 [
-                    "zone_label",
-                    "city_name",
-                    "horizon_label",
-                    "scenario",
-                    "annual_mean_temp_C",
-                    "annual_min_temp_C",
-                    "annual_max_temp_C",
-                    "annual_mean_rh_pct",
-                    "annual_mean_wind_speed_ms",
-                    "annual_total_ghi_Whm2",
+                    zone.zone_label,
+                    zone.city_name,
+                    request.horizon_label,
+                    request.scenario or "Historical Climate",
+                    f"{stats['mean_temp']:.2f}",
+                    f"{stats['min_temp']:.2f}",
+                    f"{stats['max_temp']:.2f}",
+                    f"{stats['mean_rh']:.1f}",
+                    f"{stats['mean_wind']:.2f}",
+                    f"{stats['total_ghi']:.0f}",
                 ]
             )
-            for result in results:
-                stats = _epw_annual_stats(result.output_path)
-                request = result.request
-                zone = self._resolve_zone_for_request(request)
-                writer.writerow(
-                    [
-                        zone.zone_label,
-                        zone.city_name,
-                        request.horizon_label,
-                        request.scenario or "Historical Climate",
-                        f"{stats['mean_temp']:.2f}",
-                        f"{stats['min_temp']:.2f}",
-                        f"{stats['max_temp']:.2f}",
-                        f"{stats['mean_rh']:.1f}",
-                        f"{stats['mean_wind']:.2f}",
-                        f"{stats['total_ghi']:.0f}",
-                    ]
-                )
+        _write_csv_rows(path, header, rows, (0, 1, 2, 3), merge)
         log.info("wrote %s (%d rows)", path, len(results))
         return path
+
+
+def _write_csv_rows(
+    path: Path,
+    header: list[str],
+    rows: list[list],
+    key_columns: tuple[int, ...],
+    merge: bool,
+) -> int:
+    """Write ``header`` and ``rows`` to ``path``; return the rows kept from before.
+
+    With ``merge`` (a resume), rows already in ``path`` stay unless this run
+    wrote a row with the same key, so a resume that regenerates a few files
+    does not drop the rows for the rest. The file is replaced atomically.
+    """
+    kept: list[list[str]] = []
+    if merge and path.exists():
+        with path.open(encoding="utf-8", newline="") as f:
+            existing = list(csv.reader(f))
+        if existing and existing[0] == header:
+            new_keys = {tuple(str(row[i]) for i in key_columns) for row in rows}
+            kept = [
+                row for row in existing[1:] if tuple(row[i] for i in key_columns) not in new_keys
+            ]
+        else:
+            log.warning("%s has a different header; rewriting it with this run's rows only", path)
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(kept)
+        writer.writerows(rows)
+    tmp.replace(path)
+    return len(kept)
 
 
 def _epw_annual_stats(epw_path: Path) -> dict[str, float]:
