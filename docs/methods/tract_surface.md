@@ -289,13 +289,41 @@ A tract is served by several utilities, or by none (self-supplied, domestic
 wells). The tract result is a **distribution, not a score**:
 - each block is assigned to the water-utility service area (SABL) containing it,
   preferring the most specific of any overlapping areas, or to "no service area";
+  - **Tiers, as for a building:** the block's representative point is placed
+    with the facility tiers in the facility order. That is a SABL area containing
+    the point, then the nearest SABL area within the building cap (500 m), then a
+    DWR i07 small system containing the point.
+  - **Overlaps:** a potable area beats a recycled-water or zero-population
+    boundary, as for a building. After that the smallest area wins, tie-broken
+    by PWSID.
+  - **Difference from buildings:** a building takes the first potable area its
+    spatial index returns. Where potable areas overlap, a block and a building
+    at the same point can therefore name different utilities. The PR 8 slice
+    reports how often.
 - each utility is assessed once, with the building method;
+  - `assess_utility` is the facility path after the point lookup, so every
+    building on a utility gets that utility's outcome.
 - the tract reports the **share of its population** by utility outcome (high /
   medium / low) and by not-assessed group
   (`water_supply/na_reasons.py::NA_GROUPS`);
+  - **Per horizon,** with area shares alongside.
+  - **Two further classes:** `no_service_area`, split out of
+    `no_reliable_match`, is mostly self-supplied homes and domestic wells.
+    `unscored` is a mapped utility whose model returned no value.
 - a population-weighted expected deficit is reported only where the assessed
   share of the population exceeds a floor, because averaging a runoff deficit
   with SGMA groundwater bands is not meaningful.
+  - **Who it covers:** only the residents of utilities scored on the runoff
+    deficit (B2).
+  - **How it is computed:** averaged per GCM over the GCMs every contributing
+    utility carries, then the 17/50/83 bracket is taken over GCMs.
+  - **The floor:** those residents must be at least 0.5 of the tract, the
+    Pattern A coverage floor.
+- **Outputs:**
+  - `tract_water_supply.csv` holds the shares;
+  - `tract_water_supply_values.csv` holds the assessed, surface and groundwater
+    shares of residents, the deficit, and the largest utility;
+  - `water_utilities.csv` has one row per utility and horizon.
 
 ## 9. Vulnerability context
 

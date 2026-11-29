@@ -328,6 +328,22 @@ what they change for a user. The entries after them predate dev#176.
   its spread per tract; `tract_shares.csv` adds the share in each building
   band. Reported, never scored. Statewide: tract `pgauh` 0.10-1.50 g (median
   0.74 g); 32.1 M residents at 0.40 g or more, 7.5 M at 0.10-0.40 g.
+- **Water supply per tract (proposal 0012 PR 8).** `areas/water.py` assigns
+  each 2020 census block to a water system: the SABL area containing its
+  representative point (potable first, then the smallest area), else the
+  nearest potable SABL area within 500 m, else a DWR i07 small-system area,
+  else `no_service_area`. Each utility is assessed once by the building method
+  (`WaterSupplyDroughtHazard.assess_utility`); `tract_water_supply.csv` holds
+  each tract's resident share in every class, and
+  `tract_water_supply_values.csv` the B2 deficit (17/50/83) where at least half
+  the tract is on surface-scored supply. `water_utilities.csv` lists every
+  utility with its residents. Sacramento County: all 1,585,055 residents
+  placed; 750,561 `high` and 29,255 `medium` (groundwater band), 595,314 `low`
+  (surface B2), 191,154 not assessed and 18,771 in no service area. The 13
+  utilities also in run 017 take the same class there. Where SABL areas
+  overlap, a building's lookup can take a different system than the block
+  rule (2.0% of Sacramento residents, mostly a large jurisdictional polygon);
+  building results are unchanged.
 - **Tract validation V11: the store against Cal-Adapt's county files.**
   `areas/county_xcheck.py` compares the gathered store's monthly means, cell by
   cell, with Cal-Adapt's published `loca2-county` files (the same LOCA2 grid cut
@@ -388,6 +404,12 @@ what they change for a user. The entries after them predate dev#176.
   right (+3.6%), and the bias comes from warm, high-solar and dry LOCA2 inputs.
 
 ### Fixed
+
+- **Weather library: a resumed step 8 run keeps the CSV rows of earlier
+  files.** `run(resume=True)` rewrote `comparison_metadata.csv` and
+  `summary_statistics.csv` from the resumed requests only, so a retry of one
+  failed EPW left one row in each. A resume now keeps the existing rows for
+  files it does not write and replaces the CSVs atomically.
 
 - **Weather-library memos: how the WRF data is bias-adjusted (#49).**
   `tmy_methodology.md` and `weather_library_methodology.md` described the WRF

@@ -675,6 +675,65 @@ def test_pipeline_run_resume_no_completed_runs_all(tmp_path: Path) -> None:
     assert len(bridge_stub.calls) == 12
 
 
+def test_pipeline_run_resume_keeps_the_csv_rows_of_earlier_files(tmp_path: Path) -> None:
+    """A resume that regenerates one EPW keeps the CSV rows for the rest.
+
+    Step 8 on EC2 lost one request to a network error; the resume wrote it
+    and rewrote both CSVs with that one row, dropping the other 206.
+    """
+
+    def _pipeline() -> WeatherLibraryPipeline:
+        return WeatherLibraryPipeline(
+            output_root=tmp_path,
+            cal_resilience_version="0.1.0",
+            climakitae_version="1.5.2",
+            tmy_generator=_StubTMYGenerator(),
+            bridge_tmy_generator=_StubBridgeTMYGenerator(),
+        )
+
+    first = _pipeline().run()
+    metadata_before = pd.read_csv(first.metadata_csv_path, keep_default_na=False)
+    summary_before = pd.read_csv(first.summary_csv_path, keep_default_na=False)
+    lost = first.results[10].request.output_path
+    lost.unlink()
+
+    resumed = _pipeline().run(resume=True)
+    assert len(resumed.results) == 1
+
+    metadata = pd.read_csv(resumed.metadata_csv_path, keep_default_na=False)
+    summary = pd.read_csv(resumed.summary_csv_path, keep_default_na=False)
+    assert len(metadata) == 207
+    assert len(summary) == 207
+    assert metadata["output_filename"].tolist().count(lost.name) == 1
+    regenerated = metadata["generated_at"] == resumed.results[0].generated_at
+    assert regenerated.sum() == 1
+    key = ["scenario", "output_filename"]
+    assert metadata.sort_values(key)[key].values.tolist() == (
+        metadata_before.sort_values(key)[key].values.tolist()
+    )
+    assert sorted(map(tuple, summary.iloc[:, :4].values.tolist())) == sorted(
+        map(tuple, summary_before.iloc[:, :4].values.tolist())
+    )
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_pipeline_run_without_resume_rewrites_the_csvs(tmp_path: Path) -> None:
+    """Without resume the CSVs describe only this run's files, as before."""
+    from cal_resilience.weather_library import default_v0_1_requests
+
+    requests = default_v0_1_requests(tmp_path)
+    for subset in (requests[:5], requests[:2]):
+        report = WeatherLibraryPipeline(
+            output_root=tmp_path,
+            cal_resilience_version="0.1.0",
+            climakitae_version="1.5.2",
+            tmy_generator=_StubTMYGenerator(),
+            bridge_tmy_generator=_StubBridgeTMYGenerator(),
+        ).run(subset)
+    assert len(pd.read_csv(report.metadata_csv_path)) == 2
+    assert len(pd.read_csv(report.summary_csv_path)) == 2
+
+
 def test_cli_weather_status_runs_cleanly(tmp_path: Path) -> None:
     """`cal-resilience weather status` doesn't blow up and prints
     per-subdirectory coverage. Empty output dir => all 207 missing."""

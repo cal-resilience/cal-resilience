@@ -285,12 +285,35 @@ class WaterSupplyDroughtHazard(HazardAssessor):
     ) -> HazardResult:
         if not facility.has_coordinates:
             raise ValueError(f"facility {facility.bldg_id!r} has no coordinates; geocode first")
+        sabl, mapping, reason = self._resolve_with_reason(facility)
+        return self._assess_resolved(facility.bldg_id, sabl, mapping, reason, horizons)
+
+    def assess_utility(
+        self, sabl: object, horizons: list[HorizonDefinition], subject_id: str | None = None
+    ) -> HazardResult:
+        """Assess the utility behind a service-area match, with no facility.
+
+        ``sabl`` is a :class:`SablFeature` (from SABL or the i07 fallback). Every
+        step after the point lookup is the facility path's, so a facility's
+        result equals ``assess_utility`` on its own match; the tract surface
+        assesses each utility once this way (``areas/water.py``). The result is
+        keyed by ``subject_id``, the PWSID when not given.
+        """
+        mapping, reason = self._map(sabl)
+        return self._assess_resolved(subject_id or sabl.pwsid, sabl, mapping, reason, horizons)
+
+    def _assess_resolved(
+        self,
+        subject_id: str,
+        sabl: object | None,
+        mapping: SourceMapping | None,
+        reason: tuple[str, str] | None,
+        horizons: list[HorizonDefinition],
+    ) -> HazardResult:
         if not horizons:
             raise ValueError("at least one horizon is required")
-
-        sabl, mapping, reason = self._resolve_with_reason(facility)
         if reason is not None:
-            return self._degraded(facility, reason, sabl)
+            return self._degraded(subject_id, reason, sabl)
 
         # Groundwater-primary: no modelled surface basin, but the utility draws
         # groundwater. Score on the SGMA sustainability band (Pattern-B) rather
@@ -298,7 +321,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         # utilities are groundwater-dominant). The two indicators are mutually
         # exclusive as the *headline* — never blended (Q9.6).
         if not mapping.modelled_sources:
-            return self._assess_groundwater_primary(facility, mapping, sabl, horizons)
+            return self._assess_groundwater_primary(subject_id, mapping, sabl, horizons)
 
         indicator_results: list[IndicatorResult] = []
         scores: dict[str, dict[str, ScoreLevel]] = {
@@ -439,7 +462,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         )
         return HazardResult(
             hazard_id=self.hazard_id,
-            facility_bldg_id=facility.bldg_id,
+            facility_bldg_id=subject_id,
             current_score=scores["p50"][current_id],
             service_life_score=scores["p50"][service_id],
             indicator_results=indicator_results,
@@ -489,18 +512,22 @@ class WaterSupplyDroughtHazard(HazardAssessor):
                     "(new construction / unincorporated / below i07 coverage)",
                 ),
             )
+        mapping, reason = self._map(sabl)
+        return sabl, mapping, reason
+
+    def _map(self, sabl: object) -> tuple[SourceMapping | None, tuple[str, str] | None]:
+        """The curated source mix for a matched utility, or why it has none."""
         mapping = self._sources.lookup(sabl.pwsid)
         if mapping is None:
             code, note = na_reasons.classify_uncurated(sabl.pwsid, sabl)
             detail = f"PWSID {sabl.pwsid} not in water_supply_sources.yaml (R3 #93)"
             if note:
                 detail += f"; {note}"
-            return sabl, None, (code, detail)
+            return None, (code, detail)
         # Assessable if there is modelled surface (B2) OR groundwater (SGMA
         # primary). Only truly-unassessable (imports-only) supply is degraded.
         if not mapping.modelled_sources and not mapping.groundwater_sources:
             return (
-                sabl,
                 mapping,
                 (
                     na_reasons.classify_unassessed_mix(
@@ -510,7 +537,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
                     f"(unassessed_fraction={mapping.unassessed_fraction:.2f})",
                 ),
             )
-        return sabl, mapping, None
+        return mapping, None
 
     # ------------------------------------------------------------------ #
     # Indicator computation
@@ -1068,17 +1095,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         feat = src.find_small_system(lat, lon)
         if feat is None:
             return None
-        from cal_resilience.data_sources._swrcb_sabl import SablFeature
-
-        return SablFeature(
-            pwsid=feat.pwsid,
-            water_system_name=feat.water_system_name,
-            owner_type=None,
-            boundary_type=None,
-            verified_status=None,  # i07 is a fallback tier, not SABL-verified
-            county=feat.county,
-            matched_by="i07" if feat.matched_by == "contains" else "i07_nearest",
-        )
+        return small_system_as_sabl(feat)
 
     def _future_recharge(self, lat: float, lon: float, horizon: HorizonDefinition) -> dict:
         """Future-recharge climate proxy at a utility's service-area centroid:
@@ -1220,7 +1237,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
 
     def _assess_groundwater_primary(
         self,
-        facility: Facility,
+        subject_id: str,
         mapping: SourceMapping,
         sabl: object,
         horizons: list[HorizonDefinition],
@@ -1246,7 +1263,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         largest_other = max((s.share for s in mapping.unassessed_sources), default=0.0)
         if gw_frac < largest_other:
             return self._degraded(
-                facility,
+                subject_id,
                 (
                     "groundwater_minority",
                     f"under-assessed: no modelled surface basin and groundwater "
@@ -1261,7 +1278,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         band: ScoreLevel = "NA" if gw_block is None else gw_block["groundwater_band"]
         if gw_block is None or band == "NA":
             return self._degraded(
-                facility,
+                subject_id,
                 (
                     "no_b118_basin",
                     f"groundwater-dependent supply for {mapping.utility_name} but its "
@@ -1305,7 +1322,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         caveat = mapping.source_mix_caveat or ""
         return HazardResult(
             hazard_id=self.hazard_id,
-            facility_bldg_id=facility.bldg_id,
+            facility_bldg_id=subject_id,
             current_score=band,
             service_life_score=band,
             indicator_results=indicator_results,
@@ -1398,7 +1415,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         return replace(result, indicator_results=indicators, metadata=metadata)
 
     def _degraded(
-        self, facility: Facility, reason: tuple[str, str], sabl: object | None = None
+        self, subject_id: str, reason: tuple[str, str], sabl: object | None = None
     ) -> HazardResult:
         """A resolvable-but-unscoreable facility: NA scores + the reason.
 
@@ -1435,7 +1452,7 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             )
         return HazardResult(
             hazard_id=self.hazard_id,
-            facility_bldg_id=facility.bldg_id,
+            facility_bldg_id=subject_id,
             current_score="NA",
             service_life_score="NA",
             indicator_results=[],
@@ -1443,6 +1460,22 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             notes=f"Water-supply drought not assessed: {detail}.",
             metadata=metadata,
         )
+
+
+def small_system_as_sabl(feat: object) -> object:
+    """An i07 small-system match as a :class:`SablFeature`, so the provenance
+    path is the same for both tiers. Not SABL-verified by construction."""
+    from cal_resilience.data_sources._swrcb_sabl import SablFeature
+
+    return SablFeature(
+        pwsid=feat.pwsid,
+        water_system_name=feat.water_system_name,
+        owner_type=None,
+        boundary_type=None,
+        verified_status=None,  # i07 is a fallback tier, not SABL-verified
+        county=feat.county,
+        matched_by="i07" if feat.matched_by == "contains" else "i07_nearest",
+    )
 
 
 _ENSEMBLE_DIMS = ("simulation", "sim", "gcm")
