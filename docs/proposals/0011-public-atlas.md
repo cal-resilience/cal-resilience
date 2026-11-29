@@ -22,8 +22,9 @@ The map grows out of a dashboard prototype already built against run 014
 (dev#347). The per-building page is new. It is the unit a facility manager, a LEED
 project team or a journalist will actually open.
 
-**Nothing in this proposal is published before DGS, the SPI publisher, has had
-notice and three weeks to name sites to withhold** (see the gate below).
+**No per-building output in this proposal is published before DGS, the SPI
+publisher, has had notice and three weeks to name sites to withhold** (see the
+gate below).
 
 ## Motivation
 
@@ -89,14 +90,14 @@ imply a combined score, which the framework does not compute.
 - Every page carries the run id, the dataset DOI and the framework commit. A
   screenshot of one page must stand on its own.
 
-## Gate: notice to the SPI publisher before anything is public
+## Gate: notice to the SPI publisher before per-building results are public
 
 A **published hazard profile per building** is a new combination of public
 data. For some agencies it may not be appropriate at building level:
 correctional facilities, state hospitals, the Military Department, CHP and
 similar sites. A Zenodo record cannot be withdrawn once published.
 
-Before launch:
+Before any per-building output is published:
 
 1. **Notify DGS,** the SPI publisher, with the dataset, the methods and what
    will be published where, and allow **three weeks** to:
@@ -113,11 +114,16 @@ Before launch:
 4. **Record** in this proposal and in the release's run memo when notice was
    given, and which agencies or structure types were withheld or aggregated.
 
-The same gate covers the **statewide dataset release** (the GitHub Release made
-public at the M2 flip, and the Zenodo DOI). It publishes the same per-building
-profiles in bulk.
+The same gate covers the per-building **statewide dataset release** (the GitHub
+Release and the Zenodo DOI). It publishes the same per-building profiles in
+bulk.
 
-Development and testing proceed privately until the window closes.
+The gate is on per-building outputs, not on the framework. The code, the
+methods and **county-level aggregates** (counts of buildings per category, with
+no per-building rows, identifiers or coordinates) are outside it and are
+published with the M2 public source release. Notice is given on the day of
+that release, so the publisher can read the methods and the code during the
+window. Per-building outputs stay unpublished until it closes.
 
 ## Risks
 
