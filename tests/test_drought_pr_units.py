@@ -34,8 +34,8 @@ def cfg() -> AppConfig:
 def sacramento_facility() -> Facility:
     return Facility(
         bldg_id="SAC-001",
-        bldg_name="Sacramento Superior Court",
-        address="720 9th St",
+        bldg_name="Downtown Sacramento Building",
+        address="100 First St",
         city="Sacramento",
         county="Sacramento",
         property_type="Courthouse",

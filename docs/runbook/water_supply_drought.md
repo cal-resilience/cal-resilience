@@ -140,8 +140,6 @@ Notes:
   source-attributed pair side by side).
 - `--scenario` defaults to `ssp3-7.0`; the current/service-life horizons come
   from `config/portfolio.yaml`.
-- A judicial-branch portfolio is reached the neutral way, as an ordinary SPI
-  agency: `--agency "JUDICIAL COUNCIL OF CALIFORNIA"`.
 
 ---
 

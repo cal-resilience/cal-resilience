@@ -20,23 +20,23 @@ worked, what had to be fixed, and what needs more work.
 
 ### The five facilities
 
-One courthouse from each of five California climate regimes. All geocoded
-automatically from the input Property List workbook.
+One facility from each of five California climate regimes. All geocoded
+automatically from the input property-list workbook.
 
 | Profile | Bldg ID | Name | County | Lat, Lon | Built |
 |---|---|---|---|---|---|
-| Cool coastal Bay Area | `38-A1` | Civic Center Courthouse | San Francisco | 37.780, -122.419 | 1998 |
-| Central Valley inland hot | `34-C2` | Juvenile Courthouse | Sacramento | 38.546, -121.341 | 2005 |
-| SoCal coastal | `19-AA1` | Catalina Courthouse | Los Angeles | 33.344, -118.326 | 1961 |
-| Inland desert | `33-A1` | Family Law Court | Riverside | 33.979, -117.377 | 1997 |
-| Sierra / mountain | `31-F1` | Tahoe City Courthouse | Placer | 39.183, -120.126 | 1959 |
+| Cool coastal Bay Area | `SITE-07` | SF Civic Center | San Francisco | 37.780, -122.419 | 1998 |
+| Central Valley inland hot | `SITE-05` | Sacramento | Sacramento | 38.546, -121.341 | 2005 |
+| SoCal coastal | `SITE-02` | Avalon (Catalina) | Los Angeles | 33.344, -118.326 | 1961 |
+| Inland desert | `SITE-04` | Riverside (downtown) | Riverside | 33.979, -117.377 | 1997 |
+| Sierra / mountain | `SITE-03` | Tahoe City | Placer | 39.183, -120.126 | 1959 |
 
 Two mild caveats on the sample:
 
-* **Catalina instead of downtown LA.** Several downtown LA courthouses
-  (Stanley Mosk, etc.) failed to geocode via Nominatim and were skipped
-  rather than swapped. The next LA-County courthouse with a successful
-  lookup was the Catalina Courthouse on Santa Catalina Island. Catalina
+* **Catalina instead of downtown LA.** Several downtown LA facilities
+  failed to geocode via Nominatim and were skipped
+  rather than swapped. The next LA-County facility with a successful
+  lookup was the Avalon site on Santa Catalina Island. Catalina
   is coastal but not urban — the urban-heat-island interpretation of the
   SoCal slot does not hold. Noted for a future prototype run.
 * **Tahoe City instead of a foothill.** Tahoe City sits at roughly
@@ -111,11 +111,11 @@ By construction the baseline p50 of `days_above_threshold` is ≈7 days/yr
 
 | Facility | EHT (°F) | baseline p50 | mid p17/p50/p83 | end p17/p50/p83 | end agreement |
 |---|---:|---:|---:|---:|---|
-| SF (38-A1) | 80.96 | 7.33 | 9.6 / 11.1 / 12.3 | 14.4 / **17.2** / 20.8 | **likely** |
-| Sacramento (34-C2) | 101.86 | 7.27 | 19.0 / 22.6 / 27.2 | 30.9 / **41.8** / 47.6 | robust |
-| Catalina (19-AA1) | 90.73 | 7.27 | 16.2 / 18.1 / 20.3 | 27.6 / **33.3** / 43.0 | robust |
-| Riverside (33-A1) | 102.96 | 7.28 | 21.4 / 28.7 / 31.8 | 39.5 / **52.5** / 64.2 | robust |
-| Tahoe City (31-F1) | 82.29 | 7.00 | 25.9 / 32.0 / 35.7 | 42.2 / **53.6** / 66.3 | robust |
+| SF (SITE-07) | 80.96 | 7.33 | 9.6 / 11.1 / 12.3 | 14.4 / **17.2** / 20.8 | **likely** |
+| Sacramento (SITE-05) | 101.86 | 7.27 | 19.0 / 22.6 / 27.2 | 30.9 / **41.8** / 47.6 | robust |
+| Catalina (SITE-02) | 90.73 | 7.27 | 16.2 / 18.1 / 20.3 | 27.6 / **33.3** / 43.0 | robust |
+| Riverside (SITE-04) | 102.96 | 7.28 | 21.4 / 28.7 / 31.8 | 39.5 / **52.5** / 64.2 | robust |
+| Tahoe City (SITE-03) | 82.29 | 7.00 | 25.9 / 32.0 / 35.7 | 42.2 / **53.6** / 66.3 | robust |
 
 All values are days/year. Category thresholds (from
 `config/thresholds.yaml`): `medium ≥ 10`, `high ≥ 20`.
@@ -261,7 +261,7 @@ the `get_data` concat layer.
    for each facility. If the Cal-Adapt numbers track normals to within
    ~1 °F, call the baseline layer good.
 2. **Better SoCal and foothill samples.** Retry with the downtown LA
-   courthouses fixed (either via a better geocoder or manual
+   sites fixed (either via a better geocoder or manual
    coordinates) and a true foothill site (Auburn, Placerville, Redding)
    instead of Tahoe for the Sierra slot. The intent of profile 5 was a
    foothill, not an alpine site; Tahoe is a useful edge case to keep in
@@ -315,9 +315,9 @@ End-century (SSP 3-7.0) p50 values:
 | Facility | Local-relative days > EHT | Absolute days > 95°F | Absolute days > 100°F | LEED service-life |
 |---|---:|---:|---:|---|
 | SF Civic Center | 17.1 | 0.6 | 0.1 | medium |
-| Sacramento Juvenile | 41.8 | 89.2 | 54.3 | high |
+| Sacramento | 41.8 | 89.2 | 54.3 | high |
 | Catalina | 33.3 | 15.1 | 4.7 | high |
-| Riverside Family Law | 52.5 | **116.2** | **76.4** | high |
+| Riverside (downtown) | 52.5 | **116.2** | **76.4** | high |
 | Tahoe City | **53.6** | **1.0** | **0.0** | high |
 
 Tahoe and Riverside now look clearly different on the absolute

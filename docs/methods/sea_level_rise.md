@@ -9,7 +9,7 @@ that precondition — the gate — not about the comparison itself.
 
 ## Why a gate exists at all
 
-Run 007b (2026-05-18) flagged the El Centro and Indio courthouses as
+Run 007b (2026-05-18) flagged facilities in El Centro and Indio as
 SLR-exposed. Both sit below sea level, so the elevation comparison was
 arithmetically correct. Both are also 50–120 mi inland in the Salton Sink, with
 no hydrologic path to the Pacific.

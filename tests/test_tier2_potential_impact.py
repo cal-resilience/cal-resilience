@@ -190,7 +190,7 @@ class _FixedHazard(HazardAssessor):
 
 @pytest.fixture()
 def _fake_smoke() -> Generator[str, None, None]:
-    # Swap a fixed hazard in under the real "wildfire_smoke" id so 99-A1's §9
+    # Swap a fixed hazard in under the real "wildfire_smoke" id so DEMO-A1's §9
     # "wildfire smoke" incident matches; load builtins first so its module-level
     # @register runs once before the swap.
     load_builtin_hazards()
@@ -208,7 +208,7 @@ def _portfolio(bldg_id: str) -> Portfolio:
             Facility(
                 bldg_id=bldg_id,
                 bldg_name="Fixture Facility",
-                address="720 9th St",
+                address="100 First St",
                 city="Sacramento",
                 county="Sacramento",
                 property_type="Courthouse",
@@ -221,12 +221,12 @@ def _portfolio(bldg_id: str) -> Portfolio:
 
 
 def test_pipeline_derives_potential_impact_from_fixture_detail(_fake_smoke: str) -> None:
-    # 99-A1 for wildfire_smoke: sensitivity=medium, adaptive=high, service_life=high.
+    # DEMO-A1 for wildfire_smoke: sensitivity=medium, adaptive=high, service_life=high.
     # base = worst(high, medium)=high; -2 (adaptive high) → low; but the §9
     # wildfire-smoke incident escalates to high → demonstrated impact wins.
     pipeline = Pipeline(load_config())
     assessment = pipeline.assess_portfolio(
-        _portfolio("99-A1"),
+        _portfolio("DEMO-A1"),
         hazards=[_fake_smoke],
         details_dir="tests/fixtures/tier_2",
     )
@@ -240,7 +240,7 @@ def test_pipeline_without_detail_leaves_placeholder(
 ) -> None:
     monkeypatch.delenv("CAL_RESILIENCE_DETAILS_DIR", raising=False)
     pipeline = Pipeline(load_config())
-    assessment = pipeline.assess_portfolio(_portfolio("99-A1"), hazards=[_fake_smoke])
+    assessment = pipeline.assess_portfolio(_portfolio("DEMO-A1"), hazards=[_fake_smoke])
     (fa,) = assessment.facilities
     assert fa.leed_row[_fake_smoke]["potential_impact"] == "requires_site_assessment"
     assert fa.hazard_results[0].potential_impact is None

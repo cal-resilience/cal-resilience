@@ -56,9 +56,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-# Catalina Courthouse — the canonical coastal/island case from prototype run 003.
+# Avalon (Catalina) — the canonical coastal/island case from prototype run 003.
 CATALINA_LAT, CATALINA_LON = 33.344, -118.326
-# Sacramento Juvenile Courthouse — the inland regression case.
+# Sacramento — the inland regression case.
 SACRAMENTO_LAT, SACRAMENTO_LON = 38.546, -121.341
 
 
@@ -92,7 +92,7 @@ def test_multi_ring_exposure_excludes_ocean_for_coastal_facility() -> None:
     # excluded ocean.
     assert result_clipped["excluded_ocean_km2"] > 0
     # The clipping should be substantial — ocean covers most of the
-    # immediate ring around an island courthouse. Empirically ~1000 km²
+    # immediate ring around an island site. Empirically ~1000 km²
     # at the prototype point.
     assert result_clipped["excluded_ocean_km2"] > 500
     # The unclipped run should report zero excluded ocean (clip not applied).

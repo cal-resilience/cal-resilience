@@ -26,7 +26,7 @@ from cal_resilience.tier2.enums import (
 )
 
 
-def _make_detail(bldg_id: str = "38-A1") -> FacilityDetail:
+def _make_detail(bldg_id: str = "SITE-07") -> FacilityDetail:
     return FacilityDetail(
         bldg_id=bldg_id,
         last_record_review=date(2026, 4, 26),
@@ -80,22 +80,22 @@ class TestRoundTrip:
         path = storage.save(original)
         assert path.exists()
         assert path.suffix == ".yaml"
-        loaded = storage.load("38-A1")
+        loaded = storage.load("SITE-07")
         assert loaded is not None
-        assert loaded.bldg_id == "38-A1"
+        assert loaded.bldg_id == "SITE-07"
         assert loaded.building.stories_above_grade.value == 14
         assert loaded.building.risk_category_asce_7.value == RiskCategoryASCE7.III
         assert loaded.operational.operational_pattern.value == OperationalPattern.COURT_HOURS
 
     def test_load_missing_returns_none(self, tmp_path: Path) -> None:
         storage = Tier2Storage(base_dir=tmp_path)
-        assert storage.load("99-Z9") is None
+        assert storage.load("DEMO-Z9") is None
 
     def test_exists_check(self, tmp_path: Path) -> None:
         storage = Tier2Storage(base_dir=tmp_path)
-        assert storage.exists("38-A1") is False
+        assert storage.exists("SITE-07") is False
         storage.save(_make_detail())
-        assert storage.exists("38-A1") is True
+        assert storage.exists("SITE-07") is True
 
     def test_empty_yaml_treated_as_empty_record(self, tmp_path: Path) -> None:
         # A file with just whitespace or comments parses to None;
@@ -127,14 +127,14 @@ class TestRoundTrip:
 class TestListFacilities:
     def test_lists_only_yaml_files(self, tmp_path: Path) -> None:
         # Add a few YAML files plus some unrelated stuff.
-        for bid in ("38-A1", "34-C2", "19-AA1"):
+        for bid in ("SITE-07", "SITE-05", "SITE-02"):
             (tmp_path / f"{bid}.yaml").write_text(f"bldg_id: '{bid}'\n")
         (tmp_path / "README.md").write_text("notes")
         (tmp_path / ".hidden.yaml").write_text("bldg_id: 'hidden'\n")
         (tmp_path / "subdir").mkdir()
         storage = Tier2Storage(base_dir=tmp_path)
         result = storage.list_facilities()
-        assert result == ["19-AA1", "34-C2", "38-A1"]  # sorted, no hidden, no md
+        assert result == ["SITE-02", "SITE-05", "SITE-07"]  # sorted, no hidden, no md
 
     def test_missing_dir_returns_empty(self, tmp_path: Path) -> None:
         storage = Tier2Storage(base_dir=tmp_path / "absent")
@@ -146,8 +146,8 @@ class TestRegistryCaching:
         storage = Tier2Storage(base_dir=tmp_path)
         storage.save(_make_detail())
         registry = Tier2Registry(storage)
-        first = registry.get("38-A1")
-        second = registry.get("38-A1")
+        first = registry.get("SITE-07")
+        second = registry.get("SITE-07")
         assert first is second  # same object instance, not just equal
 
     def test_get_caches_misses(self, tmp_path: Path) -> None:
@@ -166,12 +166,12 @@ class TestRegistryCaching:
 
     def test_hydrate_facility(self, tmp_path: Path) -> None:
         storage = Tier2Storage(base_dir=tmp_path)
-        storage.save(_make_detail("38-A1"))
+        storage.save(_make_detail("SITE-07"))
         registry = Tier2Registry(storage)
         facility = Facility(
-            bldg_id="38-A1",
+            bldg_id="SITE-07",
             bldg_name="SF Civic Center",
-            address="400 McAllister St",
+            address="100 Example St",
             city="San Francisco",
             county="San Francisco",
             property_type="Courthouse",
@@ -181,7 +181,7 @@ class TestRegistryCaching:
         fac, detail = registry.hydrate_facility(facility)
         assert fac is facility
         assert detail is not None
-        assert detail.bldg_id == "38-A1"
+        assert detail.bldg_id == "SITE-07"
 
     def test_hydrate_facility_missing_returns_none_detail(self, tmp_path: Path) -> None:
         storage = Tier2Storage(base_dir=tmp_path)

@@ -19,7 +19,7 @@ and exposure**, not design-load compliance. See
 record and ``docs/hazards/high_wind.md`` for the operational
 implications.
 
-Most California courthouses sit in low-to-moderate daily-mean wind
+Most California public buildings sit in low-to-moderate daily-mean wind
 microclimates and are expected to score ``low``. Diablo / Santa Ana
 corridors and exposed coastal sites are the interesting cases.
 """

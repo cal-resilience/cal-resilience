@@ -39,28 +39,28 @@ California-material hazards implemented**; the remaining stubs are
 
 | bldg_id | name | county | FLD_ZONE | coastal_vve | riverine_ae | flooding |
 |---|---|---|---|---|---|---|
-| 38-A1 | Civic Center Courthouse | San Francisco | X | false | false | low |
-| 34-C2 | Juvenile Courthouse | Sacramento | X | false | false | low |
-| 19-AA1 | Catalina Courthouse | Los Angeles | **AE** | false | **true** | **high** |
-| 33-A1 | Family Law Court | Riverside | X | false | false | low |
-| 31-F1 | Tahoe City Courthouse | Placer | **A** | false | **true** | **high** |
-| 49-A1 | Hall of Justice | Sonoma | X | false | false | low |
-| 09-A1 | Main St. Courthouse | El Dorado | X | false | false | low |
-| 37-E1 | Juvenile Court | San Diego | X | false | false | low |
+| SITE-07 | SF Civic Center | San Francisco | X | false | false | low |
+| SITE-05 | Sacramento | Sacramento | X | false | false | low |
+| SITE-02 | Avalon (Catalina) | Los Angeles | **AE** | false | **true** | **high** |
+| SITE-04 | Riverside (downtown) | Riverside | X | false | false | low |
+| SITE-03 | Tahoe City | Placer | **A** | false | **true** | **high** |
+| SITE-08 | Santa Rosa | Sonoma | X | false | false | low |
+| SITE-01 | Placerville | El Dorado | X | false | false | low |
+| SITE-06 | San Diego (Linda Vista) | San Diego | X | false | false | low |
 
 Two of eight prototype facilities trigger the riverine indicator:
 
-* **Catalina Courthouse (19-AA1)** lands in an **AE zone** that covers
+* **Avalon (Catalina) (SITE-02)** lands in an **AE zone** that covers
   Avalon's harborfront and the drainage behind it. The harbor itself is
   the obvious flood pathway for a small island town.
-* **Tahoe City Courthouse (31-F1)** lands in an **A zone** that covers
-  the Lake Tahoe shoreline. Lake-rim courthouses are exposed to lake
+* **Tahoe City (SITE-03)** lands in an **A zone** that covers
+  the Lake Tahoe shoreline. Lake-rim buildings are exposed to lake
   inundation during high-water events.
 
 Both flags are real and consistent with the operational reality of
 their sites. **Zero facilities trigger the coastal V/VE indicator**
 — this is consistent with California's coastal-V reality (limited V
-coverage outside specific shoreline pockets; courthouses are
+coverage outside specific shoreline pockets; the prototype sites are
 civic-center sited, not oceanfront).
 
 ## Reference-point validation

@@ -41,9 +41,9 @@ def cfg() -> AppConfig:
 @pytest.fixture()
 def sf_facility() -> Facility:
     return Facility(
-        bldg_id="38-A1",
+        bldg_id="SITE-07",
         bldg_name="SF Civic Center",
-        address="400 McAllister St",
+        address="100 Example St",
         city="San Francisco",
         county="San Francisco",
         property_type="Courthouse",
@@ -55,9 +55,9 @@ def sf_facility() -> Facility:
 @pytest.fixture()
 def sac_facility() -> Facility:
     return Facility(
-        bldg_id="34-C2",
-        bldg_name="Sacramento Juvenile",
-        address="9555 Kiefer Blvd",
+        bldg_id="SITE-05",
+        bldg_name="Sacramento",
+        address="200 Example Blvd",
         city="Sacramento",
         county="Sacramento",
         property_type="Courthouse",
@@ -252,7 +252,7 @@ class TestNehrpSiteAmplification:
         from cal_resilience.tier2.metadata import FieldMetadata
         from cal_resilience.tier2.models import FacilityDetail
 
-        d = FacilityDetail(bldg_id="38-A1")
+        d = FacilityDetail(bldg_id="SITE-07")
         d.building.site_class_asce_7 = FieldMetadata(
             value=site_class, source="geotech boring log", confidence=ConfidenceLevel.HIGH
         )

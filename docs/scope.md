@@ -88,7 +88,7 @@ Each placeholder column requires Class 2 data:
   capital improvements, maintenance budget, and operations-staff
   capability. None of these can be inferred from address, square
   footage, construction year, or property type alone. Two
-  courthouses built in the same year by the same agency in the same
+  office buildings built in the same year by the same agency in the same
   county can have very different adaptive capacity.
 
 * **Potential Impact** synthesizes the above with business-

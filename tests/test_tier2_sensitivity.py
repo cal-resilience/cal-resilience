@@ -206,7 +206,7 @@ def _portfolio(bldg_id: str) -> Portfolio:
             Facility(
                 bldg_id=bldg_id,
                 bldg_name="Fixture Facility",
-                address="720 9th St",
+                address="100 First St",
                 city="Sacramento",
                 county="Sacramento",
                 property_type="Courthouse",
@@ -219,11 +219,11 @@ def _portfolio(bldg_id: str) -> Portfolio:
 
 
 def test_pipeline_derives_sensitivity_from_fixture_detail(_fake_hazard: str) -> None:
-    # 99-A1 fixture §2: court_hours + serves_vulnerable=true + judicial_continuity.
+    # DEMO-A1 fixture §2: court_hours + serves_vulnerable=true + judicial_continuity.
     # For earthquake (evacuation): vulnerable→medium, judicial→medium → medium.
     pipeline = Pipeline(load_config())
     assessment = pipeline.assess_portfolio(
-        _portfolio("99-A1"),
+        _portfolio("DEMO-A1"),
         hazards=[_fake_hazard],
         details_dir="tests/fixtures/tier_2",
     )
@@ -238,7 +238,7 @@ def test_pipeline_without_detail_leaves_placeholder(
     monkeypatch.delenv("CAL_RESILIENCE_DETAILS_DIR", raising=False)
     pipeline = Pipeline(load_config())
     assessment = pipeline.assess_portfolio(
-        _portfolio("99-A1"),
+        _portfolio("DEMO-A1"),
         hazards=[_fake_hazard],
         # no details_dir → detail is None → placeholder
     )

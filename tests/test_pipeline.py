@@ -36,8 +36,8 @@ def mini_portfolio() -> Portfolio:
         facilities=[
             Facility(
                 bldg_id="SAC-001",
-                bldg_name="Sacramento Superior Court",
-                address="720 9th St",
+                bldg_name="Downtown Sacramento Building",
+                address="100 First St",
                 city="Sacramento",
                 county="Sacramento",
                 property_type="Courthouse",
@@ -47,8 +47,8 @@ def mini_portfolio() -> Portfolio:
             ),
             Facility(
                 bldg_id="LA-001",
-                bldg_name="Stanley Mosk Courthouse",
-                address="111 N Hill St",
+                bldg_name="Downtown Los Angeles Building",
+                address="200 Second St",
                 city="Los Angeles",
                 county="Los Angeles",
                 property_type="Courthouse",
@@ -59,7 +59,7 @@ def mini_portfolio() -> Portfolio:
             Facility(
                 bldg_id="SF-001",
                 bldg_name="San Francisco Civic Center",
-                address="400 McAllister St",
+                address="100 Example St",
                 city="San Francisco",
                 county="San Francisco",
                 property_type="Courthouse",
@@ -212,7 +212,7 @@ class TestPipeline:
                 Facility(
                     bldg_id="SAC-001",
                     bldg_name="Sacramento",
-                    address="720 9th St",
+                    address="100 First St",
                     city="Sacramento",
                     county="Sacramento",
                     property_type="Courthouse",

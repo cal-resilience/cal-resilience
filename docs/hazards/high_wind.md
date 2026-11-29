@@ -86,13 +86,13 @@ high_wind:
   of the horizon. Diablo / Santa Ana exposure or coastal
   high-wind microclimate.
 * **high** (≥ 30 m/s): sustained-wind extreme in at least one
-  modelled year of the horizon. Rare for California courthouses;
+  modelled year of the horizon. Rare for most California buildings;
   typical of exposed ridges, mountain passes, and coastal
   promontories.
 
 ## California-microclimate reality
 
-Most California courthouses are in low-to-moderate wind
+Most California public buildings are in low-to-moderate wind
 environments. Expect prototype results to land in `low` for most
 of the eight prototype facilities. The interesting cases are:
 

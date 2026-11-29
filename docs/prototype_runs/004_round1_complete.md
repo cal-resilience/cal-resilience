@@ -26,14 +26,14 @@ The eight prototype facilities are unchanged from runs 002 and 003:
 
 | bldg_id | name | county | profile |
 |---|---|---|---|
-| 38-A1 | Civic Center Courthouse | San Francisco | cool coastal bay |
-| 34-C2 | Juvenile Courthouse | Sacramento | central valley hot |
-| 19-AA1 | Catalina Courthouse | Los Angeles | socal coastal urban (island) |
-| 33-A1 | Family Law Court | Riverside | inland desert |
-| 31-F1 | Tahoe City Courthouse | Placer | sierra alpine |
-| 49-A1 | Hall of Justice | Sonoma | coastal range mid-elevation |
-| 09-A1 | Main St. Courthouse | El Dorado | foothills sierra |
-| 37-E1 | Juvenile Court | San Diego | socal coastal urban |
+| SITE-07 | SF Civic Center | San Francisco | cool coastal bay |
+| SITE-05 | Sacramento | Sacramento | central valley hot |
+| SITE-02 | Avalon (Catalina) | Los Angeles | socal coastal urban (island) |
+| SITE-04 | Riverside (downtown) | Riverside | inland desert |
+| SITE-03 | Tahoe City | Placer | sierra alpine |
+| SITE-08 | Santa Rosa | Sonoma | coastal range mid-elevation |
+| SITE-01 | Placerville | El Dorado | foothills sierra |
+| SITE-06 | San Diego (Linda Vista) | San Diego | socal coastal urban |
 
 These were selected by `scripts/select_prototype_facilities.py` to
 sample California's hazard regimes; the selection is *deliberately*
@@ -44,14 +44,14 @@ least one hazard so the framework's validation surface is meaningful.
 
 | bldg_id | extreme_heat | wildfire | sea_level_rise | tsunami | landslides |
 |---|---|---|---|---|---|
-| 38-A1 (SF) | medium | low | low | **high** | low |
-| 34-C2 (Sac) | **high** | low | low | low | low |
-| 19-AA1 (Catalina) | **high** | **high** | low | **high** | low |
-| 33-A1 (Riverside) | **high** | low | low | low | low |
-| 31-F1 (Tahoe) | **high** | **high** | low | low | low |
-| 49-A1 (Sonoma) | **high** | medium | low | **high** | low |
-| 09-A1 (El Dorado) | **high** | **high** | low | low | low |
-| 37-E1 (SD) | **high** | **high** | low | **high** | low |
+| SITE-07 (SF) | medium | low | low | **high** | low |
+| SITE-05 (Sac) | **high** | low | low | low | low |
+| SITE-02 (Catalina) | **high** | **high** | low | **high** | low |
+| SITE-04 (Riverside) | **high** | low | low | low | low |
+| SITE-03 (Tahoe) | **high** | **high** | low | low | low |
+| SITE-08 (Sonoma) | **high** | medium | low | **high** | low |
+| SITE-01 (El Dorado) | **high** | **high** | low | low | low |
+| SITE-06 (SD) | **high** | **high** | low | **high** | low |
 
 `high` is bolded. Eight facilities × five hazards = 40 cells; 17
 land at `high`, 2 at `medium`, 21 at `low`. The framework
@@ -66,12 +66,12 @@ The SLR hazard returns `low` for all eight facilities at end-century
 under OPC Intermediate-High + 3 ft surge buffer. The lowest-elevation
 facility is Catalina at ~12 ft, which sits comfortably above the
 buffered 7.1 ft 2100 threshold. SF Civic Center, despite its
-geographic prominence, is at ~70 ft elevation; San Diego Juvenile
-Court is at ~363 ft.
+geographic prominence, is at ~70 ft elevation; San Diego (Linda Vista)
+is at ~363 ft.
 
 This is a **legitimately negative result**, not a missing-data
-artefact. California courthouses sited in the 1960s–2000s were rarely
-built at literal sea level — even Catalina's Avalon Courthouse is on
+artefact. California civic buildings sited in the 1960s–2000s were rarely
+built at literal sea level — even Catalina's Avalon site is on
 a hillside above the harbor, not at the harbor. Other state facilities
 are not in this prototype eight; for portfolios with
 genuine coastal-zero-foot facilities (port admin buildings,
@@ -81,10 +81,10 @@ the run.
 ### Tsunami — coastal/bay facilities flag `high`
 
 Four of the eight pick up `high`: SF Civic Center, Catalina, San
-Diego Juvenile, and Sonoma Hall of Justice. The Sonoma result is the
+Diego (Linda Vista), and Santa Rosa. The Sonoma result is the
 most surprising — Santa Rosa is well inland from the open coast —
 but the CGS 2022 layer extends up the Russian River drainage to the
-~38°27′N latitude that contains Hall of Justice. That's
+~38°27′N latitude that contains Santa Rosa. That's
 methodologically correct: the layer is a *planning envelope* that
 reaches up low-lying riverine valleys, not a strict
 mean-water-line product.
@@ -94,8 +94,8 @@ Dorado) are unambiguously `low`.
 
 ### Landslides — all `low` (with caveats)
 
-All eight courthouses return MS58 class 0 (`low`). This is **not**
-a missing-data artefact — California courthouses are built in flat
+All eight facilities return MS58 class 0 (`low`). This is **not**
+a missing-data artefact — downtown civic buildings are built in flat
 valleys or urban plats, well off the steep terrain that dominates
 landslide susceptibility. The walkthrough notebook supplements the
 prototype eight with three reference points from California
@@ -109,7 +109,7 @@ landslide history:
 
 so the hazard's calibration against textbook California landslide
 sites is documented. The framework correctly distinguishes
-courthouse parcels (low) from the steeper terrain that surrounds
+downtown parcels (low) from the steeper terrain that surrounds
 many of them.
 
 A v2 landslide hazard would add a **shallow earthflow / post-fire

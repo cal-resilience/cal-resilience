@@ -374,6 +374,13 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Changed
 
+- **Neutral labels for the sample sites.** The eight prototype sites and the
+  other sample buildings in docs, notebooks, scripts and tests are now `SITE-01`
+  to `SITE-19` with place names, and the Tier 2 demo records are `DEMO-A1` to
+  `DEMO-D1` (`tests/fixtures/tier_2/`). Stored notebook outputs were relabelled
+  in place, not re-run; no number changed. `scripts/select_prototype_facilities.py`
+  takes the workbook path, `--property-type` and `--prefer PROFILE=BLDG_ID`
+  instead of a fixed list of building ids.
 - **Coordinates outside California are rejected (dev#353, dev#354).** A facility
   outside a padded California box is skipped as `coordinate outside California`,
   for every portfolio source. A dropped SPI longitude sign is corrected and

@@ -35,7 +35,7 @@ wall-clock:
 
 * **First attempt (drought included).** Killed at 30 minutes;
   process had completed SF Civic Center baseline drought
-  (`facility=38-A1 horizon=baseline drought_fraction p50=0.152
+  (`facility=SITE-07 horizon=baseline drought_fraction p50=0.152
   n_gcm=70`, p50 = 15.2% ≈ theoretical 16% baseline → low) and
   had begun ssp 2015-2060 fetch for SF. Drought needs
   `pr / tasmin / tasmax` over **1961-{horizon.end}** for every
@@ -43,7 +43,7 @@ wall-clock:
   for facilities not yet in the cell-level cache.
 * **Second attempt (drought omitted, 7 hazards).** Killed at
   ~52 minutes; process had completed SF Civic Center mid_century
-  extreme_cold (`facility=38-A1 horizon=mid_century frost_p50=0.3
+  extreme_cold (`facility=SITE-07 horizon=mid_century frost_p50=0.3
   hdd_p50=2499 score=low`) and had moved on to fetch tasmin
   ssp 2070-2099 for SF. The single tasmin fetch took ~33
   minutes wall-clock to complete — Cal-Adapt fetches at
@@ -66,8 +66,8 @@ prefetched cache.
 
 | Hazard | Facility | Horizon | Indicator value | Score |
 |---|---|---|---|---|
-| **drought** | 38-A1 SF Civic | baseline | SPEI-12 fraction = **0.152** (p50, n=70 GCMs) | **low** |
-| **extreme_cold** | 38-A1 SF Civic | mid_century | frost = 0.3 d/yr, HDD = 2,499 (p50) | **low** |
+| **drought** | SITE-07 SF Civic | baseline | SPEI-12 fraction = **0.152** (p50, n=70 GCMs) | **low** |
+| **extreme_cold** | SITE-07 SF Civic | mid_century | frost = 0.3 d/yr, HDD = 2,499 (p50) | **low** |
 
 Both results are exactly what theory predicts:
 
@@ -148,7 +148,7 @@ All Round 2 hazards use ascending direction, matching Round 1.
   confirmed availability in the LOCA2-Hybrid daily catalog
   (commit `890cc9d`).
 * Per-facility expected behaviour at SSP3-7.0:
-  * **Most prototype facilities**: low. California courthouses
+  * **Most prototype facilities**: low. Most California civic buildings
     sit in low-to-moderate daily-mean wind microclimates.
   * **Diablo / Santa Ana corridor exposure**: medium to high
     in some downscalings, but the v0.1 indicator captures

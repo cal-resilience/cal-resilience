@@ -625,7 +625,7 @@ def test_acquire_calfire_fhsz_real_network(tmp_path: Path, monkeypatch: pytest.M
     from cal_resilience.data_sources.calfire_fhsz import CalFireFhszSource
 
     src = CalFireFhszSource()
-    # Sacramento Superior Court — should resolve to one of the four classes.
+    # A Sacramento point — should resolve to one of the four classes.
     cls = src.classify(38.546, -121.341)
     assert cls in {"non_classified", "moderate", "high", "very_high"}
 

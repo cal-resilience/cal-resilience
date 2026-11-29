@@ -124,8 +124,8 @@ code itself is trivial.
 ### What it does
 
 Two portfolios can have substantial geographic overlap — for
-example, a user-supplied list of courthouses and the SPI
-judicial-branch agency subset cover many of the same structures.
+example, a user-supplied list of campus buildings and the SPI
+agency subset for the same system cover many of the same structures.
 This capability surfaces the overlap and lets users analyze:
 
 - Which facilities in portfolio A also appear in portfolio B

@@ -76,7 +76,7 @@ def find_geographic_overlap(
         Any iterables of :class:`Facility` (a ``Portfolio`` is iterable).
     distance_threshold_km
         Maximum great-circle distance for a pair to count as the same
-        physical facility. The default 0.5 km reflects that a courthouse
+        physical facility. The default 0.5 km reflects that a building
         centroid recorded independently by two agencies rarely diverges
         by more than a few hundred metres.
 

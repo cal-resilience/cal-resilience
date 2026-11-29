@@ -44,9 +44,9 @@ def cfg() -> AppConfig:
 @pytest.fixture()
 def sf_facility() -> Facility:
     return Facility(
-        bldg_id="38-A1",
+        bldg_id="SITE-07",
         bldg_name="SF Civic Center",
-        address="400 McAllister",
+        address="100 Example St",
         city="San Francisco",
         county="San Francisco",
         property_type="Courthouse",

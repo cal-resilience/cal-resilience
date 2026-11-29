@@ -16,8 +16,7 @@ public FeatureServer. As of 2026-04-28 the live snapshot has:
 * `Yr_Built` populated 67% of structures (range 52-2026, median 1980)
 * `Qty_of_Unit` (always SQUARE FEET) populated 100%
 * Lat/lon and address populated 100%
-* `JUDICIAL COUNCIL OF CALIFORNIA` agency: 118 structures (reachable
-  through SPI like any other agency; see
+* `JUDICIAL COUNCIL OF CALIFORNIA` agency: 118 structures (see
   `notebooks/17_dgs_spi_reconnaissance.ipynb` for the SPI agency
   cross-reference)
 
@@ -120,7 +119,7 @@ The 22-field SPI Structure layer maps to `Facility` as:
 
 | `Facility` field | SPI source | Notes |
 |---|---|---|
-| `bldg_id` | `f"SPI-{Real_Property_Number}-{Structure_Number}"` | Unambiguous; won't collide with a property-list workbook's `01-A1` style |
+| `bldg_id` | `f"SPI-{Real_Property_Number}-{Structure_Number}"` | Unambiguous; won't collide with a property-list workbook's `SITE-09` style |
 | `bldg_name` | `Structure_Name` (fallback to `Real_Property_Name`) | |
 | `service_location` | `Real_Property_Name` | The parent parcel name |
 | `address`, `city`, `county`, `zip_code` | direct | County normalized to title case |

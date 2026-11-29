@@ -335,7 +335,7 @@ v0.1.x deliverable shape.
        ``cz03_oakland/USA_CA_Oakland.Intl.AP.724930_cal-resilience_baseline_historical.epw``
 
    The per-city directory is the natural hand-off unit when a
-   reviewer asks for "everything for this courthouse's reference
+   reviewer asks for "everything for this building's reference
    city." The NREL TMY3-aligned filename means each file is
    self-identifying when extracted into a user's EnergyPlus
    weather library, drop-in adjacent to the user's existing TMY3

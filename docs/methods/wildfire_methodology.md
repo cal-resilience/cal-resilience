@@ -280,7 +280,7 @@ From prototype run 002 to statewide-run-017, the second indicator
 was a weighted FHSZ share in four rings at 0–2, 2–5, 5–10 and 10–20
 km (weights 1.0 / 0.5 / 0.2 / 0.05, bands 0.10 / 0.30). It was added
 because at-point FHSZ missed fire-prone land around buildings such
-as the Santa Rosa Hall of Justice (2017 Tubbs fire). The literature
+as the downtown Santa Rosa prototype site (2017 Tubbs fire). The literature
 synthesis behind Commitment 2 found **no published research
 characterising building-scale exposure at 2–20 km**: those distances
 describe the likelihood of fire reaching a community, not the

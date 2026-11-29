@@ -100,8 +100,8 @@ def test_complete_facility(tmp_path):
     _write_status(
         status,
         {
-            "01-A1": {
-                "bldg_id": "01-A1",
+            "SITE-09": {
+                "bldg_id": "SITE-09",
                 "bldg_name": "Test",
                 "latitude": lat,
                 "longitude": lon,
@@ -124,8 +124,8 @@ def test_partial_facility(tmp_path):
     _write_status(
         status,
         {
-            "01-A1": {
-                "bldg_id": "01-A1",
+            "SITE-09": {
+                "bldg_id": "SITE-09",
                 "bldg_name": "Test",
                 "latitude": lat,
                 "longitude": lon,
@@ -147,8 +147,8 @@ def test_missing_facility(tmp_path):
     _write_status(
         status,
         {
-            "01-A1": {
-                "bldg_id": "01-A1",
+            "SITE-09": {
+                "bldg_id": "SITE-09",
                 "bldg_name": "Test",
                 "latitude": 37.7998182,
                 "longitude": -122.2630036,
@@ -173,8 +173,8 @@ def test_status_only_when_disk_missing(tmp_path):
     _write_status(
         status,
         {
-            "01-A1": {
-                "bldg_id": "01-A1",
+            "SITE-09": {
+                "bldg_id": "SITE-09",
                 "bldg_name": "Test",
                 "latitude": 37.7998182,
                 "longitude": -122.2630036,

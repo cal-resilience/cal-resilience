@@ -52,7 +52,7 @@ risk-class level (Arup Class 1).
 
 Cell-keyed caching is a second, practical reason. Two facilities
 in the same 3 km cell — common in dense urban portfolios, where
-downtown LA can contain six courthouses
+downtown LA can contain six facilities
 in one cell — produce a single fetch instead of six. The
 cell-keyed cache reduces a 423-facility cold prefetch by ~30-40%
 (see [the prefetch runbook](../runbook/full_portfolio_prefetch.md)).

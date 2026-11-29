@@ -39,10 +39,6 @@ Usage examples::
     # An SPI agency (banner or literal Agency string), the primary path.
     python scripts/build_portfolio_dem.py --portfolio spi --agency DSH
 
-    # A judicial-branch portfolio the neutral way (an ordinary SPI agency).
-    python scripts/build_portfolio_dem.py --portfolio spi \\
-        --agency "JUDICIAL COUNCIL OF CALIFORNIA"
-
     # A user-supplied locations file (geocoded parquet / csv / geojson / xlsx).
     python scripts/build_portfolio_dem.py --portfolio ./my_sites.csv
 
@@ -294,9 +290,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--agency",
         help=(
             "SPI agency banner (CDCR, DSH, CSU, UC, ...) or literal SPI Agency "
-            "string. Required when --portfolio spi. A judicial-branch portfolio "
-            'is reachable as an ordinary agency: --agency "JUDICIAL COUNCIL OF '
-            'CALIFORNIA".'
+            "string. Required when --portfolio spi."
         ),
     )
     parser.add_argument(

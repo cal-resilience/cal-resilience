@@ -401,7 +401,7 @@ thresholds:
     storm_surge_buffer_ft: 6.0
     # OPC 2024 scenario the hazard module looks up. The "High" track is
     # OPC's recommendation for assets with very long design lives and low
-    # risk tolerance — applies to courthouses and similar civic buildings
+    # risk tolerance — applies to long-lived public civic buildings
     # (50-100+ year design lives, relocation essentially impossible). The
     # earlier value
     # (intermediate_high) is appropriate for typical capital projects but

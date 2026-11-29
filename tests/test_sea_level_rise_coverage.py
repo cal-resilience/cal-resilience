@@ -55,8 +55,8 @@ def non_tidal_facility() -> Facility:
     (Run 007b) was built to suppress."""
     return Facility(
         bldg_id="EC-001",
-        bldg_name="El Centro courthouse",
-        address="939 Main St",
+        bldg_name="El Centro building",
+        address="1 Main St",
         city="El Centro",
         county="Imperial",
         property_type="Courthouse",

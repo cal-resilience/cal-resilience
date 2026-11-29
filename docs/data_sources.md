@@ -87,8 +87,6 @@ handful of sites you want a local DEM.
 # Acquire a DEM mosaic for a portfolio's coastal facilities.
 python scripts/build_portfolio_dem.py --portfolio spi --agency DSH
 #   or a user file:  --portfolio ./my_sites.csv
-#   or judicial branch the neutral way:
-#     --portfolio spi --agency "JUDICIAL COUNCIL OF CALIFORNIA"
 
 # Point the sea-level-rise hazard at the mosaic and assess with no EPQS calls.
 export CAL_RESILIENCE_DEM_PATH=data/interim/dem/portfolio_dem.vrt

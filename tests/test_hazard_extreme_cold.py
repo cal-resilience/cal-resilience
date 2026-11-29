@@ -45,7 +45,7 @@ def sacramento() -> Facility:
     return Facility(
         bldg_id="SAC-001",
         bldg_name="Sacramento",
-        address="720 9th St",
+        address="100 First St",
         city="Sacramento",
         county="Sacramento",
         property_type="Courthouse",

@@ -54,8 +54,8 @@ Tier 2 records live **outside the framework repo** for two reasons:
    history) is owner-confidential. Pinning it under the public
    framework repo would be a privacy regression.
 2. **Per-portfolio variation.** The schema is portfolio-agnostic,
-   but the records themselves vary by portfolio. A judicial-branch
-   portfolio's records live in a court facilities-management system;
+   but the records themselves vary by portfolio. A state agency's
+   records live in its own facilities-management system;
    a hospital system's records live elsewhere. The framework provides the
    data model and the I/O layer; the records themselves are the
    owner's data.
@@ -67,9 +67,9 @@ file per facility named `{bldg_id}.yaml`:
 ```bash
 export CAL_RESILIENCE_DETAILS_DIR=/path/to/details/dir
 ls $CAL_RESILIENCE_DETAILS_DIR
-# 38-A1.yaml
-# 34-C2.yaml
-# 19-AA1.yaml
+# SITE-07.yaml
+# SITE-05.yaml
+# SITE-02.yaml
 # ...
 ```
 
@@ -218,10 +218,10 @@ completeness levels live in
 
 | bldg_id | Completeness | Demonstrates |
 |---|---:|---|
-| `99-A1` | 68 / 82 fields | substantial population across all 10 sections, intervention record |
-| `99-B1` | 14 / 82 fields | partial Tier 2 (the expected production case) |
-| `99-C1` | 2 / 82 fields | sparse records |
-| `99-D1` | 0 / 82 fields | minimal — bldg_id + last_record_review only |
+| `DEMO-A1` | 68 / 82 fields | substantial population across all 10 sections, intervention record |
+| `DEMO-B1` | 14 / 82 fields | partial Tier 2 (the expected production case) |
+| `DEMO-C1` | 2 / 82 fields | sparse records |
+| `DEMO-D1` | 0 / 82 fields | minimal — bldg_id + last_record_review only |
 
 These are **fictitious facilities**. Every populated field's
 `source` reads `"Synthetic — sample dummy facility for

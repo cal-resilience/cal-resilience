@@ -27,7 +27,7 @@ from cal_resilience.data_sources.cal_adapt import CalAdaptSource
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("recon")
 
-# Sacramento Superior Court — Gordon D. Schaber courthouse (Central Valley).
+# Downtown Sacramento (Central Valley).
 LAT = 38.58
 LON = -121.49
 

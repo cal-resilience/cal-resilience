@@ -299,8 +299,8 @@ and how many could plausibly be?"
 
 ## Worked example
 
-Days above local Extreme Heat Threshold per year at Sacramento
-Superior Court (38.58°N, -121.49°W), 2070–2099 horizon, SSP3-7.0.
+Days above local Extreme Heat Threshold per year at a downtown
+Sacramento site (38.58°N, -121.49°W), 2070–2099 horizon, SSP3-7.0.
 Current thresholds: medium ≥ 10, high ≥ 20.
 
 **Synthetic demonstration — replace with real Cal-Adapt data during
@@ -338,7 +338,7 @@ Summary statistics (15 GCMs, equal weight):
 
 **Agreement**: 15/15 GCMs land in `high`. Under the decision this
 cell is `robust` at `high`; the sponsor can trust the headline. A
-Sierra-foothill courthouse at the same horizon might return p17 =
+Sierra-foothill site at the same horizon might return p17 =
 low, p50 = medium, p83 = high — a `contested` cell the sponsor should
 know about.
 

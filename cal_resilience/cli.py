@@ -687,7 +687,7 @@ def tier2_inspect(
 
 @tier2_app.command("compute-degree-days")
 def tier2_compute_degree_days(
-    bldg_id: str = typer.Option(..., "--bldg-id", help="Facility id, e.g. '38-A1'"),
+    bldg_id: str = typer.Option(..., "--bldg-id", help="Facility id, e.g. 'SITE-07'"),
     base_min: int = typer.Option(40, "--base-min", help="Minimum base temperature in F"),
     base_max: int = typer.Option(80, "--base-max", help="Maximum base temperature in F"),
     base_step: int = typer.Option(1, "--base-step", help="Step in F"),

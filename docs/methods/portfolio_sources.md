@@ -301,9 +301,8 @@ file (`--portfolio <path>`).
 cal-resilience assess --agency CDCR --output ./cdcr_assessment.xlsx
 cal-resilience assess --agency "STATE HOSPITALS - NAPA" --output ./napa.xlsx
 
-# Any SPI agency is reachable the same way, including the judicial
-# branch — the substring matches its SPI Agency string:
-cal-resilience assess --agency "JUDICIAL COUNCIL OF CALIFORNIA" --output ./courts.xlsx
+# A literal SPI Agency string works the same way (substring match):
+cal-resilience assess --agency "PARKS & RECREATION, DEPT OF" --output ./parks.xlsx
 
 # Explicit portfolio form
 cal-resilience assess --portfolio spi --agency CSU --output ./csu.xlsx

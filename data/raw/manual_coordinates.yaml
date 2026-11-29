@@ -17,17 +17,11 @@
 
 facilities:
   # example:
-  # "19-B1":
+  # "SITE-11":
   #   lat: 34.0549
   #   lon: -118.2426
   #   source: "Google Maps hand-verified, 2026-04-24"
   #   verified_by: "initial prototype run"
-
-  "33-F3":
-    lat: 33.681768
-    lon: -117.18072
-    source: "Mapbox forward-geocode of 'Town Center Dr and City Hall Dr, Menifee, CA' (relevance 1.0); matches the address field on the source property list"
-    verified_by: "run 007b no-drought analysis 2026-05-18 — original geocode put it in Nebraska (41.01, -95.89) at 0.44 confidence"
 
   "SPI-637-59678":
     lat: 41.702186

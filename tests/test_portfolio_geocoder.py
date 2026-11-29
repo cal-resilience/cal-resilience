@@ -226,7 +226,7 @@ class TestMapboxGeocoder:
         monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
         geocoder = MapboxGeocoder(token="fake-token", min_delay_seconds=0)
         assert geocoder.provider_name == "mapbox"
-        result = geocoder.geocode("720 9th St, Sacramento, CA 95814")
+        result = geocoder.geocode("100 First St, Sacramento, CA 95814")
         assert result is not None
         lat, lon, conf = result.latitude, result.longitude, result.confidence
         assert lat == pytest.approx(38.5816)

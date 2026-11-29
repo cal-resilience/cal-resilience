@@ -40,17 +40,17 @@ prototype run 002 (`bce6738`); after-row from this run.
 
 | Facility | At-point FHSZ | Multi-ring score | Run 002 service-life | **Run 003 service-life** | Δ |
 |---|---|---:|---|---|---|
-| SF Civic Center (38-A1) | non_classified | 0.004 | low | low | — |
-| Sacramento Juvenile (34-C2) | non_classified | 0.001 | low | low | — |
-| Catalina Courthouse (19-AA1) | very_high | 0.932 | high | high | — |
-| Riverside Family Law (33-A1) | non_classified | 0.059 | low | low | — |
-| Tahoe City (31-F1) | very_high | 0.816 | high | high | — |
-| **Sonoma Hall of Justice (49-A1)** | **non_classified** | **0.102** | **low** | **medium** | **↑** |
-| Placerville Main St. (09-A1) | very_high | 1.416 | high | high | — |
-| SD Juvenile (37-E1) | very_high | 0.675 | high | high | — |
+| SF Civic Center (SITE-07) | non_classified | 0.004 | low | low | — |
+| Sacramento (SITE-05) | non_classified | 0.001 | low | low | — |
+| Avalon (Catalina) (SITE-02) | very_high | 0.932 | high | high | — |
+| Riverside (downtown) (SITE-04) | non_classified | 0.059 | low | low | — |
+| Tahoe City (SITE-03) | very_high | 0.816 | high | high | — |
+| **Santa Rosa (SITE-08)** | **non_classified** | **0.102** | **low** | **medium** | **↑** |
+| Placerville St. (SITE-01) | very_high | 1.416 | high | high | — |
+| San Diego (Linda Vista) (SITE-06) | very_high | 0.675 | high | high | — |
 
 **The headline change is Sonoma**: the at-point FHSZ stays
-`non_classified` (the courthouse sits in downtown Santa Rosa, an LRA
+`non_classified` (the building sits in downtown Santa Rosa, an LRA
 city without a VHFHSZ recommendation), but the multi-ring score
 0.102 — driven by the regional and proximate rings catching the
 surrounding Sonoma wildlands — promotes the rating from `low` to
@@ -62,7 +62,7 @@ reach.
 
 ## Per-ring exposure breakdown for three facilities
 
-### Sonoma (49-A1) — the success case
+### Sonoma (SITE-08) — the success case
 
 | Ring | Inner km | Outer km | Weight | VH | H | M | NC | Contribution |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -76,7 +76,7 @@ class), but its weight is only 0.05. The work is done by the regional
 ring (5–10 km) where 31% is `high` SRA — exactly the ridges that
 carried the 2017 Tubbs fire.
 
-### Catalina (19-AA1) — the ocean-exclusion approximation case
+### Catalina (SITE-02) — the ocean-exclusion approximation case
 
 | Ring | Inner km | Outer km | Weight | VH | H | M | NC | Contribution |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -95,7 +95,7 @@ most of the rest is ocean). The score is already at 0.932 (high)
 under the approximation; an ocean-corrected version would be even
 larger but the category cannot change.
 
-### Riverside (33-A1) — the honest-limitation case
+### Riverside (SITE-04) — the honest-limitation case
 
 | Ring | Inner km | Outer km | Weight | VH | H | M | NC | Contribution |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -104,7 +104,7 @@ larger but the category cannot change.
 | regional | 5 | 10 | 0.20 | 0.195 | 0.001 | 0.000 | 0.804 | 0.039 |
 | distant | 10 | 20 | 0.05 | 0.237 | 0.012 | 0.025 | 0.727 | 0.012 |
 
-Riverside Family Law Court is in downtown Riverside — clearly
+Riverside (downtown) is in downtown Riverside — clearly
 non-fire-prone immediate fabric (0% in any FHSZ class within 2 km).
 The distant ring catches significant `very_high` SRA polygons
 (23.7%) in the San Bernardino mountains and Cleveland NF, but the
@@ -238,14 +238,14 @@ output that uses the corrected indicator is at
 
 | Facility | Unclipped score (run 003) | **Clipped score (run v3)** | Δ | Excluded ocean (km²) | Combined wildfire rating change |
 |---|---:|---:|---:|---:|---|
-| SF Civic Center (38-A1) | 0.004 | 0.008 | +0.004 | 678 | low → low |
-| Sacramento Juvenile (34-C2) | 0.001 | 0.001 | +0.000 | 0 | low → low |
-| **Catalina Courthouse (19-AA1)** | **0.931** | **1.735** | **+0.804** | **1089** | **high → high** (already high) |
-| Riverside Family Law (33-A1) | 0.059 | 0.059 | +0.000 | 0 | low → low |
-| Tahoe City (31-F1) | 0.817 | 0.821 | +0.004 | 229* | high → high |
-| Sonoma Hall of Justice (49-A1) | 0.101 | 0.101 | +0.000 | 0 | medium → medium |
-| Placerville Main St. (09-A1) | 1.416 | 1.416 | +0.000 | 0 | high → high |
-| SD Juvenile (37-E1) | 0.676 | 0.681 | +0.006 | 318 | high → high |
+| SF Civic Center (SITE-07) | 0.004 | 0.008 | +0.004 | 678 | low → low |
+| Sacramento (SITE-05) | 0.001 | 0.001 | +0.000 | 0 | low → low |
+| **Avalon (Catalina) (SITE-02)** | **0.931** | **1.735** | **+0.804** | **1089** | **high → high** (already high) |
+| Riverside (downtown) (SITE-04) | 0.059 | 0.059 | +0.000 | 0 | low → low |
+| Tahoe City (SITE-03) | 0.817 | 0.821 | +0.004 | 229* | high → high |
+| Santa Rosa (SITE-08) | 0.101 | 0.101 | +0.000 | 0 | medium → medium |
+| Placerville St. (SITE-01) | 1.416 | 1.416 | +0.000 | 0 | high → high |
+| San Diego (Linda Vista) (SITE-06) | 0.676 | 0.681 | +0.006 | 318 | high → high |
 
 \* Tahoe's 229 km² of "excluded ocean" is actually the Nevada portion
 of the regional + distant rings — the California land mask excludes

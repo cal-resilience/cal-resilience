@@ -178,7 +178,7 @@ class TestPipelineGuard:
         from cal_resilience.pipeline import _off_grid_reason
 
         class _F:
-            bldg_id = "19-AA1"
+            bldg_id = "SITE-02"
             latitude, longitude = 33.3439, -118.3263  # off Catalina
 
         h = [
@@ -199,7 +199,7 @@ class TestPipelineGuard:
                 raise AssertionError("a declared substitute must short-circuit the search")
 
         with patch("cal_resilience.data_sources.get_source", return_value=_Src()):
-            v = _off_grid_reason(_F(), h, {"19-AA1": (33.3900, -118.4200, "declared")})
+            v = _off_grid_reason(_F(), h, {"SITE-02": (33.3900, -118.4200, "declared")})
         assert v is not None
         assert v.substitute == (33.3900, -118.4200)
         assert v.source == "declared"
@@ -268,7 +268,7 @@ class TestSubstituteCensus:
         self._write(
             path,
             {
-                "74-A3": {
+                "SITE-18": {
                     "original_lat": 37.7851,
                     "original_lon": -122.3957,
                     "substitute": {"lat": 37.8164, "lon": -122.3957},
@@ -276,7 +276,7 @@ class TestSubstituteCensus:
                 }
             },
         )
-        assert load_substitute_cells(path) == {"74-A3": (37.8164, -122.3957, "declared")}
+        assert load_substitute_cells(path) == {"SITE-18": (37.8164, -122.3957, "declared")}
 
     def test_unresolved_entries_stay_off_grid(self, tmp_path) -> None:
         """The census records the WHOLE off-grid population, including the
@@ -288,13 +288,13 @@ class TestSubstituteCensus:
         self._write(
             path,
             {
-                "19-AA1": {"substitute": None, "reason": "no land cell within the cap"},
-                "74-A3": {"substitute": {"lat": 37.8164, "lon": -122.3957}},
+                "SITE-02": {"substitute": None, "reason": "no land cell within the cap"},
+                "SITE-18": {"substitute": {"lat": 37.8164, "lon": -122.3957}},
             },
         )
         got = load_substitute_cells(path)
-        assert "19-AA1" not in got
-        assert got == {"74-A3": (37.8164, -122.3957, "declared")}
+        assert "SITE-02" not in got
+        assert got == {"SITE-18": (37.8164, -122.3957, "declared")}
 
     def test_a_missing_census_is_not_an_error(self, tmp_path) -> None:
         """An assessment can legitimately run without a prefetch. The live
@@ -330,7 +330,7 @@ class TestSubstituteReachesClimateHazardsOnly:
 
     Observed on a real run: all four off-grid facilities had their landslide,
     flood and earthquake lookups performed one cell of longitude away from the
-    building, and 19-AA1 came back susceptibility=moderate off a polygon at a
+    building, and SITE-02 came back susceptibility=moderate off a polygon at a
     point it is not at.
     """
 
@@ -360,7 +360,7 @@ class TestSubstituteReachesClimateHazardsOnly:
             "landslides": _Assessor("landslides", ["cgs_landslide"]),
         }
         fac = Facility(
-            bldg_id="74-A3",
+            bldg_id="SITE-18",
             bldg_name="Embarcadero",
             address="1 Embarcadero",
             city="San Francisco",
@@ -460,7 +460,7 @@ class TestOffGridCrosswalk:
         pa = PortfolioAssessment(
             facilities=[
                 self._fa(
-                    "74-A3",
+                    "SITE-18",
                     {"drought": "substitute_cell", "flooding": "n/a"},
                     {"drought": self._na_row(), "flooding": self._na_row()},
                     km={"drought": "3.48"},
@@ -485,14 +485,14 @@ class TestOffGridCrosswalk:
         pa = PortfolioAssessment(
             facilities=[
                 self._fa(
-                    "19-AA1",
+                    "SITE-02",
                     {"drought": OFF_GRID_NO_DATA, "wildfire": OFF_GRID_NO_DATA, "flooding": "n/a"},
                     {},
                 )
             ],
             scenario="ssp3-7.0",
             horizons=[],
-            off_grid=[("19-AA1", "off-grid: no land cell within the cap")],
+            off_grid=[("SITE-02", "off-grid: no land cell within the cap")],
         )
         rows = list(csv.DictReader(pa.to_off_grid_csv(tmp_path / "og.csv").open()))
         assert len(rows) == 1
@@ -508,7 +508,7 @@ class TestOffGridCrosswalk:
         pa = PortfolioAssessment(
             facilities=[
                 self._fa(
-                    "74-A3",
+                    "SITE-18",
                     {"drought": "substitute_cell"},
                     {},
                     km={"drought": "3.48"},
@@ -517,7 +517,7 @@ class TestOffGridCrosswalk:
             ],
             scenario="ssp3-7.0",
             horizons=[],
-            off_grid=[("74-A3", "off-grid: using the declared substitute")],
+            off_grid=[("SITE-18", "off-grid: using the declared substitute")],
         )
         rows = list(csv.DictReader(pa.to_off_grid_csv(tmp_path / "og.csv").open()))
         assert rows[0]["resolution"] == "declared"
@@ -557,12 +557,12 @@ class TestCensusProvenanceBackCompat:
         self._write(
             p,
             "facilities:\n"
-            "  01-F1:\n"
+            "  SITE-10:\n"
             "    displacement_km: 2.75\n"
             "    reason: nearest land cell within the search cap\n"
             "    substitute: {lat: 37.755665, lon: -122.22165}\n",
         )
-        assert load_substitute_cells(p)["01-F1"][2] == "nearest_land_cell"
+        assert load_substitute_cells(p)["SITE-10"][2] == "nearest_land_cell"
 
     def test_an_explicit_source_wins_over_the_reason_string(self, tmp_path) -> None:
         from cal_resilience.pipeline import load_substitute_cells
@@ -571,12 +571,12 @@ class TestCensusProvenanceBackCompat:
         self._write(
             p,
             "facilities:\n"
-            "  01-F1:\n"
+            "  SITE-10:\n"
             "    source: declared\n"
             "    reason: nearest land cell within the search cap\n"
             "    substitute: {lat: 1.0, lon: 2.0}\n",
         )
-        assert load_substitute_cells(p)["01-F1"][2] == "declared"
+        assert load_substitute_cells(p)["SITE-10"][2] == "declared"
 
     def test_neither_field_falls_back_to_declared(self, tmp_path) -> None:
         """A hand-written entry states neither, and a human wrote it."""
@@ -652,7 +652,7 @@ class TestEveryFailedHazardGetsARow:
                 raise RuntimeError("FEMA NFHL live query failed: Connection reset by peer")
 
         fac = Facility(
-            bldg_id="19-F2",
+            bldg_id="SITE-13",
             bldg_name="x",
             address="1 Main St",
             city="Town",
@@ -691,7 +691,7 @@ class TestEveryFailedHazardGetsARow:
         from cal_resilience.pipeline import FacilityAssessment, PortfolioAssessment
 
         fac = Facility(
-            bldg_id="19-F2",
+            bldg_id="SITE-13",
             bldg_name="x",
             address="1 Main St",
             city="Town",

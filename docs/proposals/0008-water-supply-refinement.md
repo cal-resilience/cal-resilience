@@ -201,8 +201,8 @@ R4 thresholds land.
 
 ## Governance
 
-The maintainer-COI rule holds: a judicial-branch portfolio stays reachable only
-via `--agency` SPI or a generic `--portfolio` file; nothing here introduces a
+Portfolio sources stay neutral: an agency's portfolio is reached through SPI
+`--agency` or a generic `--portfolio` file; nothing here introduces a
 first-class named-portfolio path. All shares/mappings key on PWSID.
 
 ## Decisions (2026-07-25)

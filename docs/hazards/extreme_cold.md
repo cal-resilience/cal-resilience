@@ -7,7 +7,7 @@ and the
 
 ## What extreme cold means for buildings
 
-For a courthouse in the Sierra or far-north California, cold-
+For a building in the Sierra or far-north California, cold-
 season exposure is real:
 
 * **Heating system sizing.** HDD (heating degree days, base 65 °F)
@@ -25,7 +25,7 @@ season exposure is real:
   type, allowable load) plus a snowpack hazard layer the
   framework does not yet ingest.
 * **Service interruption.** Closed-by-weather days on an alpine
-  highway corridor mean rescheduled court calendars and remote
+  highway corridor mean closed public counters and remote
   work that depends on tenant-side IT continuity.
 
 ## What the indicators report
@@ -68,10 +68,10 @@ California ranges that the bands try to cover:
 | Sierra (mid-elevation) | 4,500-5,500 | 60-100 |
 | Sierra (alpine, e.g. Tahoe) | 6,000+ | 100+ |
 
-Most of California's prototype eight courthouses sit firmly in
+Most of the eight prototype facilities sit firmly in
 the `low` band on both indicators. **Tahoe City is the outlier**
 expected to land in `high` or `medium`. This is not a defect — it
-matches the operational reality of a California courthouse
+matches the operational reality of a statewide California
 portfolio.
 
 ## Why HDD uses daily mean rather than daily-min

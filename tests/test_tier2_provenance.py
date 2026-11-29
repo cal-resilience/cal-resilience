@@ -132,7 +132,7 @@ def test_writer_surfaces_provenance_comment_and_tint() -> None:
         sensitivity="high",
         sensitivity_provenance=DerivedScore(
             "high",
-            (Contributor("operational.essential_services_classification", "court FMS", "low"),),
+            (Contributor("operational.essential_services_classification", "agency FMS", "low"),),
         ),
     )
     leed_row = assess_to_leed_row(facility, [result])
@@ -142,6 +142,6 @@ def test_writer_surfaces_provenance_comment_and_tint() -> None:
     commented = [c for r in ws.iter_rows() for c in r if c.comment is not None]
     assert commented, "expected a provenance comment on the derived Sensitivity cell"
     text = commented[0].comment.text
-    assert "court FMS" in text
+    assert "agency FMS" in text
     assert "Confidence: low" in text
     assert commented[0].font.italic is True  # low-confidence tint

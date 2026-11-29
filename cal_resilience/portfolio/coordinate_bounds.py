@@ -8,7 +8,7 @@ none of them checked it. Two failures have reached real runs:
   +122.64, in northeastern China; the 2026-09-24 DGS edit introduced three more
   (Placer, Sonoma, Humboldt). Flipping the sign puts each one inside the county
   its SPI record names.
-* **A wrong-state geocode.** Run 007b put ``33-F3`` in Nebraska.
+* **A wrong-state geocode.** Run 007b put ``SITE-16`` in Nebraska.
 
 The test is a bounding box, deliberately: it catches errors of hundreds to
 thousands of kilometres, which is what both failures are. Its edges take in

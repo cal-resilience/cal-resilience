@@ -157,7 +157,7 @@ class Portfolio(BaseModel):
     """
 
     facilities: list[Facility] = Field(default_factory=list)
-    source: str | None = None  # e.g. "17Apr2026_Property_List.xlsx"
+    source: str | None = None  # e.g. "property_list.xlsx"
 
     # ------------------------------------------------------------------
     # Iteration & indexing
