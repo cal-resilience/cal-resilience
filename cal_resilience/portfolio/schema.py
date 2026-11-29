@@ -88,7 +88,6 @@ class Facility(BaseModel):
     property_type: PropertyType | None = None
     construction_year: int | None = None
     building_gross_sf: float | None = None
-    exclusive_court_sf: float | None = None
 
     # ----- Geography (filled in by geocoder) -------------------------
     latitude: float | None = None

@@ -43,7 +43,6 @@ _GOOD_ROW: dict[str, Any] = {
     "Title Holder": "STATE",
     "Managing Party": "STATE",
     "% Share": 100.0,
-    "Exclusive Court SF (ECSF)": 50000.0,
     "Building Gross SF (BGSF)": 100000.0,
     "Property Type": "Courthouse",
     "Orig Construction": 1985,
