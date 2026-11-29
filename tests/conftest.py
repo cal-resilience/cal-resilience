@@ -33,6 +33,29 @@ if TYPE_CHECKING:
 
 
 # ----------------------------------------------------------------------
+# No live CDEC in unit tests
+# ----------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _no_live_cdec(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the water-supply hazard off the live CDEC service.
+
+    The hazard attaches the current reservoir storage of a named import (SWP,
+    CVP) as context, and looks the CDEC source up in the registry when none
+    was injected. The reading changes with the service's state, so two
+    assessments in one test could differ. Here only an injected ``cdec`` is
+    used; without one the context is the labelled pointer. Tests marked
+    ``slow`` keep the live lookup.
+    """
+    if request.node.get_closest_marker("slow"):
+        return
+    from cal_resilience.hazards.water_supply import WaterSupplyDroughtHazard
+
+    monkeypatch.setattr(WaterSupplyDroughtHazard, "_cdec_source", lambda self: self._cdec or None)
+
+
+# ----------------------------------------------------------------------
 # Synthetic Cal-Adapt data
 # ----------------------------------------------------------------------
 
