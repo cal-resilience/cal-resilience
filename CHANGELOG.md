@@ -416,6 +416,24 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **Weather library memo: WRF bias statements checked against the literature
+  (#4).** `docs/methods/weather_library_methodology.md` said WRF under-predicts
+  10 m wind at coastal stations, over-predicts it at passes and ridges, and
+  over-predicts marine-layer humidity through its cloud microphysics, with no
+  source. Published evaluations of WRF over California give the opposite sign
+  for both wind statements (light winds too high at coastal and valley
+  stations, strong terrain-driven winds too low) and no established direction
+  for marine-layer humidity or low cloud, where the documented mechanism is
+  boundary-layer entrainment. The section is rewritten with references, adds
+  the mountain cold bias and damped daily temperature range documented for
+  the dataset itself and the absence of irrigation in the land-surface model,
+  and says plainly that no published evaluation covers humidity, wind or
+  solar radiation for this dataset. The a priori correction of the driving
+  GCMs covers temperature, moisture, wind, surface pressure and sea-surface
+  temperature, not only temperature and wind. `tmy_methodology.md` and one
+  row of `loca2_bias_exposure.md` follow. No EPW file and no hazard result
+  changes; the released library README did not repeat the old statements.
+
 - **Weather library: a resumed step 8 run keeps the CSV rows of earlier
   files.** `run(resume=True)` rewrote `comparison_metadata.csv` and
   `summary_statistics.csv` from the resumed requests only, so a retry of one
