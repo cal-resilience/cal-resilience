@@ -695,7 +695,8 @@ diffuse at global horizontal
 (`weather_library.epw.clamp_dew_point_and_diffuse`). In the first v0.1.2
 build the cap would have changed 203 hours of dew point in 43 files (by at
 most 0.9 °C) and 3,068 hours of diffuse in 91 files, mostly at foggy coastal
-sites. `scripts/clamp_epw_consistency.py` applies the same rule to files
+sites. In the v0.1.2 files, built with EC-Earth3 matched exactly, it capped
+313 hours of dew point in 49 files and no hour of diffuse. `scripts/clamp_epw_consistency.py` applies the same rule to files
 written before the cap; rounding preserves order, so the result is the field
 the writer would have written.
 

@@ -186,7 +186,41 @@ to a co-located or nearest ISD station; 2 are excluded (`cz01_fort_bragg`
 and `cz16_hetch_hetchy` — their WRF cells are mis-placed and have no
 representative station).
 
-### Headline
+### v0.1.2
+
+The same comparison on the 207 v0.1.2 files (climakitae 1.6.0, EC-Earth3
+matched exactly):
+
+| | v0.1.2 | v0.1.1 |
+|---|---|---|
+| Mean Δ (WRF − TMYx) | +0.00 °C | −0.03 °C |
+| Median \|Δ\| | 0.61 °C | 0.57 °C |
+| Within 1 °C | 51 / 63 | 49 / 63 |
+| Within 1.5 °C | 58 / 63 | 60 / 63 |
+| Within 2 °C | 61 / 63 | 61 / 63 |
+
+The outliers are the same two: Bishop +4.89 °C (v0.1.1 +4.86) and Sierra
+City −2.17 °C (−2.26). Next are LA Civic Center −1.74 °C (−1.80),
+Bakersfield +1.55 °C (+1.45) and Brawley +1.53 °C (+1.45). Against v0.1.1
+the annual mean temperature of a file moved by a median 0.04 °C (largest
+0.29 °C).
+
+Every v0.1.2 file was also checked before release:
+
+- 8,760 rows in non-leap calendar order, a start day of week, time zone
+  −8, no missing values and no global radiation at night;
+- no hour with dew point above dry bulb or diffuse above global
+  horizontal; direct normal × cos(zenith) + diffuse is 94–99 % of annual
+  global horizontal (median 97 %);
+- the 87 files whose locations share a WRF sampling point (42 groups) are
+  identical within each group;
+- ladybug-tools parses and round-trips all 207;
+- EnergyPlus 26.2 annual runs: the one-zone example model and the PVWatts
+  generator example run all 207 with no Severe or Fatal error. The ASHRAE
+  90.1-2019 small office completes all 207; 73 report a zone that did not
+  converge in warm-up, as 20 of 56 airport TMYx files do in the same model.
+
+### Headline (v0.1.1)
 
 Results reflect the **issue dev#48 true-town sampling** (post-regeneration;
 the library is complete at **207/207**).
@@ -340,7 +374,8 @@ CEC HDD/CDD tolerance is a reasonable starting reference for the HDD/CDD
 leg, but the temperature-offset gates (e.g. the ~1.5–2 °C Valley
 threshold) should be confirmed against real deltas before being written
 into a passing/failing test. The full-set results above already give
-strong evidence — median |Δ| = 0.57 °C, 94 % of locations within 1.5 °C,
+strong evidence — median |Δ| = 0.57 °C (v0.1.2: 0.61 °C), 92–95 % of
+locations within 1.5 °C,
 and the only 2 outliers being complex-terrain cell/elevation mismatches
 (issue dev#48) rather than a temperature bias — which argues for a
 **terrain-class-aware** gate (e.g. a tighter Valley/desert bound with an
