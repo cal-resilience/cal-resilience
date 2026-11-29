@@ -66,7 +66,7 @@ point-based `screen-sites` prototype handles the practical case meanwhile.
 ## Released
 
 The framework package is at **v0.1.0** and is feature-complete in `main`. Releases to
-date are published data artifacts and tagged statewide-run snapshots; the public
+date are the published data libraries and the pinned input layers; the public
 source release is the next code milestone (see M2 below).
 
 **Hazard library + scoring (v0.1.0 scope).** Ten assessors across Patterns A/B/C:
@@ -109,8 +109,9 @@ ETo at CIMIS station locations from LOCA2-Hybrid, GitHub Release + **Zenodo DOI
 10.5281/zenodo.22906386** (CC-BY-4.0). See
 [`methods/projected_eto_dataset.md`](methods/projected_eto_dataset.md).
 
-**Statewide-run snapshots.** Tagged full-state assessment runs (`statewide-run-011`,
-`statewide-run-014`) serve as empirical baselines and validation gates.
+**Statewide runs.** Full-state assessment runs (run memos in
+[`prototype_runs/`](prototype_runs/)) serve as empirical baselines and validation
+gates. Their per-building files are not published yet (see M1 and M2 below).
 
 **ETo driver-validation program.** A cross-check track validating the LOCA2 inputs to
 the projected-ETo chain against independent references: NASA POWER (temperature,
@@ -134,14 +135,17 @@ refinement continues (proposal 0008, M3 below).
 
 ## Near-term milestones
 
-The milestones below are in execution order. The public source release (**M2**) is
-deliberately **gated on M1**: the drought column must rank correctly before the
-framework goes public, so the first published statewide assessment carries a working
-drought index rather than a saturated one. Remaining milestones are prioritized by
+The milestones below are in execution order. The public source release (**M2**)
+waited on the drought work in **M1**: the drought column had to rank correctly before
+the framework went public, so the first published statewide assessment carries a
+working drought index rather than a saturated one. That work is done
+(statewide-run-018). M2 publishes the code, the methods and county-level aggregates of
+that run; the per-building results follow three weeks after notice to the SPI
+publisher (proposal 0011). Remaining milestones are prioritized by
 value to the core product and by what unblocks external accountability. Versions are
 used loosely; the package is v0.1.0 and the source release coincides with M2.
 
-### M1 — Restore ranking discrimination (gate for the public release)
+### M1 — Restore ranking discrimination (the drought gate for the public release)
 
 The drought column once returned `high` for every California facility (dev#248),
 collapsing the site-screening tally to ~3 effective values across 26,206 facilities
@@ -166,20 +170,26 @@ are fixed. **statewide-run-018 is the current statewide run**
 ([run 022 memo](prototype_runs/022_statewide_run_018.md)): drought as in run-017
 ([run 020 memo](prototype_runs/020_statewide_run_017.md)), building-scale (0–500 m)
 wildfire exposure in place of the 0–20 km rings, and pinned input layers. Runs 015–017
-are superseded for wildfire, and 015 and 016 for drought. Remaining: publish it (GitHub Release +
-Zenodo DOI after the three-week DGS notice period, proposal 0011), then the presentation layer. Gates M2. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
+are superseded for wildfire, and 015 and 016 for drought. The drought gate for M2 is met.
+Remaining: publish the per-building results (GitHub Release, then the Zenodo DOI) when
+the three-week notice period of proposal 0011 closes; the notice goes out with the M2
+flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
 **Research:** dev#1 (SPEI goodness-of-fit), dev#3 (SSP3-7.0 threshold cross-validation).
 
-### M2 — Public source release (gated on M1)
+### M2 — Public source release
 
-Flip the repository to public and cut the v0.1.0 source release. Repository hygiene is
-complete (secret scan clean across history, no private working-dir references,
-SECURITY.md + CITATION.cff present, stale branches removed) — but the launch is held
-until M1 lands so the public release ranks correctly. Post-flip: add the now-public
-repository URL as a related identifier to both Zenodo records (metadata edit, DOIs
-unchanged), and publish the corrected statewide assessment (below).
+Flip the repository to public and cut the v0.1.0 source release, with a release of
+**county-level aggregates** of statewide-run-018: counts of buildings per category, by
+county and hazard, and no per-building rows. Repository hygiene is complete (secret
+scan clean across history, no private working-dir references, SECURITY.md +
+CITATION.cff present, stale branches removed). On the same day, notice goes to the SPI
+publisher (proposal 0011). The per-building results and their Zenodo record are
+published when the three-week window closes, without any building the publisher asks
+to withhold or aggregate. Post-flip: add the now-public repository URL as a related
+identifier to the Zenodo records of the two data libraries (metadata edit, DOIs
+unchanged).
 
-**Status:** hygiene ready; held pending M1. **Effort:** <1 week once M1 lands.
+**Status:** ready; the M1 drought gate is met. **Effort:** <1 week.
 
 ### M3 — Water-supply refinement (largest active workstream)
 
