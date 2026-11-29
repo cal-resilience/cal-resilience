@@ -95,7 +95,7 @@ def main() -> None:
             src = CalFireFhszSource()
             sacramento_lat, sacramento_lon = 38.546, -121.341
             fhsz = src.classify(sacramento_lat, sacramento_lon)
-            print(f"FHSZ class for Sacramento Juvenile Courthouse: {fhsz}")
+            print(f"FHSZ class for Sacramento: {fhsz}")
             """))
 
     cells.append(md("""
@@ -139,9 +139,9 @@ def main() -> None:
             load_builtin_hazards()
 
             sacramento = Facility(
-                bldg_id="34-C2",
-                bldg_name="Sacramento Juvenile Courthouse",
-                address="9605 Kiefer Boulevard",
+                bldg_id="SITE-05",
+                bldg_name="Sacramento",
+                address="-",
                 city="Sacramento",
                 county="Sacramento",
                 property_type="Courthouse",
@@ -165,11 +165,11 @@ def main() -> None:
 
             Sacramento returns `non_classified` for the at-point FHSZ
             lookup, so the FHSZ-only score is `low`. But "non-classified
-            at the courthouse coordinate" doesn't mean "no fire risk in
+            at the building coordinate" doesn't mean "no fire risk in
             the area" — it just means the polygon containing the building
             wasn't recommended for VHFHSZ.
 
-            Sonoma Hall of Justice (run 002) is the canonical example:
+            Santa Rosa (run 002) is the canonical example:
             at-point=`non_classified` despite the 2017 Tubbs fire passing
             within ~6 km. The framework now computes a second indicator
             — **multi-ring exposure** — which buffers concentric rings
@@ -181,14 +181,14 @@ def main() -> None:
     cells.append(code_cell("""
             from cal_resilience.portfolio.schema import Portfolio
             geocoded = Portfolio.from_parquet("data/interim/portfolio_geocoded.parquet")
-            sonoma = next(f for f in geocoded if f.bldg_id == "49-A1")
+            sonoma = next(f for f in geocoded if f.bldg_id == "SITE-08")
             sonoma_result = wildfire.assess(sonoma, cfg.default_horizon_specs())
 
             mr_ir = next(
                 ir for ir in sonoma_result.indicator_results
                 if ir.indicator_name == "multi_ring_exposure"
             )
-            print(f"Sonoma Hall of Justice (49-A1): at-point=non_classified")
+            print(f"Santa Rosa (SITE-08): at-point=non_classified")
             print(f"  multi_ring_score = {mr_ir.value:.3f}")
             print(f"  combined service-life rating = {sonoma_result.service_life_score}")
             print()
@@ -214,8 +214,8 @@ def main() -> None:
 
     cells.append(code_cell("""
             import pandas as pd
-            ids = ["38-A1", "34-C2", "19-AA1", "33-A1",
-                   "31-F1", "49-A1", "09-A1", "37-E1"]
+            ids = ["SITE-07", "SITE-05", "SITE-02", "SITE-04",
+                   "SITE-03", "SITE-08", "SITE-01", "SITE-06"]
             id_to_facility = {f.bldg_id: f for f in geocoded if f.bldg_id in ids}
             rows = []
             for bid in ids:

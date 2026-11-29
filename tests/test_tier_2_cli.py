@@ -26,10 +26,10 @@ def fixtures_env(monkeypatch: pytest.MonkeyPatch) -> Path:
 
 class TestValidateCommand:
     def test_validates_99_a1_fixture(self, runner: CliRunner) -> None:
-        result = runner.invoke(app, ["tier2", "validate", str(FIXTURES_DIR / "99-A1.yaml")])
+        result = runner.invoke(app, ["tier2", "validate", str(FIXTURES_DIR / "DEMO-A1.yaml")])
         assert result.exit_code == 0
         assert "ok:" in result.stdout
-        assert "99-A1" in result.stdout
+        assert "DEMO-A1" in result.stdout
 
     def test_missing_file_exits_1(self, runner: CliRunner, tmp_path: Path) -> None:
         result = runner.invoke(app, ["tier2", "validate", str(tmp_path / "absent.yaml")])
@@ -47,7 +47,7 @@ class TestListCommand:
     def test_lists_fixtures(self, runner: CliRunner, fixtures_env: Path) -> None:
         result = runner.invoke(app, ["tier2", "list"])
         assert result.exit_code == 0
-        for bid in ("99-A1", "99-B1", "99-C1", "99-D1"):
+        for bid in ("DEMO-A1", "DEMO-B1", "DEMO-C1", "DEMO-D1"):
             assert bid in result.stdout
 
     def test_show_completeness_includes_percentages(
@@ -69,22 +69,22 @@ class TestListCommand:
 
 class TestInspectCommand:
     def test_inspects_high_completeness_record(self, runner: CliRunner, fixtures_env: Path) -> None:
-        result = runner.invoke(app, ["tier2", "inspect", "99-A1"])
+        result = runner.invoke(app, ["tier2", "inspect", "DEMO-A1"])
         assert result.exit_code == 0
-        assert "Tier 2 Detail: 99-A1" in result.stdout
+        assert "Tier 2 Detail: DEMO-A1" in result.stdout
         assert "Building Characterization" in result.stdout
         assert "Operational Sensitivity" in result.stdout
         assert "stories_above_grade" in result.stdout
-        # Sections with no populated fields are omitted; for 99-A1
+        # Sections with no populated fields are omitted; for DEMO-A1
         # everything should appear.
         assert "Resilience interventions" in result.stdout
 
     def test_inspects_low_completeness_omits_empty_sections(
         self, runner: CliRunner, fixtures_env: Path
     ) -> None:
-        result = runner.invoke(app, ["tier2", "inspect", "99-C1"])
+        result = runner.invoke(app, ["tier2", "inspect", "DEMO-C1"])
         assert result.exit_code == 0
-        # 99-C1 only populates Building section.
+        # DEMO-C1 only populates Building section.
         assert "Building Characterization" in result.stdout
         # Sections that are entirely None should be skipped.
         assert "Operational Sensitivity" not in result.stdout

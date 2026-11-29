@@ -22,11 +22,11 @@ runner = CliRunner()
 # Fixtures — minimal facilities with the fields the comparison touches
 # ----------------------------------------------------------------------
 
-# Sacramento county courthouse, recorded in two portfolios ~40 m apart.
+# One Sacramento building, recorded in two portfolios ~40 m apart.
 _SAC_A = Facility(
-    bldg_id="34-C1",
-    bldg_name="Gordon D. Schaber Sacramento County Courthouse",
-    address="720 9th St",
+    bldg_id="SITE-17",
+    bldg_name="Downtown Sacramento Building",
+    address="100 First St",
     city="Sacramento",
     county="Sacramento",
     property_type="Courthouse",
@@ -37,8 +37,8 @@ _SAC_A = Facility(
 )
 _SAC_SPI = Facility(
     bldg_id="SPI-31-2280",
-    bldg_name="SACRAMENTO COUNTY COURTHOUSE",
-    address="720 9TH STREET",
+    bldg_name="DOWNTOWN SACRAMENTO BUILDING",
+    address="100 FIRST STREET",
     city="Sacramento",
     county="SACRAMENTO",  # SPI stores uppercase; comparison casefolds
     property_type="Courthouse",
@@ -50,9 +50,9 @@ _SAC_SPI = Facility(
 
 # A facility far from any counterpart (Los Angeles).
 _LA_A = Facility(
-    bldg_id="19-C7",
-    bldg_name="Stanley Mosk Courthouse",
-    address="111 N Hill St",
+    bldg_id="SITE-12",
+    bldg_name="Downtown Los Angeles Building",
+    address="200 Second St",
     city="Los Angeles",
     county="Los Angeles",
     latitude=34.0577,
@@ -61,7 +61,7 @@ _LA_A = Facility(
 
 # A facility with no coordinates — cannot be matched.
 _NO_COORDS = Facility(
-    bldg_id="99-X9",
+    bldg_id="DEMO-X9",
     bldg_name="Ungeocoded annex",
     address="1 Unknown Way",
     city="Nowhere",
@@ -82,7 +82,7 @@ def test_overlap_matches_colocated_facilities():
     pairs = find_geographic_overlap([_SAC_A, _LA_A], [_SAC_SPI])
     assert len(pairs) == 1
     a, b = pairs[0]
-    assert a.bldg_id == "34-C1"
+    assert a.bldg_id == "SITE-17"
     assert b.bldg_id == "SPI-31-2280"
     assert _dist_m(pairs[0]) < 100  # ~44 m apart
 
@@ -186,7 +186,7 @@ def test_overlap_rejects_nonpositive_threshold():
 
 def test_compare_metadata_surfaces_year_discrepancy():
     cmp = compare_metadata((_SAC_A, _SAC_SPI))
-    assert cmp["bldg_id_a"] == "34-C1"
+    assert cmp["bldg_id_a"] == "SITE-17"
     assert cmp["bldg_id_b"] == "SPI-31-2280"
     assert cmp["construction_year"] == {
         "a": 1965,
@@ -230,8 +230,8 @@ def test_gap_analysis_counts_and_gaps():
     assert gaps["n_a_coordinated"] == 2
     assert gaps["n_uncoordinated_a"] == 1
     assert gaps["n_matched"] == 1
-    # LA courthouse is coordinated but has no counterpart in b.
-    assert gaps["only_in_a"] == ["19-C7"]
+    # The LA building is coordinated but has no counterpart in b.
+    assert gaps["only_in_a"] == ["SITE-12"]
     assert gaps["only_in_b"] == []
     assert gaps["match_rate_a"] == pytest.approx(0.5)  # 1 of 2 coordinated
     assert gaps["match_rate_b"] == pytest.approx(1.0)
@@ -290,7 +290,7 @@ def test_cli_cross_portfolio_writes_json(tmp_path: Path):
 
     payload = json.loads(out.read_text())
     assert payload["summary"]["n_matched"] == 1
-    assert payload["summary"]["only_in_a"] == ["19-C7"]
+    assert payload["summary"]["only_in_a"] == ["SITE-12"]
     assert payload["matched_pairs"][0]["construction_year"]["delta"] == 1
 
 

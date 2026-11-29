@@ -239,7 +239,7 @@ def _portfolio(bldg_id: str) -> Portfolio:
             Facility(
                 bldg_id=bldg_id,
                 bldg_name="Fixture Facility",
-                address="720 9th St",
+                address="100 First St",
                 city="Sacramento",
                 county="Sacramento",
                 property_type="Courthouse",
@@ -252,12 +252,12 @@ def _portfolio(bldg_id: str) -> Portfolio:
 
 
 def test_pipeline_derives_adaptive_capacity_from_fixture_detail(_fake_heat: str) -> None:
-    # 99-A1 for extreme_heat: backup_power=high, operations=high, but the
+    # DEMO-A1 for extreme_heat: backup_power=high, operations=high, but the
     # thermal envelope is worst-of(glazing high, redundancy medium, wall/roof
     # high, hvac RUL=8 medium) = medium → weakest-link MIN = medium.
     pipeline = Pipeline(load_config())
     assessment = pipeline.assess_portfolio(
-        _portfolio("99-A1"),
+        _portfolio("DEMO-A1"),
         hazards=[_fake_heat],
         details_dir="tests/fixtures/tier_2",
     )
@@ -271,7 +271,7 @@ def test_pipeline_without_detail_leaves_placeholder(
 ) -> None:
     monkeypatch.delenv("CAL_RESILIENCE_DETAILS_DIR", raising=False)
     pipeline = Pipeline(load_config())
-    assessment = pipeline.assess_portfolio(_portfolio("99-A1"), hazards=[_fake_heat])
+    assessment = pipeline.assess_portfolio(_portfolio("DEMO-A1"), hazards=[_fake_heat])
     (fa,) = assessment.facilities
     assert fa.leed_row[_fake_heat]["adaptive_capacity"] == "requires_site_assessment"
     assert fa.hazard_results[0].adaptive_capacity is None

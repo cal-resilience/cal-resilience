@@ -246,8 +246,7 @@ The built-in portfolio input paths cal-resilience supports out
 of the box: DGS State Property Inventory (SPI, ~26,000 California
 state structures across 107 agencies — the primary path) and a
 user-supplied locations file (CSV / GeoJSON /
-Excel with coords-or-geocode geography). Judicial-branch facilities are
-reachable through SPI like any other state agency. Documents the shared
+Excel with coords-or-geocode geography). Documents the shared
 `resolve_portfolio` seam, the SPI-as-default config knob
 (`config/portfolio.yaml`), the agency-aggregation layer
 (`config/agency_groups.yaml`), the two resolution strategies

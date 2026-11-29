@@ -34,8 +34,8 @@ _GOOD_ROW: dict[str, Any] = {
     "Region": "Region 4",
     "Service Location": "SF Civic Center",
     "Bldg ID": "1-A1",
-    "Bldg Name": "SF Civic Center Courthouse",
-    "Address": "400 McAllister St",
+    "Bldg Name": "SF Civic Center",
+    "Address": "100 Example St",
     "City": "San Francisco",
     "Zip Code": 94102.0,  # Excel typically stores as float
     "Org": "STATE",
@@ -95,8 +95,8 @@ def test_load_one_facility(tmp_path: Path) -> None:
     f = portfolio[0]
     # Loader uses the raw Bldg ID verbatim (no prefix).
     assert f.bldg_id == "1-A1"
-    assert f.bldg_name == "SF Civic Center Courthouse"
-    assert f.address == "400 McAllister St"
+    assert f.bldg_name == "SF Civic Center"
+    assert f.address == "100 Example St"
     assert f.city == "San Francisco"
     assert f.county == "San Francisco"
     assert f.region == "Region 4"
@@ -334,7 +334,7 @@ def test_row_to_facility_preserves_raw_bldg_id() -> None:
     """The loader uses the raw Bldg ID verbatim — no prefix is added, and
     an already-prefixed ID is carried through unchanged."""
     row = {
-        "Bldg ID": "COURT-1-A1",
+        "Bldg ID": "PREFIX-1-A1",
         "Bldg Name": "Foo",
         "Address": "1 Main St",
         "City": "Sacramento",
@@ -342,4 +342,4 @@ def test_row_to_facility_preserves_raw_bldg_id() -> None:
     }
     f = _row_to_facility(row)
     assert isinstance(f, Facility)
-    assert f.bldg_id == "COURT-1-A1"
+    assert f.bldg_id == "PREFIX-1-A1"

@@ -126,8 +126,8 @@ rating is the worst of the at-point class, the near-field category
 and compound fire-weather days.
 
 **It replaced the 0–20 km multi-ring score** (dev#375). The rings were
-added after prototype run 002 to catch buildings such as the Santa
-Rosa Hall of Justice, at-point `non_classified` with the 2017 Tubbs
+added after prototype run 002 to catch buildings such as the downtown Santa
+Rosa prototype site, at-point `non_classified` with the 2017 Tubbs
 fire ~6 km away. No published research characterises building-scale
 exposure at 2–20 km, though: those distances describe fire reaching a
 community, not exposure at a building. The full reasoning, tiers,

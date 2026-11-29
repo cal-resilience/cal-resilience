@@ -24,9 +24,8 @@ framework.
 
 The framework operates on California state-owned and -leased buildings via the DGS
 State Property Inventory (SPI) as the primary portfolio source. Any other portfolio
-can be supplied via `--portfolio <path>` (CSV / GeoJSON / XLSX / Parquet);
-judicial-branch facilities are reachable through SPI like any other agency
-(`--agency`). Climate data comes from Cal-Adapt's 5th Assessment LOCA2-Hybrid
+can be supplied via `--portfolio <path>` (CSV / GeoJSON / XLSX / Parquet), and a
+single SPI agency is selected with `--agency`. Climate data comes from Cal-Adapt's 5th Assessment LOCA2-Hybrid
 downscaling (1/32° ≈ 3 km) read directly from S3 (Architecture D).
 
 ## Glossary

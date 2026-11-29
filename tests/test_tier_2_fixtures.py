@@ -22,9 +22,9 @@ def storage(monkeypatch: pytest.MonkeyPatch) -> Tier2Storage:
 
 class TestSampleFixtures:
     def test_99_a1_high_completeness(self, storage: Tier2Storage) -> None:
-        d = storage.load("99-A1")
+        d = storage.load("DEMO-A1")
         assert d is not None
-        assert d.bldg_id == "99-A1"
+        assert d.bldg_id == "DEMO-A1"
         # Substantial population — adjust the lower bound only if more
         # fields are intentionally added to the high-completeness sample.
         assert d.populated_field_count() >= 60
@@ -54,25 +54,25 @@ class TestSampleFixtures:
                     )
 
     def test_99_b1_medium_completeness(self, storage: Tier2Storage) -> None:
-        d = storage.load("99-B1")
+        d = storage.load("DEMO-B1")
         assert d is not None
         # Roughly half-populated.
         assert 8 <= d.populated_field_count() <= 25
 
     def test_99_c1_low_completeness(self, storage: Tier2Storage) -> None:
-        d = storage.load("99-C1")
+        d = storage.load("DEMO-C1")
         assert d is not None
         assert 1 <= d.populated_field_count() <= 5
 
     def test_99_d1_minimal_record(self, storage: Tier2Storage) -> None:
-        d = storage.load("99-D1")
+        d = storage.load("DEMO-D1")
         assert d is not None
         assert d.populated_field_count() == 0
-        assert d.bldg_id == "99-D1"
+        assert d.bldg_id == "DEMO-D1"
 
     def test_list_finds_all_four_samples(self, storage: Tier2Storage) -> None:
         listed = storage.list_facilities()
-        assert "99-A1" in listed
-        assert "99-B1" in listed
-        assert "99-C1" in listed
-        assert "99-D1" in listed
+        assert "DEMO-A1" in listed
+        assert "DEMO-B1" in listed
+        assert "DEMO-C1" in listed
+        assert "DEMO-D1" in listed

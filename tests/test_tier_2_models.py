@@ -37,8 +37,8 @@ from cal_resilience.tier2.models import (
 
 class TestEmptyRecord:
     def test_empty_facility_detail_valid(self) -> None:
-        d = FacilityDetail(bldg_id="38-A1")
-        assert d.bldg_id == "38-A1"
+        d = FacilityDetail(bldg_id="SITE-07")
+        assert d.bldg_id == "SITE-07"
         assert d.schema_version == "0.1"
         assert d.populated_field_count() == 0
         # All ten section sub-models default-construct.
@@ -130,7 +130,7 @@ class TestSectionSubModels:
 class TestRoundTrip:
     def test_dict_roundtrip(self) -> None:
         d1 = FacilityDetail(
-            bldg_id="34-C2",
+            bldg_id="SITE-05",
             last_record_review=date(2026, 4, 26),
             building=BuildingCharacterization(
                 stories_above_grade=FieldMetadata(
@@ -166,7 +166,7 @@ class TestRoundTrip:
         import yaml
 
         d = FacilityDetail(
-            bldg_id="34-C2",
+            bldg_id="SITE-05",
             last_record_review=date(2026, 4, 26),
             building=BuildingCharacterization(
                 risk_category_asce_7=FieldMetadata(
@@ -178,7 +178,7 @@ class TestRoundTrip:
         )
         data = d.model_dump(mode="json", exclude_none=True)
         text = yaml.safe_dump(data)
-        assert "34-C2" in text
+        assert "SITE-05" in text
         assert "iii" in text  # enum lowered to its string value
         # And it round-trips back through the model.
         reloaded = FacilityDetail.model_validate(yaml.safe_load(text))
@@ -201,7 +201,7 @@ class TestInterventions:
             champion_identified=True,
             implementation_timeline_year=2028,
         )
-        d = FacilityDetail(bldg_id="34-C2", interventions=[intervention])
+        d = FacilityDetail(bldg_id="SITE-05", interventions=[intervention])
         assert d.populated_field_count() == 1
         assert d.interventions[0].intervention_type == InterventionType.HARDENING
 

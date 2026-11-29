@@ -124,7 +124,7 @@ INDICATOR_2100 = "exposure_at_2100"
 # logic returns "exposed" for any low-elevation point — including Imperial
 # Valley and Coachella facilities that sit below sea level but are
 # hydrologically disconnected from the Pacific. Run 007b no-drought (2026-05-18)
-# flagged El Centro / Indio courthouses as SLR-high; they are 50-120 mi
+# flagged El Centro / Indio facilities as SLR-high; they are 50-120 mi
 # inland in the Salton Sink. This allowlist restricts SLR exposure to
 # California counties that touch the Pacific, San Francisco Bay, or the
 # Sacramento-San Joaquin Delta (tidally influenced). Facilities in any

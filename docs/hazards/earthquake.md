@@ -2,7 +2,7 @@
 
 This document explains what the framework's earthquake hazard
 captures, what it deliberately leaves out, and why most California
-courthouses will score `high` on this indicator. It complements the
+facilities will score `high` on this indicator. It complements the
 methods note
 [`docs/methods/earthquake_indicator_choice.md`](../methods/earthquake_indicator_choice.md)
 which covers the technical choice between alternative PGA flavours.
@@ -36,14 +36,14 @@ The Round 4 prototype run results illustrate the pattern:
 
 | Facility | County | PGA (g) | Score |
 |---|---|---:|---|
-| 49-A1 Sonoma HoJ | Sonoma | 0.87 | high |
-| 37-E1 SD Juvenile | San Diego | 0.67 | high |
-| 31-F1 Tahoe City | Placer | 0.59 | high |
-| 33-A1 Riverside Family Law | Riverside | 0.57 | high |
-| 38-A1 SF Civic Center | San Francisco | 0.54 | high |
-| 19-AA1 Catalina | Los Angeles | 0.48 | high |
-| 34-C2 Sac Juvenile | Sacramento | 0.25 | medium |
-| 09-A1 Placerville Main | El Dorado | 0.23 | medium |
+| SITE-08 Santa Rosa | Sonoma | 0.87 | high |
+| SITE-06 San Diego (Linda Vista) | San Diego | 0.67 | high |
+| SITE-03 Tahoe City | Placer | 0.59 | high |
+| SITE-04 Riverside (downtown) | Riverside | 0.57 | high |
+| SITE-07 SF Civic Center | San Francisco | 0.54 | high |
+| SITE-02 Avalon (Catalina) | Los Angeles | 0.48 | high |
+| SITE-05 Sacramento | Sacramento | 0.25 | medium |
+| SITE-01 Placerville | El Dorado | 0.23 | medium |
 
 Six of eight prototype facilities score `high`; two (Sacramento
 and Placerville, both inland from the Sierra crest in the Central

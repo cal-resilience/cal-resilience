@@ -17,7 +17,7 @@ Cal-resilience establishes the California Department of General Services State P
 2. **The natural analytical unit is the state agency.** Each of California's 107 state agencies has its own sustainability roadmap, LEED v5 climate-resilience reporting cadence, and decision-makers. Cal-resilience operates at agency scale by default.
 3. **`--agency` is the primary scoping mechanism**, not a subset convenience. v0.2's dual-path cloud architecture (Studio Lab primary, EC2 occasional, per `docs/cloud_architecture.md`) is sized around per-agency analyses, not statewide analyses.
 4. **Three structural patterns** emerge from SPI: campus-clustered (massive cell-deduplication wins), geographically spread (modest dedup), and mixed. Cal-resilience's tractability across the 107 agencies depends on which pattern each agency exhibits.
-5. **Arbitrary portfolios remain supported** via user-supplied files. Any portfolio can be passed with `--portfolio <path>` pointing to a `.csv`/`.geojson`/`.xlsx`/`.parquet` list; judicial-branch facilities, like those of any state agency, are reachable through SPI's `--agency "JUDICIAL COUNCIL OF CALIFORNIA"` scoping rather than through a separate loader.
+5. **Arbitrary portfolios remain supported** via user-supplied files. Any portfolio can be passed with `--portfolio <path>` pointing to a `.csv`/`.geojson`/`.xlsx`/`.parquet` list; a single agency's facilities are reached through SPI's `--agency` scoping rather than through a separate loader.
 
 The v0.1.1 implementation introduces SPI as the default portfolio with `--agency` as the primary scoping CLI flag, plus a `config/agency_groups.yaml` aggregation layer that resolves user-friendly agency names (CDCR, DSH, CSU, UC, Caltrans) to the per-institution rows SPI actually contains.
 
@@ -120,8 +120,8 @@ cal-resilience assess --portfolio spi --output ./full_state/
 # Any portfolio from a user-supplied file (.csv/.geojson/.xlsx/.parquet)
 cal-resilience assess --portfolio /path/to/my_sites.csv --output ./mine/
 
-# Judicial-branch facilities, like any agency, via SPI
-cal-resilience assess --agency "JUDICIAL COUNCIL OF CALIFORNIA" --output ./judicial/
+# A literal SPI Agency string
+cal-resilience assess --agency "JUDICIAL COUNCIL OF CALIFORNIA" --output ./agency/
 ```
 
 ### `config/agency_groups.yaml`
@@ -287,16 +287,16 @@ The investigation identified three agencies as natural validation candidates for
 - 118 facilities, 92 cells (1.3× fan-out)
 - Studio Lab estimate: ~2.3 hours
 - Tests: geographically-spread pattern (no clustering benefit), SPI-prefixed bldg_id generation for a low-fan-out agency
-- Reachable through SPI's `--agency` scoping like any other agency; exercises the spread pattern at the top of the fan-out distribution
+- Exercises the spread pattern at the low end of the fan-out distribution
 
 The v0.1.1 implementation prompt scopes execution against these three agencies before considering scaling to all 107.
 
 ## Bringing other portfolios
 
-SPI is the default portfolio. Any other portfolio can be supplied as a user file via `--portfolio <path>` pointing to a `.csv`/`.geojson`/`.xlsx`/`.parquet` list with the required coordinate columns. Judicial-branch facilities, like those of any state agency, are reachable through SPI's `--agency "JUDICIAL COUNCIL OF CALIFORNIA"` scoping — no separate loader is required. This covers the workflows earlier drafts handled with a bespoke loader:
+SPI is the default portfolio. Any other portfolio can be supplied as a user file via `--portfolio <path>` pointing to a `.csv`/`.geojson`/`.xlsx`/`.parquet` list with the required coordinate columns. A single agency's facilities are reached through SPI's `--agency` scoping — no separate loader is required. This covers the workflows earlier drafts handled with a bespoke loader:
 
 - **Reproducibility of earlier results.** Prototype 8 hazard analysis and run 007 results live in the repo as institutional record.
-- **External methodology review.** Per proposal 0004 Track 3, the LA County pilot runs against the LA County subset (the judicial-branch facilities in that county are reachable via SPI's `--agency` scoping).
+- **External methodology review.** Per proposal 0004 Track 3, the LA County pilot runs against the LA County subset of SPI.
 - **Comparison capabilities.** Future v0.2+ work (proposal 0006 capability 2) compares one portfolio against another (e.g. an agency subset vs a user-supplied list).
 
 ## Methodology cross-references

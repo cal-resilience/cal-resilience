@@ -257,9 +257,9 @@ source workbook renames a column. The Pydantic model fails loudly. The
 loader in `portfolio/loader.py` tolerates header row placement shifts
 and renamed columns; the geocoder in `portfolio/geocoder.py` wraps
 Nominatim behind a Parquet cache so the 8-minute first-run geocoding
-becomes instant thereafter. Three rows in the April 2026 property list
-fail Pydantic validation at load time — `bldg_id` values `74-B1`,
-`30-O1`, and `30-P1`, each with `NaN` in a required field such as
+becomes instant thereafter. Three rows in the reference property list
+fail Pydantic validation at load time — `bldg_id` values `SITE-19`,
+`SITE-14`, and `SITE-15`, each with `NaN` in a required field such as
 `property_type` or `managing_party`. These are source-data quality items
 for the property-list maintainer, not code items; the loader logs
 each skip and continues. **Read first:** `portfolio/schema.py`.
@@ -562,7 +562,7 @@ km — Riverside-style cases where the nearest very_high SRA is 30
 km out in the San Bernardino mountains. The future
 `wildfire_smoke` hazard is the right architectural answer to that
 gap (smoke and flame operate on fundamentally different physical
-scales). *Most affected:* LRA-city courthouses with mid-range
+scales). *Most affected:* LRA-city buildings with mid-range
 smoke exposure. *What to do:* Yale postgrads review the
 `multi_ring_exposure` calibration during Phase B; USF undergrads
 implement `wildfire_smoke.py` and `hectares_burned` in Phase C.

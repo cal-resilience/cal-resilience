@@ -49,7 +49,7 @@ def _drought_result() -> HazardResult:
     ]
     return HazardResult(
         hazard_id="drought",
-        facility_bldg_id="01-A1",
+        facility_bldg_id="SITE-09",
         current_score="low",
         service_life_score="high",
         indicator_results=irs,
@@ -104,7 +104,7 @@ def test_plot_drought_fraction_by_horizon_uses_ensemble_spread():
 def test_plot_drought_fraction_by_horizon_raises_without_indicator():
     empty = HazardResult(
         hazard_id="drought",
-        facility_bldg_id="01-A1",
+        facility_bldg_id="SITE-09",
         current_score="NA",
         service_life_score="NA",
         indicator_results=[],

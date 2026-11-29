@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Round 1 combined prototype run — all five implemented hazards.
 
-Reads the existing prototype facility selection (eight courthouses) and
+Reads the existing prototype facility selection (eight facilities) and
 runs every implemented hazard against every horizon under SSP3-7.0:
 
     extreme_heat       continuous-ensemble pattern

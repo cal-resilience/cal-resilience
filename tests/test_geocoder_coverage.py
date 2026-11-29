@@ -127,7 +127,7 @@ class TestMapboxRateLimitAndErrors:
         geocoder._last_call_time = __import__("time").monotonic()  # type: ignore[attr-defined]
         slept: list[float] = []
         monkeypatch.setattr(geocoder_mod.time, "sleep", lambda s: slept.append(s))
-        result = geocoder.geocode("720 9th St, Sacramento, CA")
+        result = geocoder.geocode("100 First St, Sacramento, CA")
         assert result is not None
         assert (result.latitude, result.longitude, result.confidence) == (38.0, -121.0, 0.9)
         assert slept and slept[0] > 0.0

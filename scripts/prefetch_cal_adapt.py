@@ -52,7 +52,7 @@ Usage examples::
     python scripts/prefetch_cal_adapt.py --scope all --variables tasmax,wspeed
 
     # Legacy: a single bldg_id (kept for backwards compat with prototype 001).
-    python scripts/prefetch_cal_adapt.py 38-A1
+    python scripts/prefetch_cal_adapt.py SITE-07
 """
 
 from __future__ import annotations

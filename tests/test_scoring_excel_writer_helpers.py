@@ -59,12 +59,12 @@ def test_safe_sheet_title_truncates_to_28_chars_for_collision_room() -> None:
 
 def test_safe_sheet_title_disambiguates_collisions() -> None:
     used: set[str] = set()
-    a = _safe_sheet_title("38-A1", used)
-    b = _safe_sheet_title("38-A1", used)
-    c = _safe_sheet_title("38-A1", used)
-    assert a == "38-A1"
-    assert b == "38-A1_2"
-    assert c == "38-A1_3"
+    a = _safe_sheet_title("SITE-07", used)
+    b = _safe_sheet_title("SITE-07", used)
+    c = _safe_sheet_title("SITE-07", used)
+    assert a == "SITE-07"
+    assert b == "SITE-07_2"
+    assert c == "SITE-07_3"
     assert {a, b, c} == used
 
 

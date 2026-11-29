@@ -20,14 +20,14 @@ failures: 0
 
 | bldg_id | name | heat | cold | drght | wind | wildfire | landsl | flood | quake | SLR | tsunami |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 38-A1 | SF Civic Center | medium | low | high | low | low | low | low | high | low | high |
-| 34-C2 | Sacramento Juv. | high | low | low | low | low | low | low | medium | low | low |
-| 19-AA1 | Catalina | high | low | high | low | high | low | high | high | low | high |
-| 33-A1 | Riverside FL | high | low | high | low | low | low | low | high | low | low |
-| 31-F1 | Tahoe City | high | low | low | low | high | low | high | high | low | low |
-| 49-A1 | Sonoma HoJ | high | low | low | low | medium | low | low | high | low | high |
-| 09-A1 | Placerville | high | low | low | low | high | low | low | medium | low | low |
-| 37-E1 | SD Juvenile | high | low | high | low | high | low | low | high | low | high |
+| SITE-07 | SF Civic Center | medium | low | high | low | low | low | low | high | low | high |
+| SITE-05 | Sacramento | high | low | low | low | low | low | low | medium | low | low |
+| SITE-02 | Catalina | high | low | high | low | high | low | high | high | low | high |
+| SITE-04 | Riverside | high | low | high | low | low | low | low | high | low | low |
+| SITE-03 | Tahoe City | high | low | low | low | high | low | high | high | low | low |
+| SITE-08 | Santa Rosa | high | low | low | low | medium | low | low | high | low | high |
+| SITE-01 | Placerville | high | low | low | low | high | low | low | medium | low | low |
+| SITE-06 | San Diego (Linda Vista) | high | low | high | low | high | low | low | high | low | high |
 
 **80 cells filled, 0 errors.** All 240 indicator-horizon
 evaluations completed against warm cache.
@@ -40,14 +40,14 @@ designmaps endpoint:
 
 | Facility | County | PGA (g) | Score | Notes |
 |---|---|---:|---|---|
-| 49-A1 Sonoma HoJ | Sonoma | **0.84** | high | Highest; Hayward / Rodgers Creek complex proximity |
-| 31-F1 Tahoe City | Placer | 0.64 | high | Sierra-frontal seismicity |
-| 33-A1 Riverside Family Law | Riverside | 0.56 | high | San Andreas / San Jacinto influence |
-| 38-A1 SF Civic Center | San Francisco | 0.53 | high | Deterministic-capped (`pgauh=0.75`, `pga84th=0.54`, `pgam=0.54`) |
-| 37-E1 SD Juvenile | San Diego | 0.53 | high | Rose Canyon Fault; uniform-hazard binding (`pgam=pgauh=0.53`) |
-| 19-AA1 Catalina | Los Angeles | 0.48 | high | Off-shore Catalina fault complex |
-| 09-A1 Placerville Main | El Dorado | 0.23 | medium | Sierra foothills, less-active faulting |
-| 34-C2 Sacramento Juvenile | Sacramento | 0.22 | medium | Central Valley, removed from major faults |
+| SITE-08 Santa Rosa | Sonoma | **0.84** | high | Highest; Hayward / Rodgers Creek complex proximity |
+| SITE-03 Tahoe City | Placer | 0.64 | high | Sierra-frontal seismicity |
+| SITE-04 Riverside (downtown) | Riverside | 0.56 | high | San Andreas / San Jacinto influence |
+| SITE-07 SF Civic Center | San Francisco | 0.53 | high | Deterministic-capped (`pgauh=0.75`, `pga84th=0.54`, `pgam=0.54`) |
+| SITE-06 San Diego (Linda Vista) | San Diego | 0.53 | high | Rose Canyon Fault; uniform-hazard binding (`pgam=pgauh=0.53`) |
+| SITE-02 Catalina | Los Angeles | 0.48 | high | Off-shore Catalina fault complex |
+| SITE-01 Placerville | El Dorado | 0.23 | medium | Sierra foothills, less-active faulting |
+| SITE-05 Sacramento | Sacramento | 0.22 | medium | Central Valley, removed from major faults |
 
 The deterministic-cap story is visible at SF (pgam = 0.54 g
 because pga84th < pgauh) and SD (pgam = 0.53 g because pgam =
@@ -68,14 +68,14 @@ SPEI-12 < -1.0):
 
 | Facility | Baseline 1961-1990 | Mid-century 2031-2060 | End-century 2070-2099 | Score (service-life) |
 |---|---:|---:|---:|---|
-| 38-A1 SF Civic | 0.152 | 0.433 | **0.782** | high |
-| 34-C2 Sacramento | 0.153 | 0.849 | **0.000** | low |
-| 19-AA1 Catalina | 0.158 | 0.921 | **1.000** | high |
-| 33-A1 Riverside | 0.152 | 0.986 | **1.000** | high |
-| 31-F1 Tahoe | 0.158 | 0.997 | **0.000** | low |
-| 49-A1 Sonoma | 0.158 | 0.850 | **0.000** | low |
-| 09-A1 Placerville | 0.158 | 0.953 | **0.000** | low |
-| 37-E1 SD | 0.158 | 0.900 | **1.000** | high |
+| SITE-07 SF Civic | 0.152 | 0.433 | **0.782** | high |
+| SITE-05 Sacramento | 0.153 | 0.849 | **0.000** | low |
+| SITE-02 Catalina | 0.158 | 0.921 | **1.000** | high |
+| SITE-04 Riverside | 0.152 | 0.986 | **1.000** | high |
+| SITE-03 Tahoe | 0.158 | 0.997 | **0.000** | low |
+| SITE-08 Sonoma | 0.158 | 0.850 | **0.000** | low |
+| SITE-01 Placerville | 0.158 | 0.953 | **0.000** | low |
+| SITE-06 SD | 0.158 | 0.900 | **1.000** | high |
 
 **Baseline values track theoretical Φ(-1.0) ≈ 0.159 across all
 8 facilities** (the drought-month frequency of a SPEI < -1.0
@@ -131,7 +131,7 @@ sea_level_rise, tsunami, landslides), run 007a produces results
 identical to run 004 within the same agreement bands. Notable
 spot-checks:
 
-- **Extreme heat**: SF (38-A1) baseline 7.3 days/yr above EHT,
+- **Extreme heat**: SF (SITE-07) baseline 7.3 days/yr above EHT,
   end-century 17.1 days p50 — same as run 001. Agreement
   `likely` at the medium/high boundary (49 GCMs in medium, 13 in
   high), matching the run-001 finding.

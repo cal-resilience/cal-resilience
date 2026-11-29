@@ -27,7 +27,7 @@ def sample_facility() -> Facility:
     return Facility(
         bldg_id="TEST-001",
         bldg_name="Test Courthouse",
-        address="720 9th St",
+        address="100 First St",
         city="Sacramento",
         county="Sacramento",
         zip_code="95814",

@@ -36,7 +36,7 @@ def _synthetic_da(year: int = 2050) -> xr.DataArray:
 class TestSnapToLoca2Cell:
     def test_known_point(self) -> None:
         """A known coordinate snaps to the floor(lat*32), floor(lon*32) pair."""
-        # Sacramento Juvenile Courthouse
+        # A Sacramento point
         i, j = snap_to_loca2_cell(38.546, -121.341)
         assert i == int(38.546 * 32)  # 1233
         assert j == int(-121.341 * 32) - 1  # negative floor: -3883

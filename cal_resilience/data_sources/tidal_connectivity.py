@@ -2,7 +2,7 @@
 
 ``sea_level_rise`` must not flag a low-lying but hydrologically **disconnected**
 site as exposed. Run 007b (2026-05-18) did exactly that: El Centro and Indio
-courthouses came back SLR-exposed because they sit below sea level in the
+facilities came back SLR-exposed because they sit below sea level in the
 Salton Sink, 50-120 mi inland with no path to the Pacific. The first fix was a
 county allowlist, which works but is coarse in the other direction — Los Angeles
 County is on it because the county touches the Pacific at San Pedro, so

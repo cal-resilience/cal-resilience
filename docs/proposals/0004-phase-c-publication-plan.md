@@ -76,13 +76,13 @@ About 2 contributor-weeks. Best assigned to a contributor comfortable with both 
 
 ### Scope
 
-LA County has 56 judicial-branch facilities (reachable through SPI's "JUDICIAL COUNCIL OF CALIFORNIA" agency, like any other agency) — the largest concentration in any single county — and among the highest heat exposure of any California county. The pilot runs the full assessment plus the new capabilities from proposal 0003 v2 against this subset and produces publication-ready outputs. (Specifically: the California Future Weather Library Capability B for EPW outputs, and the v0.1.5 site selection prototype for any leasing-candidate site-screening exercises. Polygon-aware Capability A is v0.4 work and post-pilot.)
+LA County has the largest concentration of state facilities in any single county, and among the highest heat exposure of any California county. The pilot runs the full assessment plus the new capabilities from proposal 0003 v2 against this subset and produces publication-ready outputs. (Specifically: the California Future Weather Library Capability B for EPW outputs, and the v0.1.5 site selection prototype for any leasing-candidate site-screening exercises. Polygon-aware Capability A is v0.4 work and post-pilot.)
 
 Specifically:
 
 - **Facility-level assessment** — all 56 facilities × all ten hazards × three horizons (baseline, 2031–2060, 2070–2099) under SSP3-7.0 as the default scenario. SSP5-8.5 as a stress test in supplementary material.
 - **Site-screening exercise** — if there are any active leasing candidates in LA County (the sponsoring agency's real estate team should be asked), run them through the v0.1.5 site selection prototype (the v0.4 Capability A polygon-aware site screening per proposal 0003 v2 is post-pilot work; the prototype handles the practical case for the v0.3 LA County pilot scoping) and include as a worked example. If there are none, screen three hypothetical candidates chosen for geographic and elevation spread (one coastal, one inland flat, one foothill) to demonstrate the capability.
-- **EPW outputs** — generate Future TMY EPW files for three representative facilities: one coastal (Long Beach Courthouse area), one inland flat (Pomona Courthouse area), one foothill (Pasadena Courthouse area). These pair with the climate risk assessment to support a section on energy modeling under future climate.
+- **EPW outputs** — generate Future TMY EPW files for three representative facilities: one coastal (Long Beach), one inland flat (Pomona), one foothill (Pasadena). These pair with the climate risk assessment to support a section on energy modeling under future climate.
 - **Aggregate views** — county-level summary of high-risk facilities by hazard, a heat exposure map, a wildfire exposure map, and a flood exposure map.
 
 ### Deliverables

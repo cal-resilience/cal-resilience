@@ -383,7 +383,7 @@ def _assess_one_facility(
                 # justification for the cap -- but it is nowhere near inside
                 # the resolution of a FEMA flood zone, a CGS landslide polygon
                 # or an Alquist-Priolo fault zone, which are parcel-scale.
-                # Observed: 19-AA1 returned ms58_value=5 susceptibility=moderate
+                # Observed: SITE-02 returned ms58_value=5 susceptibility=moderate
                 # for a landslide polygon at a point the building is not at.
                 climate_facility = facility.model_copy(
                     update={

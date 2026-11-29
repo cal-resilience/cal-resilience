@@ -22,7 +22,7 @@ choices:
 
 * ``bldg_id`` ← ``f"SPI-{Real_Property_Number}-{Structure_Number}"``.
   Unambiguous (the ``SPI-`` prefix self-identifies the source and won't
-  collide with a workbook's ``01-A1`` style) and stable across SPI
+  collide with a workbook's ``SITE-09`` style) and stable across SPI
   refreshes.
 * ``bldg_name`` ← ``Structure_Name`` (or ``Real_Property_Name`` when
   the structure record has no name of its own).

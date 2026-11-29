@@ -2,7 +2,7 @@
 
 Two real failures drive this: DGS SPI records with a dropped longitude sign
 (SPI-637-59678 in run 008; three more in the 2026-09-24 DGS edit), and a
-geocode that put 33-F3 in Nebraska (run 007b). Nothing on any portfolio path
+geocode that put SITE-16 in Nebraska (run 007b). Nothing on any portfolio path
 checked a coordinate before the hazards sampled it.
 """
 
@@ -58,7 +58,7 @@ class TestCheckCoordinate:
     @pytest.mark.parametrize(
         ("lat", "lon"),
         [
-            (41.01, -95.89),  # 33-F3's run-007b geocode (Nebraska)
+            (41.01, -95.89),  # SITE-16's run-007b geocode (Nebraska)
             (0.0, 0.0),  # null island
             (38.57, 121.49 + 10),  # positive longitude that is NOT a flip of California
             (-38.57, -121.49),  # latitude sign error is not auto-repaired

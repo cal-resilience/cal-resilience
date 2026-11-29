@@ -271,8 +271,8 @@ class TestSeaLevelRiseHazard:
         finish-floor datum key is emitted)."""
         non_tidal = Facility(
             bldg_id="EC-001",
-            bldg_name="El Centro courthouse",
-            address="939 Main St",
+            bldg_name="El Centro building",
+            address="1 Main St",
             city="El Centro",
             county="Imperial",  # not in CA_TIDAL_COUNTIES
             property_type="Courthouse",
@@ -409,8 +409,8 @@ class TestAboveCeilingShortCircuit:
         ordering is what keeps the Salton Sink out, and it is cheaper too."""
         inland = Facility(
             bldg_id="I-001",
-            bldg_name="El Centro courthouse",
-            address="939 Main St",
+            bldg_name="El Centro building",
+            address="1 Main St",
             city="El Centro",
             county="Imperial",
             latitude=32.792,

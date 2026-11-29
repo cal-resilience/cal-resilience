@@ -44,7 +44,7 @@ hospitals, water-treatment plants, transit stations.
 
 The framework default was raised to **High** during the run 007b
 calibration review (2026-05-18) because
-courthouses meet OPC's stated criterion for the High track —
+long-lived public buildings meet OPC's stated criterion for the High track —
 "very long design lives and low risk tolerance" — more squarely than
 the generic 50+-year capital project criterion that motivates
 Intermediate-High. Both tracks are loaded; the choice lives in

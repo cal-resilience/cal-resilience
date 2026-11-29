@@ -62,9 +62,9 @@ is **one YAML file per facility, named by `bldg_id`**:
 
 ```
 $CAL_RESILIENCE_DETAILS_DIR/
-  38-A1.yaml
-  34-C2.yaml
-  19-AA1.yaml
+  SITE-07.yaml
+  SITE-05.yaml
+  SITE-02.yaml
   ...
 ```
 
@@ -79,7 +79,7 @@ source's `last_updated` carried at the section level) or a mapping
 with explicit per-field provenance:
 
 ```yaml
-bldg_id: 38-A1
+bldg_id: SITE-07
 last_updated: 2026-01-15
 last_reviewed_by: "Facilities FMS, J. Smith"
 
@@ -128,8 +128,8 @@ assessments.
 ### Section 2 — Operational sensitivity
 
 Supports LEED column 5 (Sensitivity). Operational data has
-**portfolio-specific provenance**: for a judicial-branch portfolio it
-is court-administration records; for hospitals it is hospital-system
+**portfolio-specific provenance**: for a state agency it
+is the agency's administrative records; for hospitals it is hospital-system
 data; for REITs it is tenant data. The schema is portfolio-agnostic;
 the acquisition path varies by owner.
 
@@ -402,8 +402,8 @@ computing damage probabilities.
    partial Tier 2 produce partial column-5-7 answers; facilities
    with full Tier 2 produce fully-evidenced rows.
 7. **Worked example documentation** showing a hand-populated Tier 2
-   record for one prototype facility (e.g. Sacramento Juvenile
-   Courthouse) and the resulting LEED row before/after.
+   record for one prototype facility (e.g. the Sacramento
+   site) and the resulting LEED row before/after.
 
 The roadmap is intentionally not on a calendar. v0.2 begins after
 Round 5 closes and the framework is feature-complete for Class 1.

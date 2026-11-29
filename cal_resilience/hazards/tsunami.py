@@ -46,7 +46,7 @@ agreement column as ``robust (deterministic)``.
 **Coast-only.** Inland facilities (Sacramento, Tahoe, Riverside, El
 Dorado) are universally outside the layer. The interesting coastal
 cases are the ones inland of the immediate beach: SF Civic Center,
-Avalon (Catalina), San Diego Juvenile Court, Santa Rosa (Sonoma) — the
+Avalon (Catalina), San Diego (Linda Vista), Santa Rosa (Sonoma) — the
 2022 layer extends inland up low-lying drainages and bay margins, so
 "coastal" alone isn't enough to predict the result.
 

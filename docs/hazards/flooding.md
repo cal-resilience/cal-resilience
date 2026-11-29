@@ -96,18 +96,18 @@ The acquired California NFHL has 1,407 V-prefix polygons (mostly
 VE) versus 43,553 A-prefix polygons — a ~31:1 riverine-to-coastal
 ratio.
 
-## Why the courthouse portfolio shows few V flags
+## Why the prototype portfolio shows few V flags
 
-Courthouses are downtown civic facilities, sited inland of any V
-zone. Of the eight prototype facilities none trigger the V/VE
-indicator. Two trigger the riverine A indicator: Catalina
-Courthouse (AE zone covers Avalon's harborfront and the drainage
-behind it) and Tahoe City Courthouse (A zone covers the
+The prototype facilities are downtown civic buildings, sited inland of
+any V zone. Of the eight prototype facilities none trigger the V/VE
+indicator. Two trigger the riverine A indicator: Avalon on Catalina
+Island (AE zone covers the harborfront and the drainage
+behind it) and Tahoe City (A zone covers the
 lakeshore). Both are real flood exposures.
 
-The other six prototype facilities — SF Civic Center, Sacramento
-Juvenile, Riverside Family Law, Sonoma Hall of Justice, El Dorado
-Main, San Diego Juvenile — sit in non-SFHA areas (zone X). For
+The other six prototype facilities — SF Civic Center, Sacramento,
+Riverside (downtown), Santa Rosa, Placerville,
+San Diego (Linda Vista) — sit in non-SFHA areas (zone X). For
 the v0.1 indicator they score `low`.
 
 ## Limitations
