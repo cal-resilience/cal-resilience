@@ -140,19 +140,33 @@ class DwrSmallSystemsSource(DataSource):
             return self._find_live(lat, lon)
         return None
 
-    def _find_offline(self, lat: float, lon: float) -> SmallSystemFeature | None:
+    def layer(self):
+        """The offline small-systems layer (EPSG:4326), loaded once."""
         import geopandas as gpd
-        from shapely.geometry import Point
 
         if self._gdf is None:
+            if self._layer_path is None or not self._layer_path.exists():
+                raise FileNotFoundError(f"i07 layer not found: {self._layer_path}")
             log.info("loading DWR i07 small-systems layer from %s", self._layer_path)
             path = self._layer_path
-            assert path is not None
             gdf = gpd.read_parquet(path) if path.suffix == ".geoparquet" else gpd.read_file(path)
             if gdf.crs is not None and gdf.crs.to_epsg() != 4326:
                 gdf = gdf.to_crs(epsg=4326)
             self._gdf = gdf
+        return self._gdf
 
+    def feature_from_row(self, row: object, *, matched_by: str) -> SmallSystemFeature | None:
+        """A :class:`SmallSystemFeature` from one row of :meth:`layer`."""
+        return self._feature_from_row(row, matched_by=matched_by)
+
+    @property
+    def nearest_fallback(self) -> bool:
+        return self._nearest_fallback
+
+    def _find_offline(self, lat: float, lon: float) -> SmallSystemFeature | None:
+        from shapely.geometry import Point
+
+        self.layer()
         point = Point(lon, lat)
         # Spatial-index point-in-polygon (identical to a linear gdf.contains
         # scan, index-accelerated); overlaps are still disambiguated by _smallest.

@@ -57,7 +57,7 @@ class TestEveryDegradedSitePassesTheMatch:
         other one does, and passing None there would recreate the blind spot."""
         calls = WS_SRC.count("self._degraded(")
         with_sabl = WS_SRC.count("                sabl,\n            )") + WS_SRC.count(
-            "self._degraded(facility, reason, sabl)"
+            "self._degraded(subject_id, reason, sabl)"
         )
         # 3 call sites; all 3 pass sabl (the no-match case passes sabl=None
         # through _resolve_with_reason, which is correct rather than omitted).
