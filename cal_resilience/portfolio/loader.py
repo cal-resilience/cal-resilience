@@ -45,7 +45,6 @@ COLUMN_MAP: dict[str, str] = {
     "Title Holder": "title_holder",
     "Managing Party": "managing_party",
     "% Share": "share_pct",
-    "Exclusive Court SF (ECSF)": "exclusive_court_sf",
     "Building Gross SF (BGSF)": "building_gross_sf",
     "Property Type": "property_type",
     "Orig Construction": "construction_year",

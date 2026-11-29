@@ -381,6 +381,10 @@ what they change for a user. The entries after them predate dev#176.
   in place, not re-run; no number changed. `scripts/select_prototype_facilities.py`
   takes the workbook path, `--property-type` and `--prefer PROFILE=BLDG_ID`
   instead of a fixed list of building ids.
+- **The portfolio loader no longer maps the `Exclusive Court SF (ECSF)` column.**
+  The `exclusive_court_sf` field is removed from `Facility`; nothing read it. A
+  workbook or a cached portfolio that still has the column loads as before, and
+  the column is ignored.
 - **Coordinates outside California are rejected (dev#353, dev#354).** A facility
   outside a padded California box is skipped as `coordinate outside California`,
   for every portfolio source. A dropped SPI longitude sign is corrected and
