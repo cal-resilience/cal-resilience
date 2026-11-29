@@ -1,4 +1,4 @@
-# California Future Weather Library — v0.1.1 release
+# California Future Weather Library — v0.1.2 release
 
 A set of **207 EnergyPlus Weather (EPW) files** covering **65
 representative California locations** across **all 16 Title-24 climate
@@ -15,9 +15,14 @@ without doing their own downscaling or morphing.
   (end-to-end) and
   [`docs/methods/weather_library_methodology.md`](methods/weather_library_methodology.md)
   (bridge defensibility + bias-correction exposure).
-- **Status:** v0.1.1 — **complete, 207/207.** The full SSP3-7.0 core
+- **Status:** v0.1.2 — **complete, 207/207.** The full SSP3-7.0 core
   (195) plus all 12 mid-century bridge overlays. The 8 CZ11/CZ16
   complex-terrain sites use the issue dev#48 true-town sampling.
+- **v0.1.2 replaces v0.1.0 and v0.1.1. Replace all 207 files.** The earlier
+  files left the `DATA PERIODS` start day blank, which EnergyPlus refuses,
+  and carried daylight saving and 29 February in the time axis. v0.1.2 is
+  the 8,760-hour non-leap calendar in Pacific Standard Time. See
+  [`tmy_methodology.md`](methods/tmy_methodology.md) and the `CHANGELOG`.
 
 ---
 
@@ -163,11 +168,11 @@ mid-century mean for SSP2-4.5)`.
   nearly one per library location.
 - **External sanity check (done):** an independent comparison of the
   **baseline** EPWs against observation-based COB TMYx.2009-2023 for **63
-  of the 65 locations** gives a **near-zero mean bias (−0.03 °C)** and
-  **95 % of sites within 1.5 °C** (post issue dev#48 true-town sampling). The
-  dev#48 fix resolved the worst outlier (Grass Valley −3.55 → +0.16 °C); the
-  2 residual outliers are documented complex-terrain known limitations
-  (Bishop +4.86, Sierra City −2.26). Full method, results, and the
+  of the 65 locations** gives a **near-zero mean bias (+0.00 °C)**, a median
+  absolute difference of 0.61 °C and **58 of 63 sites within 1.5 °C**
+  (v0.1.1: −0.03 °C, 0.57 °C, 60 of 63). The 2 largest outliers are
+  documented complex-terrain known limitations (Bishop +4.89, Sierra City
+  −2.17). Full method, results, and the
   reproducibility manifest are in
   [`weather_library_validation.md`](weather_library_validation.md). The
   pass/fail acceptance tolerances remain open (proposal 0003 v2 **Q3**).
@@ -209,13 +214,14 @@ are **not** in the git tree — `data/processed/*` stays gitignored, so
 clones remain lean.
 
 - **GitHub Release** —
-  [`weather-library-v0.1.1`](https://github.com/cal-resilience/cal-resilience/releases/tag/weather-library-v0.1.1)
-  carries `california-future-weather-library-v0.1.1.tar.gz` (37 MB,
-  expands to ~339 MB in the `baseline/ ssp370/ ssp245/ ssp585/` layout
+  [`weather-library-v0.1.2`](https://github.com/cal-resilience/cal-resilience/releases/tag/weather-library-v0.1.2)
+  carries `california-future-weather-library-v0.1.2.tar.gz` (38 MB,
+  expands to ~340 MB in the `baseline/ ssp370/ ssp245/ ssp585/` layout
   above), plus `SHA256SUMS.txt` (per-file) and a bundle `README.md`.
 - **Zenodo** — the same tarball is archived on Zenodo with a citable,
-  permanent DOI: **<https://doi.org/10.5281/zenodo.21361854>** (see
-  *Citation*).
+  permanent DOI: **<https://doi.org/10.5281/zenodo.24637942>** (see
+  *Citation*). <https://doi.org/10.5281/zenodo.21361853> always resolves to
+  the latest version.
 
 To use the files: download and extract the tarball; the folder structure
 matches the *File organization* section above. Regenerating them from
@@ -226,9 +232,9 @@ docs).
 
 If you use the California Future Weather Library, cite the data release:
 
-> cal-resilience. (2026). *California Future Weather Library v0.1.1
+> cal-resilience. (2026). *California Future Weather Library v0.1.2
 > (207 EPW files)* [Data set]. Zenodo.
-> <https://doi.org/10.5281/zenodo.21361854>
+> <https://doi.org/10.5281/zenodo.24637942>
 
 Also cite the framework (see the repository `README.md` *Citation*
 section) and note the underlying Cal-Adapt / California 5th Climate Change

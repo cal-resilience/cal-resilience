@@ -32,7 +32,7 @@ sources:
   climakitae:
     name: "climakitae"
     url: "https://github.com/cal-adapt/climakitae"
-    docs: "https://climakitae.readthedocs.io/en/latest/"
+    docs: "https://cal-adapt.github.io/climakitae/dev/"
     pypi: "https://pypi.org/project/climakitae/"
     license: BSD-3-Clause
 
@@ -747,7 +747,7 @@ sources:
 
   arup_taxonomy:
     name: "Arup / AECOM / OFB Universal Taxonomy for Natural Hazard and Climate Risk and Resilience Assessments"
-    url: "https://www.arup.com/insights/universal-taxonomy-natural-hazard-climate-risk-resilience-assessments"
+    url: "https://www.arup.com/insights/a-universal-taxonomy-for-natural-hazard-and-climate-risk-and-resilience-assessments/"
     vintage: 2024
     citation: >
       Arup (2024). A Universal Taxonomy for Natural Hazard and Climate Risk

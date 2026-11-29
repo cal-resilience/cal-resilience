@@ -139,7 +139,7 @@ Class 2 placeholders.
 
 ### Arup Universal Taxonomy
 
-The [Arup taxonomy](https://www.arup.com/insights/universal-taxonomy-natural-hazard-climate-risk-resilience-assessments)
+The [Arup taxonomy](https://www.arup.com/insights/a-universal-taxonomy-for-natural-hazard-and-climate-risk-and-resilience-assessments/)
 (Arup 2024) adds a pair of meta-ratings on top of whichever scoring scheme
 a project uses: a **Risk Class 0–3** grading the depth of the hazard
 analysis, and a **Resilience Class 0–3** grading the depth of the
@@ -155,7 +155,7 @@ California's 5th Climate Change Assessment (CA5) is the 2024–2025
 scientific release coordinated by the California Natural Resources Agency
 and delivered through the [Cal-Adapt Analytics
 Engine](https://analytics.cal-adapt.org) and its Python client
-[`climakitae`](https://climakitae.readthedocs.io). CA5 publishes
+[`climakitae`](https://github.com/cal-adapt/climakitae). CA5 publishes
 **downscaled** global climate model output — meaning coarse 100 km GCM
 grids have been translated onto California-scale grids (3 km) through
 either statistical methods (**LOCA2-Hybrid**, daily, 15 GCMs) or
@@ -177,8 +177,8 @@ tail-risk sensitivity.
 ### CDCR and DSH reporting convention
 
 Both the [CDCR 2023
-Roadmap](https://www.cdcr.ca.gov/oca/sustainability-programs/) and the
-[DSH 2024–25 Roadmap](https://www.dsh.ca.gov/Sustainability/) report
+Roadmap](https://green.ca.gov/Documents/CDCR/2023_CDCR_Sustainability_Roadmap_Executive_Revision_FINAL.pdf) and the
+[DSH 2024–25 Roadmap](https://green.ca.gov/Documents/DSH/2024-25%20DSH%20Final%20Sustainability%20Roadmap_Signed_Accessibility_Passed.pdf) report
 three horizons: a historical baseline of 1961–1990, a mid-century
 projection of 2031–2060, and an end-century projection of 2070–2099.
 The metrics they surface are a superset of this framework's indicators:

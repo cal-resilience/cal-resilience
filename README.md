@@ -5,7 +5,7 @@ portfolios, built on Cal-Adapt and California's 5th Climate Change Assessment.
 
 Cal Resilience works on any California building portfolio — public, private,
 institutional, or commercial. It assesses both climate-driven hazards (extreme heat,
-drought, wildfire, flooding, sea-level rise, wildfire smoke, high wind, extreme cold)
+drought, wildfire, flooding, sea-level rise, high wind, extreme cold)
 and non-climate natural hazards (earthquake, tsunami, landslides) from the LEED v5
 Climate Resilience Assessment template. The primary v0.1 portfolio source is the DGS
 State Property Inventory (SPI) — California's ~26,000-structure state inventory across
@@ -67,24 +67,24 @@ buildings, the materially relevant set is narrower than 16:
 |-------------------------------|----------------|----------------------|----------------------------------------|
 | Extreme Heat                  | Climate        | High                 | Cal-Adapt (LOCA2-Hybrid, WRF)          |
 | Extreme Cold                  | Climate        | Low (alpine sites)   | Cal-Adapt                              |
-| Drought (local, SPEI-12)      | Climate        | High                 | Cal-Adapt + NIDIS                      |
-| [Water Supply Drought](docs/runbook/water_supply_drought.md) (source-attributed) | Climate | High (v0.3 preview, opt-in) | Cal-Adapt Noah-MP basins + SWRCB SABL |
-| Flooding (inland)             | Climate        | Medium-High          | FEMA NFHL + Cal-Adapt precipitation    |
-| Sea Level Rise and Storm Surge| Climate        | High (coastal)       | OPC SLR Guidance + Our Coast Our Future|
-| [Wildfire](docs/hazards/wildfire.md) | Climate | High           | CAL FIRE FHSZ + Cal-Adapt burned area  |
-| Wildfire Smoke                | Climate        | High                 | Derived from wildfire exposure         |
+| Drought (local, SPEI-12)      | Climate        | High                 | Cal-Adapt (LOCA2-Hybrid)               |
+| [Water Supply Drought](docs/runbook/water_supply_drought.md) (source-attributed) | Climate | High (needs the offline caches) | Cal-Adapt Noah-MP basins + SWRCB SABL + DWR SGMA |
+| Flooding                      | Climate        | Medium-High          | FEMA NFHL flood zones                  |
+| Sea Level Rise and Storm Surge| Climate        | High (coastal)       | OPC SLR Guidance (2024) + NOAA ocean-connected extent |
+| [Wildfire](docs/hazards/wildfire.md) | Climate | High           | CAL FIRE FHSZ + Cal-Adapt fire weather |
+| Wildfire Smoke                | Climate        | High                 | Not yet assessed (planned)             |
 | High-Wind Areas               | Climate        | Medium               | Cal-Adapt (`wspeed`)                   |
 | Earthquake                    | Non-climate    | High                 | USGS NSHM 2018 (ASCE 7-22)            |
 | Tsunami                       | Non-climate    | Low (coastal only)   | CGS Tsunami Hazard Area maps           |
-| Landslides and Unstable Soils | Non-climate    | Medium               | USGS Landslide Susceptibility          |
+| Landslides and Unstable Soils | Non-climate    | Medium               | CGS Map Sheet 58 (deep-seated)         |
 | Hurricanes / Tornadoes / Hail / Winter Storms | — | N/A for California   | Not assessed                           |
 
-**Water Supply Drought** is a v0.3 preview that scores drought at a facility's
-*water source* — the Sierra watershed its utility draws from — rather than at the
-facility coordinate, capturing the supply signal the local SPEI-12 Drought row
-structurally misses (SF → Hetch Hetchy; LA → Owens Valley; Sacramento → American
-River). It is opt-in (`--hazard water_supply_drought`) while its utility-mapping
-coverage grows; see the
+**Water Supply Drought** scores drought at a facility's *water source* — the
+Sierra watershed its utility draws from — rather than at the facility coordinate,
+capturing the supply signal the local SPEI-12 Drought row structurally misses
+(SF → Hetch Hetchy; LA → Owens Valley; Sacramento → American River). It is part of a
+default assessment once its offline caches are built; without them a default run
+skips it and says so. See the
 [water-supply drought runbook](docs/runbook/water_supply_drought.md) for how to
 run it and read its output.
 
@@ -193,7 +193,7 @@ cal_resilience/
 │   ├── portfolio/              Load, validate, and geocode California building portfolios (SPI default + user files)
 │   ├── hazards/                One module per LEED hazard (pluggable registry)
 │   ├── data_sources/           Cal-Adapt, CAL FIRE, FEMA, USGS, OPC adapters
-│   ├── scoring/                LEED v5 scoring, Arup Risk Class, composite scoring
+│   ├── scoring/                LEED v5 scoring, Arup Risk Class, governing metric
 │   ├── analytics/              Portfolio rollups, maps, charts
 │   ├── utils/                  Caching, logging, geo helpers
 │   ├── config.py               Loads YAML configs into Pydantic models
@@ -280,12 +280,11 @@ repeatedly.
   2026-04-30); `climakitae` retained as a fallback for hourly / monthly / WRF
   cases not yet covered by the direct path. See `docs/data_sources.md` for
   per-variable availability.
-- **Legacy cal-adapt.org tiles** — 4th Assessment LOCA projections (CMIP5). Still
-  referenced by the CDCR and DSH roadmaps. Supported as a fallback data source.
 - **CAL FIRE Fire Hazard Severity Zones** — 2024 update. State Responsibility Area
   and Local Responsibility Area maps.
 - **FEMA National Flood Hazard Layer** — current effective flood maps.
-- **USGS National Seismic Hazard Model** — 2023 update for the conterminous US.
+- **USGS National Seismic Hazard Model** — the 2018 model, through the ASCE 7-22
+  design-value service.
 - **OPC State of California Sea-Level Rise Guidance** — 2024 update.
 
 Emissions scenarios supported: SSP2-4.5, SSP3-7.0, SSP5-8.5. SSP3-7.0 is the default
@@ -322,14 +321,13 @@ If you use this framework in academic work, please cite:
 
 If you use the **California Future Weather Library** (the 207-EPW dataset),
 please also cite the data release — the versioned artifact is on the
-[GitHub Releases page](https://github.com/cal-resilience/cal-resilience/releases/tag/weather-library-v0.1.1)
-and archived on Zenodo: **<https://doi.org/10.5281/zenodo.21361854>**. Note the
+[GitHub Releases page](https://github.com/cal-resilience/cal-resilience/releases/tag/weather-library-v0.1.2)
+and archived on Zenodo: **<https://doi.org/10.5281/zenodo.24637942>** (v0.1.2; all
+versions: <https://doi.org/10.5281/zenodo.21361853>). Note the
 underlying Cal-Adapt / California 5th Climate Change Assessment source and
 the climakitae TMY tooling.
 
 ## Contacts
 
 - Project email: calresilience@gmail.com
-- USF Geospatial Lab: _[to be filled in]_
-- Yale research collaborators: _[to be filled in]_
 - Bug reports: GitHub Issues
