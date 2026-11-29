@@ -344,6 +344,13 @@ what they change for a user. The entries after them predate dev#176.
   overlap, a building's lookup can take a different system than the block
   rule (2.0% of Sacramento residents, mostly a large jurisdictional polygon);
   building results are unchanged.
+- **Tract validation V11: the store against Cal-Adapt's county files.**
+  `areas/county_xcheck.py` compares the gathered store's monthly means, cell by
+  cell, with Cal-Adapt's published `loca2-county` files (the same LOCA2 grid cut
+  to each county, monthly) for a fixed sample of counties, variables, runs and
+  years. Gate: relative difference at most 1e-5 (provisional), equal units, no
+  store cell blank where the file has a value. `scripts/validate_tract_slice.py
+  --county-xcheck` adds it to the report.
 - **Vulnerability context per tract (proposal 0012 PR 9).** Four new sources
   are pinned by sha256: CalEnviroScreen 5.0 (OEHHA, final, 2026-07-01), the 2026
   SB 535 designation (CalEPA), CDC/ATSDR SVI 2022 and ACS 2020-2024 5-year table

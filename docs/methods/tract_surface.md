@@ -70,6 +70,18 @@ dimension so it cannot recur silently.
   event cannot straddle a horizon edge.
 - **Runs are selected before reading,** with the same rule as the facility path,
   so the gridded surface reads only the runs that would be kept anyway.
+- **The gathered store is checked against an outside product (V11).** Cal-Adapt
+  publishes LOCA2-Hybrid by county (STAC `loca2-county`, CC-BY-4.0). Each file
+  is the 1/32° grid cut to the county, keeping every cell that touches it, at
+  monthly steps: the mean of each month's daily values, in the daily units. It
+  is not a county average. So the check is cell by cell. For a fixed sample
+  (up to six counties, `tasmax` and `pr`, the first and last run of each array,
+  1981-1983 and 2050-2052), the monthly mean of the store's cells must equal the
+  file's cells. They come from the same daily stores, so they differ only by
+  float32 summation order (about 3e-7 relative in Sacramento). The gate is
+  1e-5, provisional: a wrong cell, a shifted day or a unit change (dev#383)
+  misses it by orders of magnitude. Runs without a county file (HadGEM3's r2
+  and r3) are reported, not compared.
 - **Five variables are gathered** (proposal 0012 D5, decided 2026-10-27):
   `tasmax`, `tasmin`, `pr`, `wspeed` and `hursmin`, the inputs of every scored
   indicator. The Penman-Monteith drought companion, which also needs `rsds` and
