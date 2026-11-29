@@ -6,8 +6,9 @@ and the
 [walkthrough notebook](../../notebooks/10_flooding_walkthrough.ipynb).
 The data source is the FEMA National Flood Hazard Layer (NFHL),
 clipped to California; see
-[`data/interim/fema_nfhl/`](../../data/interim/fema_nfhl) for the
-acquired layer and metadata.
+[`methods/fema_nfhl_acquisition.md`](../methods/fema_nfhl_acquisition.md)
+for how the layer is acquired (it lands in `data/interim/fema_nfhl/`, which
+is not tracked).
 
 ## The V vs A distinction
 

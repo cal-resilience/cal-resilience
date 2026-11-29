@@ -98,14 +98,14 @@ distributions (never a composite score). See
 high-risk-flag tally (with `--rank-by <hazard>`), not a composite score. See
 [`methods/site_screening.md`](methods/site_screening.md).
 
-**California Future Weather Library (Capability B).** Published — `weather-library-v0.1.1`,
+**California Future Weather Library (Capability B).** Published — `weather-library-v0.1.2`,
 207 EPWs (65 cities × 3 horizons × SSP3-7.0, plus Slate-C mid-century SSP2-4.5 / 5-8.5
-warming-level bridges), GitHub Release + **Zenodo DOI 10.5281/zenodo.21361854**
+warming-level bridges), GitHub Release + **Zenodo DOI 10.5281/zenodo.24637942**
 (CC-BY-4.0). TMY-on-WRF via climakitae; 4-model median. See
 [`methods/tmy_methodology.md`](methods/tmy_methodology.md) and
 [`methods/weather_library_methodology.md`](methods/weather_library_methodology.md).
 
-**Projected reference-ETo library.** Published — `eto-library-v0.1.0`, daily ASCE-EWRI
+**Projected reference-ETo library.** Published — `eto-library-v0.2.0`, daily ASCE-EWRI
 ETo at CIMIS station locations from LOCA2-Hybrid, GitHub Release + **Zenodo DOI
 10.5281/zenodo.22906386** (CC-BY-4.0). See
 [`methods/projected_eto_dataset.md`](methods/projected_eto_dataset.md).

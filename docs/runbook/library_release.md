@@ -8,8 +8,8 @@ Covers both data libraries the project ships:
 | generator | `scripts/run_step8_epw_generation.py` | `scripts/build_eto_library.py` (via `scripts/run_eto_library_ec2.sh`) |
 | build output | `data/processed/weather_files/v0_1_x/` | `dist/eto_library/` |
 | release page | [`weather_library_release.md`](../weather_library_release.md) | [`eto_library_release.md`](../eto_library_release.md) |
-| tag | `weather-library-v0.1.1` | `eto-library-v0.1.0` |
-| DOI | `10.5281/zenodo.21361854` | `10.5281/zenodo.22906386` |
+| tag | `weather-library-v0.1.2` | `eto-library-v0.2.0` |
+| DOI | `10.5281/zenodo.24637942` (all versions: `10.5281/zenodo.21361853`) | `10.5281/zenodo.22906386` (all versions; v0.2.0: `10.5281/zenodo.23465320`) |
 
 Both output paths are gitignored (`.gitignore:9`, `:68`). **Data is never
 committed** — proposal 0003 v2 Q4. The repo tracks generators and release
@@ -159,7 +159,7 @@ gh release create eto-library-v0.1.0 \
   dist/eto_library/README.md
 ```
 
-Matching what `weather-library-v0.1.1` carries: the tarball, `SHA256SUMS.txt`
+Matching what the weather library releases carry: the tarball, `SHA256SUMS.txt`
 and the bundle `README.md` as separate assets, so a browser can read the
 caveats without downloading 317 MB.
 

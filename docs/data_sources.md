@@ -137,7 +137,7 @@ metres (3DEP default); `OpcSlrSource` converts to feet.
 The optional Tier 2 Section 11 (`HazusFloodInventory`, issue dev#86) carries the
 six structural fields the FEMA HAZUS Flood consequence engine needs for
 depth-based loss estimation. The geocoded portfolio itself carries none of
-them (see [`reports/sphere_loss_proto/POC_REPORT.md`](../reports/sphere_loss_proto/POC_REPORT.md)),
+them (the proof of concept in dev#86 found this),
 so `cal_resilience.portfolio.hazus_enrichment.derive_hazus_inventory` fills
 each field from a Tier 1 `Facility` plus the transparent, calibratable defaults
 in [`config/hazus_flood_defaults.yaml`](../config/hazus_flood_defaults.yaml).

@@ -24,10 +24,10 @@ keywords:
   - EnergyPlus weather files
 references:
   - type: dataset
-    title: "California Future Weather Library v0.1.1 (207 EPW files)"
+    title: "California Future Weather Library v0.1.2 (207 EPW files)"
     authors:
       - name: cal-resilience
-    doi: "10.5281/zenodo.21361854"
+    doi: "10.5281/zenodo.24637942"
     license: CC-BY-4.0
     year: 2026
   - type: dataset

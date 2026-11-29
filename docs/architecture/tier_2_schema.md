@@ -255,8 +255,7 @@ The six structural attributes the FEMA HAZUS Flood consequence engine
 needs to turn a flood-depth raster into a per-facility loss estimate.
 Added as an optional, additive block (Pydantic
 `HazusFloodInventory`, attr `hazus_flood`) so the portfolio can later
-drive a flood-loss stage — see
-[`reports/sphere_loss_proto/POC_REPORT.md`](../../reports/sphere_loss_proto/POC_REPORT.md).
+drive a flood-loss stage (the proof of concept is recorded in dev#86).
 This section is a **flood-loss input only**: it is isolated from the
 manual/agency-verified sections 1-10 and **never drives LEED columns
 5-7** (those stay detail-driven — see

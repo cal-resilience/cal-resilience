@@ -1,4 +1,4 @@
-# Projected reference-ETo library — v0.1.0 release
+# Projected reference-ETo library — v0.2.0 release
 
 Daily **ASCE-EWRI (2005) reference evapotranspiration** for a standard grass
 surface, computed from LOCA2-Hybrid downscaled climate projections at the
@@ -8,6 +8,14 @@ plus a 1961–1990 baseline.
 Companion to dev#257. The
 methodology memo is [`methods/projected_eto_dataset.md`](methods/projected_eto_dataset.md);
 this page is the release record.
+
+**v0.2.0 replaces v0.1.0.** Percentiles are now taken over models, one vote
+per GCM (`ensemble_handling.md` decision 2); v0.1.0 took them over
+simulations, so a model with several realisations voted once per run. The
+annual median moves little (95 % of rows within ±2.0 %), but the projected
+change under SSP3-7.0 at end of century rises from 8.9 % to 10.8 % at the
+median station. The input data, the Penman-Monteith implementation and the
+validation are unchanged. See the memo's "Changed in v0.2.0" note.
 
 ---
 
@@ -29,16 +37,17 @@ this page is the release record.
 Penman-Monteith needs six LOCA2 variables and their intersection is smaller
 than the 15 models / 70 simulations available for temperature alone:
 
-| scenario | models | simulations |
-|---|---|---|
-| historical | 9 | 31 |
-| ssp2-4.5 | 9 | 16 |
-| ssp3-7.0 | 8 | 25 |
-| ssp5-8.5 | 9 | 17 |
+| scenario | models (`n_members`) | simulations available | simulations used (`n_runs`) |
+|---|---|---|---|
+| historical | 9 | 31 | 11 |
+| ssp2-4.5 | 9 | 16 | 9 |
+| ssp3-7.0 | 8 | 25 | 8 |
+| ssp5-8.5 | 9 | 17 | 11 |
 
 `HadGEM3-GC31-LL` publishes the full PM set for ssp245 and ssp585 but not
-ssp370 — which is why ssp370 has one model *fewer* yet more *simulations*, and
-percentiles are taken over simulations. Every row carries `n_members`.
+ssp370 — which is why ssp370 has one model *fewer*. Percentiles are taken
+over models: each model's value is its `r1i1p1f1` run's, else the median of
+its runs. Every annual and monthly row carries `n_members` and `n_runs`.
 
 **Percentiles are not comparable member-for-member across scenarios.**
 
@@ -163,9 +172,11 @@ Distributed **as a versioned release artifact, not committed to the
 repository** — the same convention as the weather library (proposal 0003 v2
 Q4). `dist/` stays gitignored.
 
-- **GitHub Release** — `eto-library-v0.1.0`, carrying `eto_library.tar.gz`
+- **GitHub Release** — `eto-library-v0.2.0`, carrying `eto_library.tar.gz`
   (317 MB, expands to ~1.5 GB), `SHA256SUMS.txt` and the bundle `README.md`.
-- **Zenodo** — the same tarball, archived with a citable DOI.
+- **Zenodo** — the same tarball, archived with a citable DOI:
+  <https://doi.org/10.5281/zenodo.22906386> always resolves to the latest
+  version; v0.2.0 itself is <https://doi.org/10.5281/zenodo.23465320>.
 
 The repo tracks the *generator* (`scripts/build_eto_library.py`,
 `scripts/run_eto_library_ec2.sh`), never the data.
@@ -173,7 +184,7 @@ The repo tracks the *generator* (`scripts/build_eto_library.py`,
 ## Citation
 
 > cal-resilience. (2026). *Projected reference evapotranspiration at CIMIS
-> station locations v0.1.0* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.22906386
+> station locations v0.2.0* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.22906386
 
 Also cite the observational and climate sources, per DWR's supplied form:
 
