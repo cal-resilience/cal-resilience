@@ -329,10 +329,10 @@ sensitivity, dual-forcing divergence, imports projection), tracked under M3.
 Block 11 — composite scoring for site selection (→ v0.4 Capability A). *Block 9 (water
 supply) is complete — verdicts landed in the water-supply calibration memo.*
 
-**ETo driver-validation follow-ups (validation backlog):** dev#341 reconcile the ETo
-high-bias magnitude (+5.5% matched annual vs +11.8% daily-mean); dev#338 HRRR 3 km
-resolution-matched solar/RH cross-check; dev#339 MRMS/IMERG observational ground truth for
-the LOCA2 frontal/atmospheric-river precip low bias; dev#334 multi-model NEX-GDDP projected-
+**ETo driver-validation follow-ups (validation backlog):** #23 reconcile the ETo
+high-bias magnitude (+5.5% matched annual vs +11.8% daily-mean); #21 HRRR 3 km
+resolution-matched solar/RH cross-check; #22 MRMS/IMERG observational ground truth for
+the LOCA2 frontal/atmospheric-river precip low bias; #20 multi-model NEX-GDDP projected-
 rsds cross-check. All validation-track, not scoring inputs.
 
 **Open architectural questions:** GCM ensemble headline (median vs 83rd); Pattern A

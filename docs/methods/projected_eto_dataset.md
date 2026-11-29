@@ -56,7 +56,7 @@ the year-to-year spread is slightly narrow.
 > *dry* against point truth — the **opposite sign** to the POWER/CERES comparison,
 > whose offsets were themselves the point-vs-areal artifact. The attribution's
 > daily-mean magnitude (**+11.8%**, +0.425 mm/day) exceeds the matched +5.5% below by
-> **aggregation, not model**; reconciliation is tracked in dev#341.
+> **aggregation, not model**; reconciliation is tracked in #23.
 
 An independent NASA POWER cross-check of the LOCA2 *inputs* (see
 [`nasa_power_assessment.md`](nasa_power_assessment.md) use 1, and dev#328) attributed

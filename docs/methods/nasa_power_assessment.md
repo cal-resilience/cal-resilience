@@ -168,7 +168,7 @@ satellite, not downscaled CMIP6 — estimating the same fields.
    > −2.4%, partly CIMIS oasis siting) — each ~equal, from the LOCA2 *inputs*, not
    > the wind convention. POWER, a reanalysis, is not ground truth and mis-signed
    > both solar and humidity; CIMIS (measured) is the anchor. See
-   > `scripts/eto_attribution_cimis_groundtruth.py` and dev#341 for the magnitude.
+   > `scripts/eto_attribution_cimis_groundtruth.py` and #23 for the magnitude.
 
    **Decomposed** (2026-09, `scripts/eto_bias_decomposition.py`, dev#328) —
    propagating each offset through the framework's own Penman-Monteith on a real
