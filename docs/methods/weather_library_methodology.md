@@ -175,10 +175,13 @@ Three points in the pipeline:
 
 1. **WRF a priori bias-adjustment** (upstream, baked into
    Cal-Adapt's dataset). Before WRF ingests a GCM, the GCM's
-   climatological **monthly-mean temperature and wind** fields are
-   forced to match the ERA5 reanalysis, and the same corrections
-   are kept for the future period (Pierce et al. 2023, CEC data
-   justification memo; Rahimi et al. 2024, GRL). The correction
+   climatological **monthly-mean temperature, moisture, horizontal
+   wind, surface pressure and sea-surface temperature** fields are
+   shifted to match the ERA5 reanalysis (1980–2014 climatology),
+   and the same shifts are kept for the future period (Pierce et
+   al. 2023, CEC data justification memo; Rahimi et al. 2024, GRL,
+   which lists the variables; earlier versions of this memo named
+   only temperature and wind). The correction
    acts on the boundary forcing, not on WRF's output: the 3 km
    hourly fields the TMY reads are WRF's own, with its own biases
    in means, variability and extremes. Cal-Adapt also publishes
@@ -205,12 +208,12 @@ downstream is selection and format conversion.
 | EPW variable | WRF source field | Upstream bias-corrected? | Reference dataset | Limitation reviewers should know |
 |---|---|---|---|---|
 | Dry-bulb temperature | Air Temperature at 2m (°C) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's own 3 km output is not adjusted; means, diurnal range and extremes are WRF's. |
-| Dew-point temperature | Derived from mixing ratio and pressure | No (inherits the corrected large-scale temperature) | n/a | Humidity is WRF-physics-driven; not directly corrected. |
-| Relative humidity | Derived from temperature, mixing ratio and pressure | No (inherits the corrected large-scale temperature) | n/a | WRF over-predicts RH in the Pacific marine layer; this propagates to the EPW. See note below. |
-| Atmospheric pressure | Surface Pressure (Pa) | No | n/a | Pressure is a model field, not bias-corrected. Elevation-driven first-order accuracy from WRF terrain. |
-| Wind speed | Wind speed at 10m (m/s) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's 10-m winds are not adjusted; known to under-predict at coastal stations and over-predict in complex terrain. |
+| Dew-point temperature | Derived from mixing ratio and pressure | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Near-surface humidity is set by WRF's boundary-layer and land-surface physics; WRF's output is not adjusted. |
+| Relative humidity | Derived from temperature, mixing ratio and pressure | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Not evaluated for this dataset. No direction is established at the coast; other WRF configurations run dry at inland California stations. See note below. |
+| Atmospheric pressure | Surface Pressure (Pa) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's output is not adjusted. Elevation-driven first-order accuracy from WRF terrain. |
+| Wind speed | Wind speed at 10m (m/s) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's 10-m winds are not adjusted. Other WRF configurations over-predict light winds at coastal and valley stations and under-predict strong winds in complex terrain. See note below. |
 | Wind direction | Wind direction at 10m (deg) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Inherited from WRF dynamics; no correction of WRF's output. |
-| Global horizontal radiation (GHI) | Instantaneous downwelling shortwave at bottom (W/m²) | No | n/a | GHI inherits WRF cloud-cover skill. Pacific marine layer low-cloud underestimation is the known bias. |
+| Global horizontal radiation (GHI) | Instantaneous downwelling shortwave at bottom (W/m²) | No | n/a | GHI inherits WRF cloud-cover skill; not evaluated for this dataset. The direction of any marine-layer low-cloud bias is not established. See note below. |
 | Direct normal radiation (DNI) | Shortwave surface downward direct normal irradiance (W/m²) | No | n/a | WRF-computed (not derived via Erbs decomposition); inherits cloud-cover skill. |
 | Diffuse horizontal radiation (DHI) | Shortwave surface downward diffuse irradiance (W/m²) | No | n/a | Same as DNI. |
 | Horizontal infrared from sky | Instantaneous downwelling longwave at bottom (W/m²) | No | n/a | Driven by WRF temperature, humidity, cloud fields. Not directly corrected. |
@@ -219,7 +222,8 @@ downstream is selection and format conversion.
 
 The **summary that matters for external reviewers**: no EPW
 variable is bias-corrected after downscaling. The driving GCMs'
-monthly-mean temperature and wind were corrected toward ERA5 before
+monthly-mean state (temperature, moisture, wind, surface pressure,
+sea-surface temperature) was corrected toward ERA5 before
 WRF ran, which removes the large inherited biases the CEC found in
 uncorrected runs; every EPW column is then dynamical-downscaling
 output with format conversion, carrying WRF's own biases.
@@ -227,31 +231,123 @@ Users of the EPWs should weight their conclusions accordingly.
 
 ### Specific known biases users should know about
 
-These are documented in Cal-Adapt's About-the-Data and in the WRF
-literature; cal-resilience inherits them.
+This section was rewritten on 2026-11-29 after a check of each
+claim against the literature (#4). Read it with two limits in mind.
 
-- **Pacific marine layer relative humidity over-prediction.** WRF's
-  cloud-microphysics parameterisation tends to over-predict
-  low-cloud fraction in the California marine layer. This produces
-  too-high relative humidity at coastal CZs (1, 3, 4, 5, 6, 7).
-  This propagates to dew-point temperature via the RH-temperature
-  relation; users running latent-load calculations against coastal
-  EPWs should plan validation against TMY3 observations at the
-  same airport (`USA_CA_Oakland.Intl.AP.724930.tmy3` etc.).
-- **Coastal wind under-prediction at 10 m.** WRF 10-m wind speeds at
-  coastal stations are known to under-predict observed wind. This
-  affects natural-ventilation and infiltration-load calculations.
+**What has been evaluated for this dataset.** The published
+evaluations of the WRF runs behind Cal-Adapt (WUS-D3) cover
+temperature, precipitation and snow, on the 9 km grid (Rahimi et
+al. 2024, GMD; Adhikari et al. 2024). We found no paper that
+quantifies its bias in near-surface humidity, 10 m wind or solar
+radiation, and none that evaluates the 3 km California grid the
+EPWs read. The wind, humidity and cloud statements below therefore
+come from evaluations of **other WRF configurations** over
+California and the western United States: other years, other
+physics options, 3–4 km grids. They give a direction and a rough
+size. They are not correction factors for these files.
+
+**What changed.** Earlier versions of this section said WRF
+under-predicts 10 m wind at the coast and over-predicts it at
+passes and ridges, and that it over-predicts marine-layer humidity
+because of its cloud microphysics. None of the three had a source.
+The literature gives the opposite sign for both wind statements
+and no settled sign for the third.
+
+- **Temperature: cold in the mountains, damped daily range.** This
+  is the one bias documented for the dataset itself. The 9 km
+  downscaled GCMs are generally colder than PRISM, by as much as
+  5 K in part of the year in some states, mostly over mountains
+  and mostly in winter (Rahimi et al. 2024, GMD; those runs have
+  no a priori correction). The daily temperature cycle and the
+  mountain-to-plain contrast are both too small, and the same
+  holds when the same model is driven by ERA5, so the cause is
+  WRF's physics, which a correction of the driving GCM cannot be
+  expected to remove (Adhikari et al. 2024). WRF/Noah-MP
+  simulations of the western United States show a November–April
+  cold bias in daily maximum temperature of 1.05–1.32 °C on
+  average and up to 5.31 °C at high elevation, which snow-cover
+  errors do not explain (Abolafia-Rosenzweig et al. 2025). For the
+  EPWs the direct evidence is the library's own check against
+  station-based TMYx files
+  ([`weather_library_validation.md`](../weather_library_validation.md)):
+  annual-mean dry-bulb has a mean bias of 0.00 °C over 63 stations
+  and is within 1 °C at 51 of them, and the two large outliers
+  (Bishop +4.89 °C, Sierra City −2.17 °C) are complex-terrain
+  sites where the WRF cell's terrain differs from the town's, one
+  warm and one cold. That check covers the annual mean only. The
+  winter-mountain and daily-range findings above have not been
+  tested on the EPWs.
+- **10 m wind at coastal and valley stations: too high in light
+  winds.** Evaluations of 4 km WRF against California surface
+  stations agree on the sign. For May–June 2010 the mean bias was
+  +1.7 m/s at coastal stations (observed mean 3.0 m/s), +1.2 m/s
+  in Southern California and +1.3 m/s in the San Joaquin Valley
+  (Fast et al. 2014, Table 4). Angevine et al. (2012) found every
+  configuration they tested "biased toward higher wind speeds
+  than observed". Zhao et al. (2011) and Hu et al. (2015) report
+  the same over multi-year runs, concentrated in weak-wind and
+  stagnation conditions, and Yver et al. (2013) found the summer
+  sea breeze too strong at coastal sites. For the EPWs: natural
+  ventilation and infiltration driven by wind are more likely
+  over-stated than under-stated at coastal and valley stations.
   Not bias-corrected.
-- **Complex-terrain wind over-prediction.** WRF 10-m wind speeds at
-  mountain stations (CZ 16, parts of CZ 14) tend to over-predict
-  in passes and ridge stations where the WRF 3 km grid cannot
-  resolve the terrain. Not bias-corrected.
-- **GHI / DNI cloud-cover dependence.** Solar radiation columns are
-  high-skill in California's clear-sky-dominant interior climates
-  (CZ 12, 13, 14, 15) but inherit WRF's marine-layer low-cloud
-  bias at the coast. The v0.2 validation roadmap includes a
-  GHI cross-check against the satellite-derived CONUS GHI product;
-  v0.1.x does not.
+- **10 m wind in complex terrain: strong winds too low.** The sign
+  depends on the wind speed. Light winds are over-predicted (+0.2
+  to +1.2 m/s across a 3.3 km ensemble over the intermountain
+  West; Pan et al. 2018). Strong winds are under-predicted, most
+  at lee-slope and canyon sites: the 3 km HRRR model, which is
+  built on WRF, shows this over Wyoming and Colorado (Collins et
+  al. 2024) and in Santa Ana events in Southern California (Seto
+  et al. 2025). A 3 km grid smooths the terrain that produces gap
+  flows and downslope windstorms; in simulations of Sundowner
+  winds the bias also follows the surface roughness length the
+  land-surface model assigns (Duine et al. 2019). No study
+  evaluates a ~3 km WRF climate run at California mountain, ridge
+  or pass stations. For the EPWs: wind peaks at exposed mountain
+  and foothill stations (CZ 16, parts of CZ 14) are likely too
+  low, and the typical-year selection removes extremes in any
+  case. Not bias-corrected.
+- **Marine-layer humidity and low cloud: no established
+  direction.** We found no study that quantifies a systematic
+  bias in low-cloud fraction or near-surface humidity for the
+  California coast in a WRF climate run. What is documented is a
+  mechanism, and it sits in the boundary-layer scheme, not the
+  microphysics: tested against large-eddy simulation, WRF's
+  boundary-layer schemes entrain too little dry air at cloud top
+  and give a cooler, moister cloud-topped layer with more liquid
+  water (Ghonima et al. 2017; Huang et al. 2013 find the same
+  dependence on the boundary-layer scheme). Station comparisons do
+  not show a matching wet bias: relative humidity was unbiased at
+  coastal stations (+0.2 RH points) and low by 5.5–7.0 points in
+  the San Joaquin Valley and Southern California in May–June 2010
+  (Fast et al. 2014, Table 4), and a 9-year 4 km run
+  under-predicted it generally (Hu et al. 2015). For the EPWs at
+  coastal CZs (1, 3, 4, 5, 6, 7): do not assume a sign.
+  Latent-load work should be validated against TMY3 observations
+  at the same airport (`USA_CA_Oakland.Intl.AP.724930.tmy3` etc.).
+- **Irrigated Central Valley: irrigation is not modelled.** The
+  WUS-D3 description lists the Noah-MP land-surface model and no
+  irrigation scheme (Rahimi et al. 2024, GMD). Adding irrigation
+  to WRF brought simulated Central Valley temperature and humidity
+  closer to observations (Yang et al. 2017) and reduced dry biases
+  in a Northern California forecast system (Carpenter et al.
+  2024); in a summer comparison over the valley, Noah and Noah-MP
+  did well on temperature and poorly on surface fluxes (Alexander
+  et al. 2022). For the EPWs: at stations surrounded by irrigated
+  land (CZ 11, 12, 13 and the Imperial Valley in CZ 15)
+  growing-season humidity is likely too low and daytime
+  temperature too high. The size has not been measured for this
+  dataset. In the library's own validation Bakersfield (+1.55 °C)
+  and Brawley (+1.53 °C) are the warmest annual-mean residuals
+  outside the mountains; that fits this explanation and does not
+  establish it.
+- **GHI / DNI: not corrected and not evaluated.** Solar radiation
+  follows WRF's clouds. The interior climates (CZ 12, 13, 14, 15)
+  are clear-sky-dominated and so less exposed to cloud errors;
+  at the coast the error can go either way (see the marine-layer
+  item). The v0.2 validation roadmap includes a GHI cross-check
+  against the satellite-derived CONUS GHI product; v0.1.x does
+  not.
 
 ### How the bias-correction status is exposed in the output
 
@@ -264,10 +360,12 @@ has never emitted one):
    identifies the climakitae version, the WRF catalog version, and
    the warming-level (for bridges) or scenario (for primary
    EPWs) — so a reviewer can trace back to the dataset.
-2. **Published-library README.md**: a dedicated "Bias-correction at
-   a glance" subsection summarising the per-variable status above,
-   plus the specific known biases, with a link back to this
-   document.
+2. **Published-library README.md**: the Provenance section names
+   the four simulations and their a priori bias adjustment and
+   points back to this document; the per-variable status and the
+   known biases are here, not in the README (an earlier version of
+   this section described a "Bias-correction at a glance"
+   subsection that the released README does not have).
 
 ### What this means for v0.1.x users
 
@@ -287,10 +385,107 @@ A v0.1.x user should **not** rely on these EPWs for:
 - Latent-load calculations at coastal climate zones without
   cross-validation against TMY3 observations.
 - Wind-driven natural-ventilation or infiltration calculations at
-  coastal or complex-terrain stations without WRF-bias awareness.
+  coastal, valley or complex-terrain stations without WRF-bias
+  awareness (light winds likely too high, strong terrain-driven
+  winds likely too low).
 - Site-specific risk underwriting; the library is a screening
   product (Arup Class 1 equivalent for weather-file inputs), not
   a Class 2/3 site report.
+
+## References
+
+Bias-correction and evaluation of the dataset:
+
+* Rahimi, S., Huang, L., Norris, J., Hall, A., et al. (2024). *An
+  overview of the Western United States Dynamically Downscaled
+  Dataset (WUS-D3)*. Geoscientific Model Development, 17,
+  2265–2286. https://doi.org/10.5194/gmd-17-2265-2024
+* Rahimi, S., Huang, L., Norris, J., Hall, A., et al. (2024).
+  *Understanding the Cascade: Removing GCM Biases Improves
+  Dynamically Downscaled Climate Projections*. Geophysical
+  Research Letters, 51, e2023GL106264.
+  https://doi.org/10.1029/2023GL106264
+* Adhikari, P., Geerts, B., Rahimi-Esfarjani, S., Smith, K., et al.
+  (2024). *Evaluation of the Mountain Hydroclimate across the
+  Western United States in Dynamically Downscaled Climate Models*.
+  Journal of Hydrometeorology, 25, 1877–1894.
+  https://doi.org/10.1175/JHM-D-24-0063.1
+* Abolafia-Rosenzweig, R., He, C., Liu, C., Lin, T.-S., et al.
+  (2025). *Snow Cover Plays a Non-Dominant Role in WRF/Noah-MP
+  Simulated Surface Air Temperature Cold Biases Over the Western
+  U.S.* Journal of Geophysical Research: Atmospheres, 130,
+  e2025JD044191. https://doi.org/10.1029/2025JD044191
+
+Near-surface wind:
+
+* Angevine, W.M., Eddington, L., Durkee, K., Fairall, C., et al.
+  (2012). *Meteorological Model Evaluation for CalNex 2010*.
+  Monthly Weather Review, 140, 3885–3906.
+  https://doi.org/10.1175/MWR-D-12-00042.1
+* Fast, J.D., Allan, J., Bahreini, R., Craven, J., et al. (2014).
+  *Modeling regional aerosol and aerosol precursor variability
+  over California and its sensitivity to emissions and long-range
+  transport during the 2010 CalNex and CARES campaigns*.
+  Atmospheric Chemistry and Physics, 14, 10013–10060.
+  https://doi.org/10.5194/acp-14-10013-2014
+* Zhao, Z., Chen, S.-H., Kleeman, M.J., Tyree, M., et al. (2011).
+  *The Impact of Climate Change on Air Quality–Related
+  Meteorological Conditions in California. Part I: Present Time
+  Simulation Analysis*. Journal of Climate, 24, 3344–3361.
+  https://doi.org/10.1175/2011JCLI3849.1
+* Hu, J., Zhang, H., Ying, Q., Chen, S.-H., et al. (2015).
+  *Long-term particulate matter modeling for health effect studies
+  in California – Part 1: Model performance on temporal and
+  spatial variations*. Atmospheric Chemistry and Physics, 15,
+  3445–3461. https://doi.org/10.5194/acp-15-3445-2015
+* Yver, C.E., Graven, H.D., Lucas, D.D., Cameron-Smith, P.J., et
+  al. (2013). *Evaluating transport in the WRF model along the
+  California coast*. Atmospheric Chemistry and Physics, 13,
+  1837–1852. https://doi.org/10.5194/acp-13-1837-2013
+* Pan, L., Liu, Y., Knievel, J., Delle Monache, L., et al.
+  (2018). *Evaluations of WRF Sensitivities in Surface Simulations
+  with an Ensemble Prediction System*. Atmosphere, 9, 106.
+  https://doi.org/10.3390/atmos9030106
+* Collins, E., Lebo, Z.J., Cox, R., Hammer, C., et al. (2024).
+  *Forecasting High Wind Events in the HRRR Model over Wyoming and
+  Colorado. Part I: Evaluation of Wind Speeds and Gusts*. Weather
+  and Forecasting, 39, 705–723.
+  https://doi.org/10.1175/WAF-D-23-0036.1
+* Seto, D., Jones, C., Siuta, D., Wagenbrenner, N., et al. (2025).
+  *Evaluation of HRRR Wind Speed Forecast and WindNinja Downscaling
+  Accuracy during Santa Ana Wind Events in Southern California*.
+  Weather and Forecasting, 40, 525–541.
+  https://doi.org/10.1175/WAF-D-24-0013.1
+* Duine, G.-J., Jones, C., Carvalho, L.M.V., Fovell, R.G. (2019).
+  *Simulating Sundowner Winds in Coastal Santa Barbara: Model
+  Validation and Sensitivity*. Atmosphere, 10, 155.
+  https://doi.org/10.3390/atmos10030155
+
+Marine boundary layer and land surface:
+
+* Ghonima, M.S., Yang, H., Kim, C.K., Heus, T., et al. (2017).
+  *Evaluation of WRF SCM Simulations of Stratocumulus-Topped Marine
+  and Coastal Boundary Layers and Improvements to Turbulence and
+  Entrainment Parameterizations*. Journal of Advances in Modeling
+  Earth Systems, 9, 2635–2653.
+  https://doi.org/10.1002/2017MS001092
+* Huang, H.-Y., Hall, A., Teixeira, J. (2013). *Evaluation of the
+  WRF PBL Parameterizations for Marine Boundary Layer Clouds:
+  Cumulus and Stratocumulus*. Monthly Weather Review, 141,
+  2265–2271. https://doi.org/10.1175/MWR-D-12-00292.1
+* Yang, Z., Dominguez, F., Zeng, X., Hu, H., et al. (2017).
+  *Impact of Irrigation over the California Central Valley on
+  Regional Climate*. Journal of Hydrometeorology, 18, 1341–1357.
+  https://doi.org/10.1175/JHM-D-16-0158.1
+* Alexander, G.A., Holmes, H.A., Sun, X., Caputi, D., et al.
+  (2022). *Simulating land-atmosphere coupling in the Central
+  Valley, California: Investigating soil moisture impacts on
+  boundary layer properties*. Agricultural and Forest Meteorology,
+  317, 108898. https://doi.org/10.1016/j.agrformet.2022.108898
+* Carpenter, R.L., Gowan, T.A., Lillo, S.P., Strenfel, S.J., et
+  al. (2024). *Improving a WRF-Based High-Impact Weather Forecast
+  System for a Northern California Power Utility*. Atmosphere, 15,
+  1244. https://doi.org/10.3390/atmos15101244
 
 ## Cross-references
 

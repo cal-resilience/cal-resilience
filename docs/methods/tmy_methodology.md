@@ -126,8 +126,9 @@ typical-condition simulation, WeatherShift is the appropriate tool.
   Outside California, cal-resilience's EPW capability hard-fails
   with a message pointing users at WeatherShift for global coverage.
 * **Bias-adjustment**: *a priori* only. Before WRF ingests a GCM,
-  the GCM's climatological monthly-mean temperature and wind fields
-  are forced to match ERA5, and the same corrections are kept for
+  the GCM's climatological monthly-mean temperature, moisture,
+  wind, surface pressure and sea-surface temperature fields are
+  shifted to match ERA5, and the same corrections are kept for
   the future period (Pierce et al. 2023; Rahimi 2024; Rahimi et al.
   2024, GRL). The WRF output is not adjusted afterwards: the hourly
   fields climakitae's TMY reads carry WRF's own biases, including
@@ -588,11 +589,13 @@ to the baseline-vs-CEC delta and none are negligible:
 1. **WRF dynamical-downscaling skill at the 3-km grid**. The CEC
    values are anchored to specific TMY3 station observations; the
    cal-resilience EPW samples the WRF cell containing or nearest
-   to the station. Coastal stations (CZ 1, 3, 4, 5, 6, 7) hit the
-   marine-layer over-prediction documented in
-   [`weather_library_methodology.md`](weather_library_methodology.md),
-   biasing dry-bulb high in summer (lower HDD, higher CDD) by
-   several percent.
+   to the station. Coastal stations (CZ 1, 3, 4, 5, 6, 7) sit in
+   the marine layer, where WRF's low-cloud and boundary-layer
+   errors are documented but have no established direction for
+   this dataset (see
+   [`weather_library_methodology.md`](weather_library_methodology.md));
+   they can move summer dry-bulb, and with it HDD and CDD, by
+   several percent either way.
 2. **TMY3-style weighted-month selection variance**. The Sandia
    Finkelstein-Schafer weighted statistic picks "typical" months
    independently per simulation; the cross-model median TMY is not
@@ -741,11 +744,12 @@ has exactly one candidate. v0.1.2 is generated with it.
   smoke events), use cal-resilience's hazard library
   ([`docs/hazards/`](../hazards/)), not these EPW files.
 * **Solar radiation accuracy depends on WRF cloud-cover skill.**
-  WRF's microphysics parameterisation has known biases (typically
-  a low-cloud underestimation in the Pacific marine layer that
-  affects coastal stations). The a priori bias adjustment corrects
-  only the driving GCM's mean temperature and wind, not WRF's
-  clouds or radiation. v0.2 may add a
+  WRF's low-cloud errors in the Pacific marine layer are tied
+  mainly to its boundary-layer scheme and have no established
+  direction for this dataset (see
+  [`weather_library_methodology.md`](weather_library_methodology.md)).
+  The a priori bias adjustment corrects only the driving GCM's
+  mean state, not WRF's clouds or radiation. v0.2 may add a
   cloud-cover-aware sanity-check pass against satellite-derived
   GHI.
 * **Smaller ensemble than WeatherShift.** 4 bias-adjusted WRF
