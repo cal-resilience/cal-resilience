@@ -416,6 +416,31 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **Weather library: the released files checked against stations and the
+  NSRDB typical year (#4).** `scripts/compare_epw.py --batch` gains
+  `--fields-csv` and `--groups-csv` (per-station and per-group differences in
+  wind, dew point, relative humidity, daily temperature range and winter dry
+  bulb, each also against the station year after the library's four-model
+  median step), and the new `scripts/compare_epw_nsrdb.py` compares GHI, DNI
+  and DHI with the satellite-derived NSRDB typical year read from NREL's
+  public bucket. The v0.1.2 files are unchanged; the documents now say what
+  the check found in them. The hour-by-hour median of four simulations
+  flattens day-to-day weather: no calm hours, a 99th percentile wind speed of
+  5.2 m/s against 8.2 m/s at 57 stations, and a day-to-day temperature spread
+  61 % of the stations'. Annual GHI is 11 % above NSRDB (4 to 25 %), direct
+  normal 23 % above and diffuse 37 % below at every sampling point, close to a
+  cloudless year. Summer afternoon dew point is 3.0 °C below observed
+  statewide and 5.3 °C below in the Central Valley. The daily temperature
+  range is too small in winter and too large in summer, not too small
+  throughout. Mean wind is lower than observed at 18 of 21 coastal airports,
+  so the literature's "light winds too high at the coast" is not shown by
+  these files. `docs/methods/weather_library_methodology.md` and
+  `docs/methods/tmy_methodology.md` no longer say the files carry individual
+  weather events (Diablo and Santa Ana winds, heat domes) or suit
+  extreme-event-aware analysis, and they advise against using the files for
+  peak-load sizing or uncorrected solar work. Results and limits:
+  `docs/weather_library_validation.md`, "Field check of the v0.1.2 files".
+
 - **Weather library memo: WRF bias statements checked against the literature
   (#4).** `docs/methods/weather_library_methodology.md` said WRF under-predicts
   10 m wind at coastal stations, over-predicts it at passes and ridges, and
