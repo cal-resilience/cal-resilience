@@ -106,9 +106,12 @@ The trade-off is empirical: TMY-on-WRF preserves the physical
 consistency of dynamical downscaling at the cost of ensemble breadth
 (WeatherShift covers 14-21 GCMs across CMIP5 RCPs; Cal-Adapt's WRF
 catalog is 4 bias-adjusted models on a single CMIP6 SSP). For
-California-specific extreme-event-aware analysis, the cal-resilience
-approach is methodologically cleaner. For global coverage and
-typical-condition simulation, WeatherShift is the appropriate tool.
+California-specific work the cal-resilience approach takes each
+location's climate from the 3 km simulation itself. For global
+coverage, WeatherShift is the appropriate tool. Neither product's
+typical-year file is suited to extreme-event analysis; for the
+cal-resilience files see "What the median does to variability"
+under Ensemble handling.
 
 ## Underlying climate data
 
@@ -355,6 +358,41 @@ model's TMY year. We accept this in v0.1 because:
   percentile EPWs alongside the median for users who want the
   ensemble bracket.
 
+#### What the median does to variability
+
+Measured on the v0.1.2 baseline files on 2026-11-30 (#4;
+[`weather_library_validation.md`](../weather_library_validation.md),
+"Field check of the v0.1.2 files"). The four simulations choose
+their typical months from different years, so at a given calendar
+hour they carry different weather. The hour-by-hour median keeps
+an event only where most of the four have it at the same hour.
+Against 57 station-based typical years:
+
+* no file has a calm hour, and the 99th percentile wind speed is
+  5.2 m/s against 8.2 m/s at the stations;
+* the day-to-day spread of dry bulb about its mean for the month
+  and hour is 61 % of the stations', the 1st percentile is 1.7 °C
+  milder and the 99th percentile 1.1 °C cooler;
+* cloudy hours in one simulation are replaced by the clearer value
+  of the others: the same median applied to a satellite-derived
+  solar year raises its GHI by 4 % and its direct normal by 7 %;
+* annual and monthly means are not affected.
+
+Applying the same median to four shifted copies of a station year
+reproduces most of the wind difference and all of the temperature
+difference, which is how the effect is attributed to the median
+and not to WRF. The bullets above ("we accept this in v0.1
+because") were written before this was measured. They hold for
+means and for the seasonal and daily cycles. They do not hold for
+peaks: the median file is not suited to peak-load or equipment
+sizing, to counting calm or windy hours, or to solar-driven loads
+without correction. The 17/83 and 5/95 percentile files are built
+hour by hour from the same four simulations and flatten weather in
+the same way. A per-model file (`publish_per_model`, below) is one
+simulation's own typical year and keeps its weather; publishing
+per-model files, or selecting one representative model per
+location, is the option to weigh for the next release.
+
 ### What v0.2 may revisit
 
 * **Per-model EPWs alongside the median**. **Wired up 2026-06-10.**
@@ -421,9 +459,9 @@ counterpart, factually and respectfully.
 | **Resolution** | 3 km California-specific | TMY3-station-based, location-dependent |
 | **Ensemble** | 4 bias-adjusted WRF models | 14-21 GCMs depending on product |
 | **Percentile reporting** | Median (v0.1); 17/50/83 (v0.2 plan) | 10/50/90 (Weather File Module); 5/50/95 (Water Tools) |
-| **Time horizons** | 1961-1990 baseline, 2031-2060 mid-century, 2070-2099 end-century | Configurable; defaults around 2050 and 2080 |
+| **Time horizons** | 1985-2014 baseline, 2031-2060 mid-century, 2070-2099 end-century | Configurable; defaults around 2050 and 2080 |
 | **Domain** | California-only | Global (255 cities at last release) |
-| **Best-suited for** | California-specific extreme-event-aware analysis, Title 24 cross-checks | Typical-condition simulation, global coverage |
+| **Best-suited for** | California-specific typical-year analysis at 3 km, Title 24 cross-checks | Typical-condition simulation, global coverage |
 | **Compatible with** | Direct comparison against T24 reference TMY3 files | Direct comparison against TMY3 files (the morphing input) |
 
 WeatherShift's own published methodology papers acknowledge
@@ -436,15 +474,20 @@ morphing's limitations regarding extremes:
 > extreme-event frequency or duration." (paraphrased from Belcher
 > 2005 and Dickinson & Brannon 2016 — see references)
 
-cal-resilience's TMY-on-WRF approach inherits the dynamical
-downscaling's representation of regional weather phenomena
-(Diablo and Santa Ana wind events, atmospheric river patterns,
-Central Valley fog and heat domes) at the cost of ensemble
-breadth. The two approaches are complementary; cal-resilience
-EPWs and WeatherShift EPWs at the same locations and horizons
-should produce broadly similar typical-condition statistics with
-divergence concentrated in California-specific extreme-pattern
-days.
+cal-resilience's TMY-on-WRF approach takes each location's
+climate from the dynamical downscaling, at the cost of ensemble
+breadth. Each simulation's own typical year carries its regional
+weather (Diablo and Santa Ana wind events, atmospheric river
+patterns, Central Valley fog and heat domes), but the published
+file is the hour-by-hour median of four such years and does not:
+an event in one simulation is replaced by the ordinary conditions
+of the other three (see "What the median does to variability"
+above). An earlier version of this paragraph said the two
+products would diverge mainly on California-specific
+extreme-pattern days. With the median files they should instead
+differ in the means and cycles the 3 km simulation gives each
+location, and neither file represents extreme days. The two
+approaches are complementary.
 
 The cal-resilience EPWs are NOT a replacement for WeatherShift
 EPWs in any context where global coverage or typical-condition
@@ -743,15 +786,22 @@ has exactly one candidate. v0.1.2 is generated with it.
   (heat waves, atmospheric rivers, cold snaps, multi-day
   smoke events), use cal-resilience's hazard library
   ([`docs/hazards/`](../hazards/)), not these EPW files.
-* **Solar radiation accuracy depends on WRF cloud-cover skill.**
-  WRF's low-cloud errors in the Pacific marine layer are tied
-  mainly to its boundary-layer scheme and have no established
-  direction for this dataset (see
+* **The ensemble median flattens day-to-day weather.** The
+  files have no calm hours, no strong winds, and milder hottest
+  and coldest hours than a station year. Do not use them for
+  peak-load or equipment sizing or for counting calm or windy
+  hours. See "What the median does to variability" above.
+* **Solar radiation is too high.** Against the satellite-derived
+  NSRDB typical year the v0.1.2 baseline files have 11 % more
+  annual GHI (4 to 25 % by location), 23 % more direct normal and
+  37 % less diffuse, at every sampling point; annual GHI is 99 %
+  of NSRDB's clear-sky total. The ensemble median accounts for
+  about 4 points of the GHI difference. The rest is in the
+  simulations' cloud or aerosol or between the two periods, and is
+  not attributed (see
   [`weather_library_methodology.md`](weather_library_methodology.md)).
   The a priori bias adjustment corrects only the driving GCM's
-  mean state, not WRF's clouds or radiation. v0.2 may add a
-  cloud-cover-aware sanity-check pass against satellite-derived
-  GHI.
+  mean state, not WRF's clouds or radiation.
 * **Smaller ensemble than WeatherShift.** 4 bias-adjusted WRF
   models versus 14-21 GCMs. The trade-off is depth-of-physics vs
   breadth-of-models. For California users where dynamical
@@ -760,7 +810,8 @@ has exactly one candidate. v0.1.2 is generated with it.
   appropriate choice.
 * **Median ensemble representation in v0.1.** Single-percentile
   output (vs the 10/50/90 or 5/50/95 brackets WeatherShift
-  publishes). The 17/50/83 bracket is a v0.2 enhancement.
+  publishes). The 17/50/83 bracket is a v0.2 enhancement; built
+  hour by hour, it would flatten weather as the median does.
 * **Single SSP coverage in v0.1.** SSP 3-7.0 only — Cal-Adapt's
   WRF catalog does not currently publish 2-4.5 or 5-8.5 dynamical
   downscaling. v0.2 may add either with the same methodology

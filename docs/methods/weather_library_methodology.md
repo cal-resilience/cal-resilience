@@ -209,13 +209,13 @@ downstream is selection and format conversion.
 |---|---|---|---|---|
 | Dry-bulb temperature | Air Temperature at 2m (°C) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's own 3 km output is not adjusted; means, diurnal range and extremes are WRF's. |
 | Dew-point temperature | Derived from mixing ratio and pressure | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Near-surface humidity is set by WRF's boundary-layer and land-surface physics; WRF's output is not adjusted. |
-| Relative humidity | Derived from temperature, mixing ratio and pressure | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Not evaluated for this dataset. No direction is established at the coast; other WRF configurations run dry at inland California stations. See note below. |
+| Relative humidity | Derived from temperature, mixing ratio and pressure | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Not evaluated in the literature for this dataset. In the library's station check, summer afternoons are drier than observed at inland stations and the coast has no sign in the daily mean. See note below. |
 | Atmospheric pressure | Surface Pressure (Pa) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's output is not adjusted. Elevation-driven first-order accuracy from WRF terrain. |
-| Wind speed | Wind speed at 10m (m/s) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's 10-m winds are not adjusted. Other WRF configurations over-predict light winds at coastal and valley stations and under-predict strong winds in complex terrain. See note below. |
+| Wind speed | Wind speed at 10m (m/s) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | WRF's 10-m winds are not adjusted. Other WRF configurations over-predict light winds at coastal and valley stations and under-predict strong winds in complex terrain; the library's station check does not show the first at airports, and the ensemble median removes calm hours and strong winds from the files. See note below. |
 | Wind direction | Wind direction at 10m (deg) | Driving GCM only (monthly-mean climatology, a priori) | ERA5 (boundary forcing) | Inherited from WRF dynamics; no correction of WRF's output. |
-| Global horizontal radiation (GHI) | Instantaneous downwelling shortwave at bottom (W/m²) | No | n/a | GHI inherits WRF cloud-cover skill; not evaluated for this dataset. The direction of any marine-layer low-cloud bias is not established. See note below. |
-| Direct normal radiation (DNI) | Shortwave surface downward direct normal irradiance (W/m²) | No | n/a | WRF-computed (not derived via Erbs decomposition); inherits cloud-cover skill. |
-| Diffuse horizontal radiation (DHI) | Shortwave surface downward diffuse irradiance (W/m²) | No | n/a | Same as DNI. |
+| Global horizontal radiation (GHI) | Instantaneous downwelling shortwave at bottom (W/m²) | No | n/a | GHI inherits WRF cloud-cover skill and the ensemble median removes part of the cloud. In the library's check annual GHI is 4 to 25 % above the satellite-derived NSRDB typical year at every sampling point. See note below. |
+| Direct normal radiation (DNI) | Shortwave surface downward direct normal irradiance (W/m²) | No | n/a | WRF-computed (not derived via Erbs decomposition); inherits cloud-cover skill. 12 to 44 % above the NSRDB typical year. See note below. |
+| Diffuse horizontal radiation (DHI) | Shortwave surface downward diffuse irradiance (W/m²) | No | n/a | Same as DNI. 26 to 44 % below the NSRDB typical year. See note below. |
 | Horizontal infrared from sky | Instantaneous downwelling longwave at bottom (W/m²) | No | n/a | Driven by WRF temperature, humidity, cloud fields. Not directly corrected. |
 | Liquid precipitation depth | n/a (sentinel `999`) | n/a | n/a | Not populated; EPW consumers should not rely on the precipitation column. |
 | Visibility, ceiling, sky cover | n/a (EPW defaults) | n/a | n/a | EPW conventional sentinels; not derived from WRF. |
@@ -246,6 +246,21 @@ California and the western United States: other years, other
 physics options, 3–4 km grids. They give a direction and a rough
 size. They are not correction factors for these files.
 
+**What the library's own check adds (2026-11-30).** The released
+v0.1.2 baseline files were compared with station-based typical
+years at 57 distinct station pairs for wind, humidity and daily
+temperature range, and with the satellite-derived NSRDB typical
+year for solar radiation (#4; method, tables and limits in
+[`weather_library_validation.md`](../weather_library_validation.md),
+"Field check of the v0.1.2 files"). Each item below now ends with
+what that check found in the files. Where the files and the
+literature disagree, the file result is the one that describes the
+EPWs; it is a comparison with airport observations over a
+different period, not a model evaluation. Two findings are new and
+were in no earlier version of this section: the ensemble median
+flattens day-to-day variability, and the solar columns are close
+to a cloudless year.
+
 **What changed.** Earlier versions of this section said WRF
 under-predicts 10 m wind at the coast and over-predicts it at
 passes and ridges, and that it over-predicts marine-layer humidity
@@ -253,7 +268,8 @@ because of its cloud microphysics. None of the three had a source.
 The literature gives the opposite sign for both wind statements
 and no settled sign for the third.
 
-- **Temperature: cold in the mountains, damped daily range.** This
+- **Temperature: cold in the mountains, damped daily range (in
+  the files: damped in winter, too large in summer).** This
   is the one bias documented for the dataset itself. The 9 km
   downscaled GCMs are generally colder than PRISM, by as much as
   5 K in part of the year in some states, mostly over mountains
@@ -274,11 +290,21 @@ and no settled sign for the third.
   and is within 1 °C at 51 of them, and the two large outliers
   (Bishop +4.89 °C, Sierra City −2.17 °C) are complex-terrain
   sites where the WRF cell's terrain differs from the town's, one
-  warm and one cold. That check covers the annual mean only. The
-  winter-mountain and daily-range findings above have not been
-  tested on the EPWs.
+  warm and one cold. The field check of the same files tested the
+  other two findings. The daily range is too small in winter at 51
+  of 57 stations (median −1.8 °C), from warm nights (daily minimum
+  +1.4 °C) more than cool days (daily maximum −0.4 °C), and too
+  small all year at the 8 desert stations (−2.2 °C). In summer it
+  is too **large** at 36 of the 43 coastal, inland-south and
+  Central Valley stations (+1.2 to +2.5 °C by group): afternoons
+  are warmer and nights cooler than observed. "Damped daily range"
+  therefore describes these files in winter and in the desert, not
+  in summer. The winter mountain cold bias could not be tested:
+  three mountain stations are matched and two of them are the
+  terrain outliers. Over all 57 stations the winter mean is
+  +0.4 °C, not cold.
 - **10 m wind at coastal and valley stations: too high in light
-  winds.** Evaluations of 4 km WRF against California surface
+  winds in the literature; not shown by the files.** Evaluations of 4 km WRF against California surface
   stations agree on the sign. For May–June 2010 the mean bias was
   +1.7 m/s at coastal stations (observed mean 3.0 m/s), +1.2 m/s
   in Southern California and +1.3 m/s in the San Joaquin Valley
@@ -287,10 +313,17 @@ and no settled sign for the third.
   than observed". Zhao et al. (2011) and Hu et al. (2015) report
   the same over multi-year runs, concentrated in weak-wind and
   stagnation conditions, and Yver et al. (2013) found the summer
-  sea breeze too strong at coastal sites. For the EPWs: natural
-  ventilation and infiltration driven by wind are more likely
-  over-stated than under-stated at coastal and valley stations.
-  Not bias-corrected.
+  sea breeze too strong at coastal sites. The field check does not
+  find this in the EPWs. Mean wind is lower than observed at 18 of
+  21 coastal airports (median −0.27 m/s, a ratio of 0.88), with
+  more hours below 2 m/s, not fewer; the Central Valley has no
+  consistent sign (5 stations higher, 7 lower); only the
+  inland-south stations are higher (8 of 10, +0.18 m/s). Airport
+  anemometers stand on open ground and a 3 km cell does not, so
+  this does not contradict the cited evaluations. For the EPWs:
+  do not assume that wind-driven natural ventilation and
+  infiltration are over-stated; at coastal airports the files
+  have less wind than was observed. Not bias-corrected.
 - **10 m wind in complex terrain: strong winds too low.** The sign
   depends on the wind speed. Light winds are over-predicted (+0.2
   to +1.2 m/s across a 3.3 km ensemble over the intermountain
@@ -306,7 +339,36 @@ and no settled sign for the third.
   or pass stations. For the EPWs: wind peaks at exposed mountain
   and foothill stations (CZ 16, parts of CZ 14) are likely too
   low, and the typical-year selection removes extremes in any
-  case. Not bias-corrected.
+  case. The field check could not test this, because the ensemble
+  median (next item) lowers the strongest winds in every station
+  group and only three mountain stations are matched. Not
+  bias-corrected.
+- **Calm hours, strong winds and temperature extremes: flattened
+  by the ensemble median.** This comes from how the files are
+  built, not from WRF. Each EPW is the hour-by-hour median of four
+  simulations, variable by variable
+  ([`tmy_methodology.md`](tmy_methodology.md), "Ensemble
+  handling"), and the four do not have the same weather at the
+  same calendar hour. A median of four keeps an event only where
+  most of them have it at once. Against 57 stations: no file has a
+  calm hour (the lowest hourly wind speed in a file is 0.1 to
+  0.7 m/s; stations report calm in a median 21 % of hours); the
+  99th percentile wind speed is 5.2 m/s against 8.2 m/s observed,
+  lower at 54 stations; the day-to-day spread of dry bulb is 61 %
+  of the stations', lower at all 57; the 1st percentile dry bulb
+  is 1.7 °C milder and the 99th percentile 1.1 °C cooler. Applying
+  the same median to four shifted copies of a station year
+  reproduces most of the wind gap and all of the temperature gap:
+  against that reference the files' temperature spread is 9 %
+  larger and their 99th percentile dry bulb 1.2 °C higher, so the
+  simulations are warmer at the top end than the stations and the
+  median hides it. Annual and monthly means are not affected. For
+  the EPWs: the files carry the typical year's means and cycles
+  and understate its peaks. They are not suited to peak-load or
+  equipment sizing, to counting calm or windy hours, or to reading
+  individual weather events. The effect was inferred from the
+  station side; no per-model files were kept from the v0.1.2 build
+  to confirm it directly.
 - **Marine-layer humidity and low cloud: no established
   direction.** We found no study that quantifies a systematic
   bias in low-cloud fraction or near-surface humidity for the
@@ -322,10 +384,19 @@ and no settled sign for the third.
   the San Joaquin Valley and Southern California in May–June 2010
   (Fast et al. 2014, Table 4), and a 9-year 4 km run
   under-predicted it generally (Hu et al. 2015). For the EPWs at
-  coastal CZs (1, 3, 4, 5, 6, 7): do not assume a sign.
+  coastal CZs (1, 3, 4, 5, 6, 7): do not assume a sign. The field
+  check agrees for the daily mean (June–September relative
+  humidity is higher at 10 of 21 coastal stations and lower at 11)
+  and finds a daily pattern: at 15:00 the files are warmer
+  (+1.5 °C) with relative humidity 10.8 points lower (19 of 21),
+  and at 05:00 colder (−1.2 °C, all 21) with relative humidity 8.6
+  points higher (18 of 21), while the 05:00 dew point agrees
+  (−0.1 °C). The relative-humidity differences at the coast
+  follow the temperature cycle more than the moisture content.
   Latent-load work should be validated against TMY3 observations
   at the same airport (`USA_CA_Oakland.Intl.AP.724930.tmy3` etc.).
-- **Irrigated Central Valley: irrigation is not modelled.** The
+- **Irrigated Central Valley: irrigation is not modelled; summer
+  afternoons are too dry there and across inland California.** The
   WUS-D3 description lists the Noah-MP land-surface model and no
   irrigation scheme (Rahimi et al. 2024, GMD). Adding irrigation
   to WRF brought simulated Central Valley temperature and humidity
@@ -336,18 +407,52 @@ and no settled sign for the third.
   et al. 2022). For the EPWs: at stations surrounded by irrigated
   land (CZ 11, 12, 13 and the Imperial Valley in CZ 15)
   growing-season humidity is likely too low and daytime
-  temperature too high. The size has not been measured for this
-  dataset. In the library's own validation Bakersfield (+1.55 °C)
+  temperature too high. The field check measures it: the
+  June–September dew point at 15:00 is lower than observed at all
+  12 Central Valley stations (median −5.3 °C, range −6.1 to −3.6),
+  relative humidity is 8.9 points lower and dry bulb 1.2 °C higher
+  (10 of 12). It does not show that irrigation is the cause. The
+  same afternoon dryness appears at inland stations outside the
+  irrigated valleys (Paso Robles −7.9 °C, Trona −6.1 °C, Riverside
+  −4.6 °C) and at 54 of 57 stations statewide (median −3.0 °C),
+  and it is small at the two Imperial Valley stations (Brawley
+  −1.1 °C, El Centro −1.7 °C). Latent cooling loads from these
+  files are therefore likely too low at inland stations in
+  general. In the library's own validation Bakersfield (+1.55 °C)
   and Brawley (+1.53 °C) are the warmest annual-mean residuals
   outside the mountains; that fits this explanation and does not
   establish it.
-- **GHI / DNI: not corrected and not evaluated.** Solar radiation
-  follows WRF's clouds. The interior climates (CZ 12, 13, 14, 15)
-  are clear-sky-dominated and so less exposed to cloud errors;
-  at the coast the error can go either way (see the marine-layer
-  item). The v0.2 validation roadmap includes a GHI cross-check
-  against the satellite-derived CONUS GHI product; v0.1.x does
-  not.
+- **GHI / DNI / DHI: not corrected; close to a cloudless year.**
+  Solar radiation follows WRF's clouds, and no evaluation of this
+  dataset's surface radiation was found. An earlier version of this
+  item said the interior climates were less exposed and that the
+  coastal error could go either way. The field check compared the
+  files with the NSRDB typical year (GOES satellite record,
+  1998–2022; Sengupta et al. 2018) at the 50 distinct sampling
+  points, and the sign is the same everywhere. Annual GHI is above
+  NSRDB at all 50 (median 11 %, range 4 to 25 %), DNI is above at
+  all 50 (median 23 %, 12 to 44 %) and DHI is below at all 50
+  (median 37 %, 26 to 44 %). The files' annual GHI is a median
+  99 % of NSRDB's clear-sky GHI, where NSRDB's own all-sky total
+  is 88 % of it. The difference is smallest in the desert (6 %)
+  and largest on the far north coast (Klamath 25 %, Eureka 23 %),
+  in spring everywhere (16 %) and in the southern Central Valley
+  in winter, its fog season (up to 32 %). Two things are known
+  about the cause. The ensemble median produces part of it: a
+  cloudy hour in one simulation is replaced by the clearer value
+  of the others, and the same step applied to the NSRDB year
+  raises its GHI by 4 % and its DNI by 7 %. The remaining 6 % in
+  GHI and 15 % in DNI is in the simulations or between the two
+  periods; too little cloud and too little aerosol would both
+  give more direct and less diffuse radiation, and this check
+  does not separate them. NSRDB is satellite-derived, not
+  measured, and against ground stations it runs about 5 % high in
+  hourly GHI (Habte et al. 2017), so the files are above ground
+  measurements by at least as much. For the EPWs: photovoltaic
+  yield and solar gains computed from these files are biased
+  high; cooling loads are biased high and heating loads low to
+  the extent solar gains drive them. A comparison with measured
+  radiation (CIMIS pyranometers) is left for a later release.
 
 ### How the bias-correction status is exposed in the output
 
@@ -372,22 +477,38 @@ has never emitted one):
 A v0.1.x user can rely on these EPWs for:
 
 - **Calendar-period typical-year energy simulations** in California
-  energy-modeling work where the focus is monthly-mean temperature,
-  diurnal-cycle envelope, and seasonal pattern (heating-degree-day
-  / cooling-degree-day-dominated loads).
-- **California-specific extreme-pattern context** that WeatherShift's
-  morphed-TMY3 output cannot represent (Diablo / Santa Ana wind
-  events, atmospheric-river footprints, Central Valley fog and
-  heat-dome days).
+  energy-modeling work where the focus is monthly-mean temperature
+  and seasonal pattern (heating-degree-day /
+  cooling-degree-day-dominated loads). The daily temperature range
+  is within about 2 °C of observed at most stations, too small in
+  winter and too large in summer.
+- **Location-specific climate from a 3 km simulation** that
+  WeatherShift's morphed-TMY3 output cannot represent: each file
+  comes from the model's own cell for that place and period, not
+  from a shifted airport record. An earlier version of this list
+  named individual weather patterns here (Diablo and Santa Ana
+  wind events, atmospheric-river footprints, Central Valley fog
+  and heat-dome days). The ensemble-median files do not carry
+  individual events (see the ensemble-median item above); a
+  per-model file would.
 
 A v0.1.x user should **not** rely on these EPWs for:
 
-- Latent-load calculations at coastal climate zones without
-  cross-validation against TMY3 observations.
-- Wind-driven natural-ventilation or infiltration calculations at
-  coastal, valley or complex-terrain stations without WRF-bias
-  awareness (light winds likely too high, strong terrain-driven
-  winds likely too low).
+- Latent-load calculations without cross-validation against
+  station observations: at the coast the sign is not established,
+  and at inland stations summer afternoon dew point is 2 to 5 °C
+  below observed.
+- Wind-driven natural-ventilation or infiltration calculations
+  without checking against station wind: the files have no calm
+  hours and no strong winds, and mean wind is about 12 % below
+  airport observations at the coast.
+- Peak-load, equipment-sizing or design-day work: the hottest and
+  coldest hours are milder than a station year's (99th percentile
+  dry bulb −1.1 °C, 1st percentile +1.7 °C against 57 stations).
+- Photovoltaic yield, daylighting or solar-gain-dominated loads
+  without correction: annual GHI is about 11 % and DNI about 23 %
+  above the satellite-derived NSRDB typical year, and the solar
+  columns are close to those of a cloudless year.
 - Site-specific risk underwriting; the library is a screening
   product (Arup Class 1 equivalent for weather-file inputs), not
   a Class 2/3 site report.
@@ -460,6 +581,17 @@ Near-surface wind:
   *Simulating Sundowner Winds in Coastal Santa Barbara: Model
   Validation and Sensitivity*. Atmosphere, 10, 155.
   https://doi.org/10.3390/atmos10030155
+
+Solar radiation reference:
+
+* Sengupta, M., Xie, Y., Lopez, A., Habte, A., Maclaurin, G.,
+  Shelby, J. (2018). *The National Solar Radiation Data Base
+  (NSRDB)*. Renewable and Sustainable Energy Reviews, 89, 51–60.
+  https://doi.org/10.1016/j.rser.2018.03.003
+* Habte, A., Sengupta, M., Lopez, A. (2017). *Evaluation of the
+  National Solar Radiation Database (NSRDB): 1998–2015*. NREL
+  Technical Report NREL/TP-5D00-67722.
+  https://www.osti.gov/biblio/1351859
 
 Marine boundary layer and land surface:
 

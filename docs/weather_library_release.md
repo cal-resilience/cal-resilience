@@ -176,11 +176,37 @@ mid-century mean for SSP2-4.5)`.
   reproducibility manifest are in
   [`weather_library_validation.md`](weather_library_validation.md). The
   pass/fail acceptance tolerances remain open (proposal 0003 v2 **Q3**).
+- **Field check (done 2026-11-30, report only):** the v0.1.2 baseline
+  files were compared with the same stations for wind, humidity and
+  daily temperature range, and with the satellite-derived NSRDB typical
+  year for solar radiation. The results are the first four items under
+  *Known limitations*; tables and limits are in
+  [`weather_library_validation.md`](weather_library_validation.md)
+  ("Field check of the v0.1.2 files").
 
 ---
 
 ## Known limitations
 
+- **The ensemble median flattens day-to-day weather.** Each file is the
+  hour-by-hour median of four simulations whose typical months come from
+  different years. The files have no calm hours (stations: 21 % of
+  hours), a 99th percentile wind speed of 5.2 m/s against 8.2 m/s
+  observed, and hottest and coldest hours about 1 to 2 °C milder than a
+  station year. Means and the seasonal and daily cycles are kept. Do not
+  use the files for peak-load or equipment sizing or for counting calm
+  or windy hours.
+- **Solar radiation is too high.** Annual GHI is 11 % above the NSRDB
+  typical year (4 to 25 % by location), direct normal 23 % above and
+  diffuse 37 % below, at every sampling point. Photovoltaic yield and
+  solar gains from these files are biased high.
+- **Summer afternoons are too dry inland.** The June–September dew point
+  at 15:00 is a median 3.0 °C below observed (54 of 57 stations) and
+  5.3 °C below in the Central Valley, so latent cooling loads are likely
+  too low there.
+- **Daily temperature range** is too small in winter (median −1.8 °C,
+  mainly warm nights) and too large in summer at coastal, inland-south
+  and Central Valley stations (+1.2 to +2.5 °C).
 - **Single-nearest-cell** sampling at WRF native resolution — a grid-cell
   value, not a station observation. Coastal and complex-terrain sites can
   differ from a nearby station.
@@ -204,7 +230,10 @@ OpenStudio, and any EPW-aware tool (Ladybug Tools, DesignBuilder, IES-VE,
 eQUEST via conversion). To compare a design across climate futures, run
 the same model against the `baseline/` file and the matching
 `ssp370/` mid/end-century file for the location, and difference the
-results.
+results. Every file is built the same way, so the limitations above are
+in the baseline and the future files alike. A difference between two
+files should be less affected by them than either file's absolute
+result; that has not been tested.
 
 ## Distribution
 
