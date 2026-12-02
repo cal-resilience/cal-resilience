@@ -344,7 +344,7 @@ western-US pre-calibration bias of **24.2%**, reduced to **4.4%** after calibrat
 
 Mechanisms are documented: windward orographic precipitation over-prediction
 (Rahimi et al. 2022 attribute a WRF 3 km Sierra wet bias to amplified integrated
-vapour transport; Caldwell et al. 2008 locate it in processes internal to WRF), and
+vapour transport; Caldwell et al. 2009 locate it in processes internal to WRF), and
 Noah-MP snow deficiencies — snow disappearing ~35 days early, SWE reduced 9–16%
 (Abolafia-Rosenzweig et al. 2026).
 
@@ -764,7 +764,7 @@ Vogel (2005), *Regional calibration of watershed models*.
 **Q9.4.** Holtzman et al. (2020), *Tailoring WRF and Noah-MP to Improve Process
 Representation of Sierra Nevada Runoff*, JAMES. Bass et al. (2022), as above. Rahimi
 et al. (2022), *Evaluation of a Reanalysis-Driven Configuration of WRF4 Over the
-Western United States*, JGR-Atmospheres. Caldwell et al. (2008), *Evaluation of a WRF
+Western United States*, JGR-Atmospheres. Caldwell et al. (2009), *Evaluation of a WRF
 dynamical downscaling simulation over California*, Climatic Change.
 Abolafia-Rosenzweig et al. (2026), *Revisiting Snow Water Equivalent Bias in the
 Noah-MP Land Surface Model in the Western U.S.*, WRR. Xu, Siirila-Woodburn, Rhoades &

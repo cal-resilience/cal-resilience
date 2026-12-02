@@ -60,8 +60,10 @@
 #   * Security group: outbound HTTPS (443) open (default). No inbound needed
 #     beyond your SSH.
 #   * NO AWS credentials required — every source is anonymous/public S3 + ArcGIS.
-#   * GitHub access to this PRIVATE repo (see USAGE) is the only credential
-#     the run needs.
+#   * A GitHub login for `gh` (any account; see USAGE) is the only credential
+#     the run needs. The repository itself is public; the login is for step 5a,
+#     which downloads the pinned input-layer snapshots with
+#     `gh release download`, and gh does not run unauthenticated.
 #
 # UBUNTU: use 24.04 LTS (Noble Numbat). All three current LTS releases work --
 # every command here runs through `conda run` against a pinned python=3.12 env,
@@ -79,9 +81,8 @@
 #          defaults worth not discovering mid-run. Kernel 7.0 may help S3
 #          throughput; worth revisiting once the statewide numbers are banked.
 #
-# USAGE (on the instance). The repository is PRIVATE, so there is no
-# curl-the-raw-URL bootstrap — raw.githubusercontent.com 404s without
-# credentials. Get the repo onto the box first, then run from inside it:
+# USAGE (on the instance). Get the repo onto the box first, then run from
+# inside it:
 #
 #   tmux new -s statewide               # this run is hours; do not lose it to SSH
 #   sudo apt-get update -y && sudo apt-get install -y gh git
@@ -90,10 +91,11 @@
 #   cd ~/cal-resilience
 #   bash scripts/run_statewide_ec2.sh 2>&1 | tee run_statewide.log
 #
-# `gh auth login` also installs git's credential helper, so step 2's `git pull`
-# does not prompt. Without gh, clone over HTTPS and give a fine-grained PAT
-# (Contents: Read) at the password prompt — do NOT embed the token in the URL,
-# which would persist it in .git/config.
+# `gh auth login` is what step 5a needs; the clone and step 2's `git pull` work
+# without it. On a box where the browser login is awkward, export GH_TOKEN
+# instead (a fine-grained token with read-only access to public repositories
+# is enough) — do NOT embed a token in the clone URL, which would persist it
+# in .git/config.
 #
 # Step 2 reuses an existing $REPO_DIR/.git rather than re-cloning, and its pull
 # is best-effort, so a pre-cloned repo is the supported path and not a
@@ -194,21 +196,23 @@ source "$HOME/miniforge3/etc/profile.d/conda.sh"
 # ---- 2. clone / update the repo --------------------------------------------
 say "2. Repo"
 if [ ! -d "$REPO_DIR/.git" ]; then
-  # The repo is private, so an unauthenticated clone fails with a bare
-  # "Authentication failed" that gives no hint what to do about it. Say it here.
+  # The public repository clones without credentials, so a failure here is the
+  # network or a REPO_URL that needs a login (a private fork). git's own
+  # message gives no hint what to do about either. Say it here.
   if ! git clone "$REPO_URL" "$REPO_DIR"; then
     echo
     echo "ERROR: could not clone $REPO_URL into $REPO_DIR."
-    echo "The repository is PRIVATE, so the clone needs credentials. Either:"
+    echo "Check outbound HTTPS (443) and the REPO_URL value. If REPO_URL is a"
+    echo "private fork, log in first:"
     echo "    gh auth login   # GitHub.com -> HTTPS -> web browser, then re-run"
-    echo "  or clone it yourself first (a fine-grained PAT with Contents: Read"
-    echo "  at the password prompt) and re-run this script from inside it."
+    echo "  or clone it yourself and re-run this script from inside the clone."
     exit 1
   fi
 fi
 cd "$REPO_DIR"
-# Best-effort: a pre-cloned repo without a credential helper cannot pull, which
-# is fine — the checkout on disk is what the run uses.
+# Best-effort: a checkout that cannot pull (a detached HEAD, local commits, a
+# private fork without a credential helper) is fine — the checkout on disk is
+# what the run uses.
 git pull --ff-only || echo "(pull skipped — using the checkout as-is)"
 git log --oneline -1
 
@@ -261,7 +265,8 @@ if [ "$PIN_LAYERS" = "1" ]; then
   # scoring on whatever happens to be in the cache (#277).
   "${RUN[@]}" python scripts/input_layers.py fetch || {
     echo "ERROR: the pinned input layers could not be installed (see above)."
-    echo "  gh must be authenticated for this repository to download snapshots."
+    echo "  gh must be installed and logged in (gh auth login, or GH_TOKEN) to"
+    echo "  download the snapshots."
     exit 1
   }
   "${RUN[@]}" python scripts/input_layers.py manifest --header

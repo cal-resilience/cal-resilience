@@ -416,6 +416,20 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Fixed
 
+- **Quickstart: what a first run costs, from a fresh-clone test.** The README
+  Quickstart went straight to a whole-agency run, which on an empty cache is
+  days of climate fetches. It now starts with a clone step and a one-campus,
+  one-hazard run (33 minutes cold on a home connection, 4 seconds warm), and
+  says what the whole-agency run needs first and which hazards a fresh clone
+  scores. The missing-layer error for the tsunami hazard now names the command
+  that downloads the layer, as the wildfire one does, and the "HAZARDS NOT
+  RUN" reason names `scripts/acquire_data.py` beside the prefetch scripts. The two EC2 runner scripts no longer describe the
+  repository as private: a clone needs no credentials, and `gh` needs a login
+  only for the pinned input-layer snapshots. Two citation fixes: the wildfire
+  memo's anchor list drops its "DOIs to be filled in" note and gives DOIs for
+  the two entries traced to their publications, and Caldwell et al. is 2009,
+  not 2008, in the water-supply research notes.
+
 - **Weather library: the released files checked against stations and the
   NSRDB typical year (#4).** `scripts/compare_epw.py --batch` gains
   `--fields-csv` and `--groups-csv` (per-station and per-group differences in

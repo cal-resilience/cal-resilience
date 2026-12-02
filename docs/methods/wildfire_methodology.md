@@ -646,14 +646,18 @@ catching up to a published requirement.
 
 Derived from the 2026-06-12 Elicit syntheses on (a) multi-scale
 wildfire exposure analysis and (b) ember-zone vs. FHSZ assessment,
-both held internally (out-of-tree). Specific DOIs to be filled in
-before external methodology review; the listing here pins the
-empirical anchors for the 0–500 m framing.
+both held internally (out-of-tree). The listing pins the empirical
+anchors for the 0–500 m framing. A DOI is given where the entry has
+been traced to its publication; the other entries are cited as the
+syntheses reported them and have not been traced.
 
-* **Beverly et al. (2010)** — three-tier physical transmission
-  framework (radiant heat 0–30 m; short-range spotting 0–100 m;
-  long-range spotting 100–500 m). The basis of the near-field
-  tiers (Indicator 2).
+* **Beverly JL, Bothwell P, Conner JCR, Herd EPK (2010).** *Assessing
+  the exposure of the built environment to potential ignition sources
+  generated from vegetative fuel.* International Journal of Wildland
+  Fire 19(3), 299–313. <https://doi.org/10.1071/WF09071>. Three-tier
+  physical transmission framework (radiant heat 0–30 m; short-range
+  spotting 0–100 m; long-range spotting 100–500 m). The basis of the
+  near-field tiers (Indicator 2).
 * **Suárez-Seoane et al. (2025)** — six-ring building-scale
   exposure system to 1,000 m.
 * **Menemenlis et al. (2023)** — four near-field defensible-space
@@ -663,8 +667,12 @@ empirical anchors for the 0–500 m framing.
   destruction than flame length.
 * **Angora Fire (2007) structure-loss reconstruction** — 61% of
   ember-exposed houses destroyed.
-* **SIAM modelling** — radiant heat insufficient to ignite typical
-  wood exteriors beyond ~40 m.
+* **SIAM modelling** (the Structure Ignition Assessment Model; Cohen
+  JD (2004), *Relating flame radiation to home ignition using
+  modeling and experimental crown fires*, Canadian Journal of Forest
+  Research 34(8), 1616–1626, <https://doi.org/10.1139/x04-049>) —
+  radiant heat insufficient to ignite typical wood exteriors beyond
+  ~40 m.
 
 ### v0.2 building vulnerability (Chapter 7A) anchor
 

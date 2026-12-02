@@ -207,23 +207,58 @@ cal_resilience/
 ## Quickstart
 
 ```bash
-# 1. Create the conda environment (climakitae requires Python 3.12 or 3.13)
+# 1. Get the code
+git clone https://github.com/cal-resilience/cal-resilience.git
+cd cal-resilience
+
+# 2. Create the conda environment (climakitae requires Python 3.12 or 3.13).
+#    This also installs the package itself in editable mode.
 conda env create -f environment.yml
 conda activate cal-resilience
 
-# 2. Install the package in editable mode
-pip install -e .
-
-# 3. Run an assessment against a single SPI agency (CDCR shown; any of
-#    DSH, CSU, UC, Caltrans, Parks, Forestry also work).
+# 3. A first run small enough to wait for: one campus, one hazard.
+#    129 structures that share one climate grid cell.
 #    SPI is pre-geocoded with DGS-curated coordinates — no geocoding step.
+cal-resilience assess \
+    --agency "CDCR - FOLSOM STATE PRISON" \
+    --hazard extreme_heat \
+    --output data/processed/folsom_heat.xlsx
+
+# 4. A whole agency (CDCR shown; any of DSH, CSU, UC, Caltrans, Parks,
+#    Forestry also work). Read the note below first.
 cal-resilience assess \
     --agency CDCR \
     --output data/processed/cdcr_assessment_v0_1.xlsx
 
-# Or browse available agency banners first:
+# Browse the available agency names:
 cal-resilience list-agencies
 ```
+
+**What the first run costs.** The climate series come from Cal-Adapt's public
+S3 bucket, one fetch per grid cell, variable, scenario and period, and are
+cached under `data/interim/`. Nothing is shipped with the repository. In a
+fresh-clone test on a home connection (December 2026) each fetch took 2 to 11
+minutes, with nothing printed in between:
+
+- Step 3 took 33 minutes the first time and 4 seconds the second.
+- Step 4 is not a first command. The climate hazards together need about
+  twenty fetches per grid cell, and the 3,739 CDCR structures sit in about 38 cells. The test
+  was stopped after an hour, still inside the first cell. Warm the cache
+  first, following
+  [`docs/runbook/full_portfolio_prefetch.md`](docs/runbook/full_portfolio_prefetch.md).
+
+**What a fresh clone scores.** A run that leaves out `--hazard` scores seven
+hazards (drought, earthquake, extreme cold, extreme heat, high wind,
+landslides, sea-level rise). Flooding, wildfire, tsunami and water-supply
+drought each read a layer that must be downloaded once, and until it is they
+are listed under "HAZARDS NOT RUN" in the run summary, never scored "low".
+[`docs/runbook/data_acquisition.md`](docs/runbook/data_acquisition.md) has the
+commands for the map layers (for example
+`python scripts/acquire_data.py calfire_fhsz`), and
+[`docs/runbook/water_supply_drought.md`](docs/runbook/water_supply_drought.md)
+covers water supply. Naming one of them with `--hazard` runs it anyway:
+flooding then queries FEMA live for each site, and wildfire and tsunami report
+a failure for the hazard until their layer is there.
 
 To assess your own list of sites instead of a state agency, pass a locations
 file to `--portfolio` (`.csv` / `.geojson` / `.xlsx` / `.parquet`); see
