@@ -137,10 +137,11 @@ def annual_count_below(da: xr.DataArray, threshold: float) -> xr.DataArray:
 
 
 def annual_cdd(da_f: xr.DataArray, base_f: float = 65.0) -> xr.DataArray:
-    """Annual cooling degree days, given daily max temperature in °F.
+    """Annual cooling degree days, given daily mean temperature in °F.
 
-    ``CDD = Σ max(tasmax - base, 0)`` over each calendar year. A base of
-    65°F is the ASHRAE / HVAC convention.
+    ``CDD = Σ max(tmean - base, 0)`` over each calendar year, with
+    ``tmean = (tasmin + tasmax) / 2`` (``docs/methods/degree_days.md``). A
+    base of 65°F is the ASHRAE / HVAC convention.
 
     The ``min_count=1`` argument propagates NaN for years where the
     input series is entirely missing (e.g. data-gap or all-NaN edge-of-

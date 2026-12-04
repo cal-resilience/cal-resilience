@@ -182,7 +182,7 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
@@ -428,7 +428,7 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
@@ -674,7 +674,7 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
@@ -991,25 +991,25 @@
    },
    {
     "ensemble": [
-     "float:683.7271118164062",
-     "float:905.200927734375",
-     "float:1211.5543212890625",
-     "float:750.0506591796875",
-     "float:631.7889404296875",
-     "float:611.8570556640625",
-     "float:947.1151733398438",
-     "float:741.3933715820312",
-     "float:1155.9134521484375",
-     "float:1164.7979736328125",
-     "float:552.3363647460938",
-     "float:909.2736206054688",
-     "float:697.6063232421875",
-     "float:857.0589599609375",
-     "float:853.3145141601562"
+     "float:2.2974190711975098",
+     "float:5.660236835479736",
+     "float:17.298063278198242",
+     "float:3.108701467514038",
+     "float:1.3220174312591553",
+     "float:1.2344716787338257",
+     "float:6.974550247192383",
+     "float:3.1169424057006836",
+     "float:15.803586959838867",
+     "float:14.819883346557617",
+     "float:1.570374846458435",
+     "float:8.722539901733398",
+     "float:2.3567464351654053",
+     "float:4.524874210357666",
+     "float:4.622966289520264"
     ],
-    "ensemble_mean": "float:844.86591796875",
+    "ensemble_mean": "float:6.228891626993815",
     "ensemble_size": 15,
-    "ensemble_std": "float:200.77303450211355",
+    "ensemble_std": "float:5.298930972800457",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1029,11 +1029,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "cdd_65f",
-    "p17": "float:651.5254455566406",
-    "p5": "float:594.0008483886719",
-    "p50": "float:853.3145141601562",
-    "p83": "float:1076.5701062011717",
-    "p95": "float:1178.8248779296875",
+    "p17": "float:1.8466516518592837",
+    "p5": "float:1.2957537055015564",
+    "p50": "float:4.524874210357666",
+    "p83": "float:12.50289283752441",
+    "p95": "float:16.251929855346678",
     "source_metadata": {
      "eht_f": "float:75.38878631591797",
      "eht_percentile": "float:98.0",
@@ -1048,14 +1048,14 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
      ]
     },
     "units": "degree_days",
-    "value": "float:853.3145141601562"
+    "value": "float:4.524874210357666"
    },
    {
     "ensemble": [
@@ -1393,24 +1393,24 @@
    },
    {
     "ensemble": [
-     "float:1077.4298095703125",
-     "float:1116.0711669921875",
-     "float:1306.7750244140625",
-     "float:1281.3878173828125",
-     "float:1138.91455078125",
-     "float:1235.864013671875",
-     "float:1093.2113037109375",
-     "float:994.0767211914062",
-     "float:1261.751708984375",
-     "float:1425.02978515625",
-     "float:1396.572509765625",
-     "float:1570.962646484375",
-     "float:813.114013671875",
-     "float:1419.549560546875"
+     "float:12.641071319580078",
+     "float:13.544570922851562",
+     "float:25.68199920654297",
+     "float:22.77617073059082",
+     "float:14.437196731567383",
+     "float:21.174152374267578",
+     "float:14.551497459411621",
+     "float:7.3429179191589355",
+     "float:22.804536819458008",
+     "float:32.81417465209961",
+     "float:29.648008346557617",
+     "float:48.303531646728516",
+     "float:4.0327277183532715",
+     "float:30.76358413696289"
     ],
-    "ensemble_mean": "float:1223.6221880231585",
+    "ensemble_mean": "float:21.46543857029506",
     "ensemble_size": 14,
-    "ensemble_std": "float:192.66822833007447",
+    "ensemble_std": "float:11.228203672008888",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1429,11 +1429,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:1080.7439233398438",
-    "p5": "float:930.7397735595703",
-    "p50": "float:1248.807861328125",
-    "p83": "float:1414.7243798828124",
-    "p95": "float:1476.1062866210937",
+    "p17": "float:12.83080623626709",
+    "p5": "float:6.1843513488769535",
+    "p50": "float:21.9751615524292",
+    "p83": "float:30.529313220977784",
+    "p95": "float:38.235449600219724",
     "source_metadata": {
      "eht_f": "float:75.38878631591797",
      "eht_percentile": "float:98.0",
@@ -1448,14 +1448,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
      ]
     },
     "units": "degree_days",
-    "value": "float:1248.807861328125"
+    "value": "float:21.9751615524292"
    },
    {
     "ensemble": [
@@ -1789,24 +1789,24 @@
    },
    {
     "ensemble": [
-     "float:1654.1876220703125",
-     "float:1991.5511474609375",
-     "float:1590.4398193359375",
-     "float:1898.1883544921875",
-     "float:1831.629150390625",
-     "float:1823.3416748046875",
-     "float:1246.450927734375",
-     "float:1917.186279296875",
-     "float:1612.8895263671875",
-     "float:1673.8587646484375",
-     "float:1788.175537109375",
-     "float:1806.4512939453125",
-     "float:1733.3990478515625",
-     "float:1361.53662109375"
+     "float:58.14155578613281",
+     "float:103.66570281982422",
+     "float:48.09162902832031",
+     "float:91.88053131103516",
+     "float:79.67774963378906",
+     "float:76.09395599365234",
+     "float:20.60281753540039",
+     "float:92.11559295654297",
+     "float:50.079833984375",
+     "float:57.611026763916016",
+     "float:75.5941162109375",
+     "float:76.81657409667969",
+     "float:64.15023803710938",
+     "float:26.85707664489746"
     ],
-    "ensemble_mean": "float:1709.2346976143974",
+    "ensemble_mean": "float:65.81274291447231",
     "ensemble_size": 14,
-    "ensemble_std": "float:201.00753146370442",
+    "ensemble_std": "float:23.25455435281647",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1825,11 +1825,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:1595.1542578125",
-    "p5": "float:1321.2566284179688",
-    "p50": "float:1760.7872924804688",
-    "p83": "float:1884.2109216308593",
-    "p95": "float:1943.2139831542968",
+    "p17": "float:48.5091520690918",
+    "p5": "float:24.668085956573485",
+    "p50": "float:69.87217712402344",
+    "p83": "float:89.31794715881347",
+    "p95": "float:96.1581314086914",
     "source_metadata": {
      "eht_f": "float:75.38878631591797",
      "eht_percentile": "float:98.0",
@@ -1844,14 +1844,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
      ]
     },
     "units": "degree_days",
-    "value": "float:1760.7872924804688"
+    "value": "float:69.87217712402344"
    },
    {
     "ensemble": [
@@ -2221,25 +2221,25 @@
    },
    {
     "ensemble": [
-     "float:8575.576171875",
-     "float:8950.900390625",
-     "float:8129.470703125",
-     "float:8822.4267578125",
-     "float:8774.4189453125",
-     "float:8505.36328125",
-     "float:8781.34765625",
-     "float:8020.83154296875",
-     "float:8367.3662109375",
-     "float:8257.53515625",
-     "float:7820.7978515625",
-     "float:8772.7080078125",
-     "float:8416.201171875",
-     "float:8460.4716796875",
-     "float:8281.1357421875"
+     "float:4940.57177734375",
+     "float:5230.5791015625",
+     "float:4606.67431640625",
+     "float:5125.26513671875",
+     "float:5091.671875",
+     "float:4887.9140625",
+     "float:5102.88427734375",
+     "float:4539.11279296875",
+     "float:4786.33642578125",
+     "float:4697.607421875",
+     "float:4379.142578125",
+     "float:5089.24853515625",
+     "float:4819.2255859375",
+     "float:4853.677734375",
+     "float:4728.32080078125"
     ],
-    "ensemble_mean": "float:8462.436751302082",
+    "ensemble_mean": "float:4858.548828125",
     "ensemble_size": 15,
-    "ensemble_std": "float:314.2986688827469",
+    "ensemble_std": "float:235.13958555846017",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2259,11 +2259,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "cdd_65f",
-    "p17": "float:8178.1351953125",
-    "p5": "float:7960.821435546875",
-    "p50": "float:8460.4716796875",
-    "p83": "float:8778.71474609375",
-    "p95": "float:8860.96884765625",
+    "p17": "float:4641.228896484375",
+    "p5": "float:4491.121728515625",
+    "p50": "float:4853.677734375",
+    "p83": "float:5098.623564453125",
+    "p95": "float:5156.859326171875",
     "source_metadata": {
      "eht_f": "float:109.40814208984375",
      "eht_percentile": "float:98.0",
@@ -2278,14 +2278,14 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
      ]
     },
     "units": "degree_days",
-    "value": "float:8460.4716796875"
+    "value": "float:4853.677734375"
    },
    {
     "ensemble": [
@@ -2623,24 +2623,24 @@
    },
    {
     "ensemble": [
-     "float:10089.9658203125",
-     "float:9788.431640625",
-     "float:10729.77734375",
-     "float:9929.701171875",
-     "float:10691.7822265625",
-     "float:10442.8173828125",
-     "float:10169.02734375",
-     "float:10024.0263671875",
-     "float:9530.14453125",
-     "float:10193.1298828125",
-     "float:10028.423828125",
-     "float:10223.955078125",
-     "float:10211.0712890625",
-     "float:10101.43359375"
+     "float:6180.8984375",
+     "float:5912.48095703125",
+     "float:6763.49951171875",
+     "float:6034.74755859375",
+     "float:6722.17333984375",
+     "float:6497.27099609375",
+     "float:6247.16064453125",
+     "float:6117.97314453125",
+     "float:5704.64990234375",
+     "float:6270.748046875",
+     "float:6125.150390625",
+     "float:6298.17431640625",
+     "float:6286.85888671875",
+     "float:6188.86572265625"
     ],
-    "ensemble_mean": "float:10153.83482142857",
+    "ensemble_mean": "float:6239.332275390625",
     "ensemble_size": 14,
-    "ensemble_std": "float:307.8408847079215",
+    "ensemble_std": "float:273.7944257429657",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2659,11 +2659,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:9949.509462890624",
-    "p5": "float:9698.03115234375",
-    "p50": "float:10135.23046875",
-    "p83": "float:10396.856298828125",
-    "p95": "float:10705.080517578124",
+    "p17": "float:6052.224931640625",
+    "p5": "float:5839.740087890625",
+    "p50": "float:6218.01318359375",
+    "p83": "float:6455.460693359375",
+    "p95": "float:6736.6375",
     "source_metadata": {
      "eht_f": "float:109.40814208984375",
      "eht_percentile": "float:98.0",
@@ -2678,14 +2678,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
      ]
     },
     "units": "degree_days",
-    "value": "float:10135.23046875"
+    "value": "float:6218.01318359375"
    },
    {
     "ensemble": [
@@ -3019,24 +3019,24 @@
    },
    {
     "ensemble": [
-     "float:11029.8056640625",
-     "float:11473.2568359375",
-     "float:11455.099609375",
-     "float:11582.841796875",
-     "float:11562.3115234375",
-     "float:10840.216796875",
-     "float:11403.1376953125",
-     "float:11512.7099609375",
-     "float:11064.26171875",
-     "float:11521.431640625",
-     "float:11066.21484375",
-     "float:11390.83984375",
-     "float:11487.6435546875",
-     "float:10842.087890625"
+     "float:7045.51611328125",
+     "float:7469.5791015625",
+     "float:7451.30029296875",
+     "float:7578.06494140625",
+     "float:7558.080078125",
+     "float:6863.96044921875",
+     "float:7400.85595703125",
+     "float:7509.88818359375",
+     "float:7078.51123046875",
+     "float:7517.923828125",
+     "float:7077.63525390625",
+     "float:7391.0634765625",
+     "float:7485.2236328125",
+     "float:6864.5693359375"
     ],
-    "ensemble_mean": "float:11302.275669642857",
+    "ensemble_mean": "float:7306.583705357143",
     "ensemble_size": 14,
-    "ensemble_std": "float:261.24729793098476",
+    "ensemble_std": "float:251.03775081541494",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3055,11 +3055,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:11037.041435546875",
-    "p5": "float:10841.4330078125",
-    "p50": "float:11429.11865234375",
-    "p83": "float:11519.600087890625",
-    "p95": "float:11569.497119140626",
+    "p17": "float:7052.2611328125",
+    "p5": "float:6864.356225585938",
+    "p50": "float:7426.078125",
+    "p83": "float:7516.236342773437",
+    "p95": "float:7565.074780273438",
     "source_metadata": {
      "eht_f": "float:109.40814208984375",
      "eht_percentile": "float:98.0",
@@ -3074,14 +3074,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
      ]
     },
     "units": "degree_days",
-    "value": "float:11429.11865234375"
+    "value": "float:7426.078125"
    },
    {
     "ensemble": [
@@ -3232,13 +3232,13 @@
  "nan_runs_and_days": {
   "adaptive_capacity": null,
   "adaptive_capacity_provenance": null,
-  "current_score": "high",
+  "current_score": "medium",
   "current_score_p17": "medium",
   "current_score_p5": "medium",
-  "current_score_p83": "high",
-  "current_score_p95": "high",
+  "current_score_p83": "medium",
+  "current_score_p95": "medium",
   "ensemble_agreement": {
-   "baseline": "likely",
+   "baseline": "robust",
    "end_century": "robust",
    "mid_century": "robust"
   },
@@ -3447,24 +3447,24 @@
    },
    {
     "ensemble": [
-     "float:4605.302734375",
-     "float:4633.96923828125",
-     "float:4587.48388671875",
-     "float:4399.82470703125",
-     "float:4513.0595703125",
-     "float:4951.46337890625",
-     "float:4638.892578125",
-     "float:4298.41162109375",
-     "float:4537.650390625",
-     "float:4306.55322265625",
-     "float:3989.060302734375",
-     "float:4669.41748046875",
-     "float:4576.36376953125",
-     "float:4274.48583984375"
+     "float:2279.46142578125",
+     "float:2304.20654296875",
+     "float:2265.507080078125",
+     "float:2121.37451171875",
+     "float:2214.4775390625",
+     "float:2528.437744140625",
+     "float:2308.49365234375",
+     "float:2051.3984375",
+     "float:2230.41455078125",
+     "float:2061.74072265625",
+     "float:1835.193115234375",
+     "float:2321.364013671875",
+     "float:2253.837158203125",
+     "float:2032.9915771484375"
     ],
-    "ensemble_mean": "float:4498.709908621652",
+    "ensemble_mean": "float:2200.635576520647",
     "ensemble_size": 14,
-    "ensemble_std": "float:222.9524814208851",
+    "ensemble_std": "float:162.17694740659113",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3483,11 +3483,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "cdd_65f",
-    "p17": "float:4300.121357421875",
-    "p5": "float:4174.586901855469",
-    "p50": "float:4557.007080078125",
-    "p83": "float:4637.858676757813",
-    "p95": "float:4768.133544921875",
+    "p17": "float:2053.5703173828124",
+    "p5": "float:1963.7621154785156",
+    "p50": "float:2242.1258544921875",
+    "p83": "float:2307.593359375",
+    "p95": "float:2393.8398193359376",
     "source_metadata": {
      "eht_f": "float:99.38114166259766",
      "eht_percentile": "float:98.0",
@@ -3502,14 +3502,14 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
      ]
     },
     "units": "degree_days",
-    "value": "float:4557.007080078125"
+    "value": "float:2242.1258544921875"
    },
    {
     "ensemble": [
@@ -3839,23 +3839,23 @@
    },
    {
     "ensemble": [
-     "float:5287.5439453125",
-     "float:5674.986328125",
-     "float:5393.39599609375",
-     "float:5595.3505859375",
-     "float:5484.0693359375",
-     "float:5167.611328125",
-     "float:5252.35400390625",
-     "float:5350.43408203125",
-     "float:5331.6650390625",
-     "float:5017.4189453125",
-     "float:5383.30322265625",
-     "float:5600.78369140625",
-     "float:5601.8955078125"
+     "float:2767.1669921875",
+     "float:3039.771728515625",
+     "float:2845.808837890625",
+     "float:2987.685791015625",
+     "float:2908.792724609375",
+     "float:2683.07177734375",
+     "float:2740.14599609375",
+     "float:2818.822509765625",
+     "float:2794.960205078125",
+     "float:2567.663818359375",
+     "float:2836.147705078125",
+     "float:2993.914306640625",
+     "float:2998.7392578125"
     ],
-    "ensemble_mean": "float:5395.4470778245195",
+    "ensemble_mean": "float:2844.8224346454326",
     "ensemble_size": 13,
-    "ensemble_std": "float:184.7910876146944",
+    "ensemble_std": "float:133.48359124935507",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3873,11 +3873,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:5253.7616015625",
-    "p5": "float:5107.534375",
-    "p50": "float:5383.30322265625",
-    "p83": "float:5600.5663671875",
-    "p95": "float:5631.1318359375",
+    "p17": "float:2741.2268359375",
+    "p5": "float:2636.90859375",
+    "p50": "float:2836.147705078125",
+    "p83": "float:2993.665166015625",
+    "p95": "float:3015.15224609375",
     "source_metadata": {
      "eht_f": "float:99.38114166259766",
      "eht_percentile": "float:98.0",
@@ -3892,14 +3892,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
      ]
     },
     "units": "degree_days",
-    "value": "float:5383.30322265625"
+    "value": "float:2836.147705078125"
    },
    {
     "ensemble": [
@@ -4229,24 +4229,24 @@
    },
    {
     "ensemble": [
-     "float:6346.7041015625",
-     "float:6160.27392578125",
-     "float:6551.90185546875",
-     "float:5961.87060546875",
-     "float:6878.08544921875",
-     "float:6174.802734375",
-     "float:6581.6025390625",
-     "float:6199.38037109375",
-     "float:6617.63427734375",
-     "float:6973.509765625",
-     "float:5891.2470703125",
-     "float:6467.19873046875",
-     "float:6673.4775390625",
-     "float:6627.51611328125"
+     "float:3531.27099609375",
+     "float:3406.40625",
+     "float:3672.66455078125",
+     "float:3256.4453125",
+     "float:3910.46435546875",
+     "float:3403.95166015625",
+     "float:3703.88134765625",
+     "float:3426.154541015625",
+     "float:3719.705810546875",
+     "float:3964.5107421875",
+     "float:3204.111572265625",
+     "float:3615.14404296875",
+     "float:3762.389404296875",
+     "float:3735.177001953125"
     ],
-    "ensemble_mean": "float:6436.086077008928",
+    "ensemble_mean": "float:3593.734113420759",
     "ensemble_size": 14,
-    "ensemble_std": "float:313.4820370791413",
+    "ensemble_std": "float:221.9389966270253",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -4265,11 +4265,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:6163.324975585938",
-    "p5": "float:5937.152368164063",
-    "p50": "float:6509.55029296875",
-    "p83": "float:6663.825639648438",
-    "p95": "float:6911.483959960938",
+    "p17": "float:3404.4671240234375",
+    "p5": "float:3238.1285034179687",
+    "p50": "float:3643.904296875",
+    "p83": "float:3756.6747998046876",
+    "p95": "float:3929.3805908203126",
     "source_metadata": {
      "eht_f": "float:99.38114166259766",
      "eht_percentile": "float:98.0",
@@ -4284,14 +4284,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
      ]
     },
     "units": "degree_days",
-    "value": "float:6509.55029296875"
+    "value": "float:3643.904296875"
    },
    {
     "ensemble": [
@@ -4442,13 +4442,13 @@
  "valley": {
   "adaptive_capacity": null,
   "adaptive_capacity_provenance": null,
-  "current_score": "high",
+  "current_score": "medium",
   "current_score_p17": "medium",
   "current_score_p5": "medium",
-  "current_score_p83": "high",
-  "current_score_p95": "high",
+  "current_score_p83": "medium",
+  "current_score_p95": "medium",
   "ensemble_agreement": {
-   "baseline": "likely",
+   "baseline": "robust",
    "end_century": "robust",
    "mid_century": "robust"
   },
@@ -4661,25 +4661,25 @@
    },
    {
     "ensemble": [
-     "float:4723.396484375",
-     "float:4749.46044921875",
-     "float:4420.43408203125",
-     "float:4529.72314453125",
-     "float:4649.4755859375",
-     "float:4686.6279296875",
-     "float:4331.7392578125",
-     "float:4728.04931640625",
-     "float:4389.27978515625",
-     "float:4816.84375",
-     "float:4523.61865234375",
-     "float:3890.1748046875",
-     "float:4408.3388671875",
-     "float:4269.66552734375",
-     "float:4321.12060546875"
+     "float:2348.2373046875",
+     "float:2375.84814453125",
+     "float:2124.3076171875",
+     "float:2215.823486328125",
+     "float:2290.837158203125",
+     "float:2318.13134765625",
+     "float:2079.572265625",
+     "float:2354.9208984375",
+     "float:2105.50439453125",
+     "float:2417.35791015625",
+     "float:2203.79443359375",
+     "float:1746.7518310546875",
+     "float:2119.2314453125",
+     "float:2025.21240234375",
+     "float:2066.0625"
     ],
-    "ensemble_mean": "float:4495.863216145834",
+    "ensemble_mean": "float:2186.106209309896",
     "ensemble_size": 15,
-    "ensemble_std": "float:235.9565244828115",
+    "ensemble_std": "float:169.96596793284945",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -4699,11 +4699,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "cdd_65f",
-    "p17": "float:4325.155693359375",
-    "p5": "float:4155.818310546875",
-    "p50": "float:4523.61865234375",
-    "p83": "float:4726.281240234375",
-    "p95": "float:4769.675439453125",
+    "p17": "float:2071.1962109375",
+    "p5": "float:1941.6742309570313",
+    "p50": "float:2203.79443359375",
+    "p83": "float:2352.3811328125",
+    "p95": "float:2388.30107421875",
     "source_metadata": {
      "eht_f": "float:99.12699127197266",
      "eht_percentile": "float:98.0",
@@ -4718,14 +4718,14 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
      ]
     },
     "units": "degree_days",
-    "value": "float:4523.61865234375"
+    "value": "float:2203.79443359375"
    },
    {
     "ensemble": [
@@ -5063,24 +5063,24 @@
    },
    {
     "ensemble": [
-     "float:5584.375",
-     "float:5556.3466796875",
-     "float:5357.07080078125",
-     "float:5708.11181640625",
-     "float:4994.4052734375",
-     "float:5141.25244140625",
-     "float:5583.05322265625",
-     "float:5668.20458984375",
-     "float:5476.52099609375",
-     "float:4962.40625",
-     "float:5292.8857421875",
-     "float:5366.84130859375",
-     "float:5463.40673828125",
-     "float:5615.41357421875"
+     "float:2966.15185546875",
+     "float:2943.929931640625",
+     "float:2810.47412109375",
+     "float:3062.939208984375",
+     "float:2546.512939453125",
+     "float:2645.848876953125",
+     "float:2970.737060546875",
+     "float:3029.839111328125",
+     "float:2897.225341796875",
+     "float:2525.316162109375",
+     "float:2756.166748046875",
+     "float:2811.62890625",
+     "float:2881.71142578125",
+     "float:2996.235107421875"
     ],
-    "ensemble_mean": "float:5412.16388811384",
+    "ensemble_mean": "float:2846.051199776786",
     "ensemble_size": 14,
-    "ensemble_std": "float:231.51403752039306",
+    "ensemble_std": "float:166.90886616703983",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -5099,11 +5099,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:5173.095434570312",
-    "p5": "float:4983.205615234375",
-    "p50": "float:5469.9638671875",
-    "p83": "float:5608.895473632812",
-    "p95": "float:5682.172119140625",
+    "p17": "float:2669.0156298828124",
+    "p5": "float:2539.0940673828127",
+    "p50": "float:2889.4683837890625",
+    "p83": "float:2990.880517578125",
+    "p95": "float:3041.4241455078127",
     "source_metadata": {
      "eht_f": "float:99.12699127197266",
      "eht_percentile": "float:98.0",
@@ -5118,14 +5118,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
      ]
     },
     "units": "degree_days",
-    "value": "float:5469.9638671875"
+    "value": "float:2889.4683837890625"
    },
    {
     "ensemble": [
@@ -5459,24 +5459,24 @@
    },
    {
     "ensemble": [
-     "float:6422.00634765625",
-     "float:6218.703125",
-     "float:6484.61865234375",
-     "float:6429.14501953125",
-     "float:5923.2724609375",
-     "float:6224.71142578125",
-     "float:6817.3857421875",
-     "float:6202.98291015625",
-     "float:6318.828125",
-     "float:6718.0380859375",
-     "float:6537.36962890625",
-     "float:6532.62451171875",
-     "float:6631.09033203125",
-     "float:6257.25537109375"
+     "float:3573.11181640625",
+     "float:3429.060302734375",
+     "float:3626.89599609375",
+     "float:3588.87548828125",
+     "float:3207.518310546875",
+     "float:3431.24951171875",
+     "float:3856.39794921875",
+     "float:3413.25732421875",
+     "float:3486.262451171875",
+     "float:3781.336669921875",
+     "float:3653.906982421875",
+     "float:3656.489990234375",
+     "float:3722.251220703125",
+     "float:3445.36962890625"
     ],
-    "ensemble_mean": "float:6408.43083844866",
+    "ensemble_mean": "float:3562.2845458984375",
     "ensemble_size": 14,
-    "ensemble_std": "float:228.24874346531578",
+    "ensemble_std": "float:165.78378315806944",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -5495,11 +5495,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:6219.964868164063",
-    "p5": "float:6105.084252929688",
-    "p50": "float:6425.57568359375",
-    "p83": "float:6611.408984375",
-    "p95": "float:6752.809765625",
+    "p17": "float:3429.520036621094",
+    "p5": "float:3341.248669433594",
+    "p50": "float:3580.99365234375",
+    "p83": "float:3708.4413623046876",
+    "p95": "float:3807.608117675781",
     "source_metadata": {
      "eht_f": "float:99.12699127197266",
      "eht_percentile": "float:98.0",
@@ -5514,14 +5514,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
      ]
     },
     "units": "degree_days",
-    "value": "float:6425.57568359375"
+    "value": "float:3580.99365234375"
    },
    {
     "ensemble": [
@@ -5672,15 +5672,15 @@
  "year_boundary_spells": {
   "adaptive_capacity": null,
   "adaptive_capacity_provenance": null,
-  "current_score": "medium",
-  "current_score_p17": "medium",
-  "current_score_p5": "medium",
-  "current_score_p83": "medium",
-  "current_score_p95": "medium",
+  "current_score": "low",
+  "current_score_p17": "low",
+  "current_score_p5": "low",
+  "current_score_p83": "low",
+  "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
@@ -5891,25 +5891,25 @@
    },
    {
     "ensemble": [
-     "float:2828.634033203125",
-     "float:2771.90283203125",
-     "float:2839.956298828125",
-     "float:2865.83447265625",
-     "float:3059.1005859375",
-     "float:2587.257080078125",
-     "float:2829.97119140625",
-     "float:2812.789306640625",
-     "float:2969.14404296875",
-     "float:2911.636962890625",
-     "float:2945.899169921875",
-     "float:2430.072998046875",
-     "float:2834.3447265625",
-     "float:3100.357177734375",
-     "float:2706.558837890625"
+     "float:878.301025390625",
+     "float:817.1016845703125",
+     "float:857.152587890625",
+     "float:873.1555786132812",
+     "float:1020.8316650390625",
+     "float:706.3162841796875",
+     "float:872.166015625",
+     "float:847.7555541992188",
+     "float:940.6895751953125",
+     "float:900.5662231445312",
+     "float:918.5759887695312",
+     "float:618.6965942382812",
+     "float:853.6858520507812",
+     "float:1013.1864624023438",
+     "float:804.6041259765625"
     ],
-    "ensemble_mean": "float:2832.897314453125",
+    "ensemble_mean": "float:861.5190144856771",
     "ensemble_size": 15,
-    "ensemble_std": "float:164.13233759689814",
+    "ensemble_std": "float:99.49699358522518",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -5929,11 +5929,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "cdd_65f",
-    "p17": "float:2731.3895556640623",
-    "p5": "float:2540.10185546875",
-    "p50": "float:2834.3447265625",
-    "p83": "float:2960.3109912109376",
-    "p95": "float:3071.4775634765624",
+    "p17": "float:809.3531982421875",
+    "p5": "float:680.0303771972656",
+    "p50": "float:872.166015625",
+    "p83": "float:932.2864123535156",
+    "p95": "float:1015.4800231933593",
     "source_metadata": {
      "eht_f": "float:88.47123718261719",
      "eht_percentile": "float:98.0",
@@ -5948,14 +5948,14 @@
      ],
      "scenario": "historical",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       1961,
       1990
      ]
     },
     "units": "degree_days",
-    "value": "float:2834.3447265625"
+    "value": "float:872.166015625"
    },
    {
     "ensemble": [
@@ -6293,24 +6293,24 @@
    },
    {
     "ensemble": [
-     "float:3570.112548828125",
-     "float:3305.541259765625",
-     "float:3710.682373046875",
-     "float:3854.371337890625",
-     "float:3820.103271484375",
-     "float:3329.5947265625",
-     "float:3750.865478515625",
-     "float:3415.54150390625",
-     "float:3775.317626953125",
-     "float:3317.841552734375",
-     "float:3626.416259765625",
-     "float:3421.561767578125",
-     "float:3831.94384765625",
-     "float:3141.621337890625"
+     "float:1331.7039794921875",
+     "float:1139.5084228515625",
+     "float:1400.176513671875",
+     "float:1493.2376708984375",
+     "float:1462.7020263671875",
+     "float:1161.05419921875",
+     "float:1449.9254150390625",
+     "float:1213.7149658203125",
+     "float:1442.80810546875",
+     "float:1146.4910888671875",
+     "float:1344.2279052734375",
+     "float:1216.1619873046875",
+     "float:1473.5198974609375",
+     "float:1037.6094970703125"
     ],
-    "ensemble_mean": "float:3562.25106375558",
+    "ensemble_mean": "float:1308.0601196289062",
     "ensemble_size": 14,
-    "ensemble_std": "float:228.3091955881658",
+    "ensemble_std": "float:146.58783723188986",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -6329,11 +6329,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:3320.309719238281",
-    "p5": "float:3248.169287109375",
-    "p50": "float:3598.264404296875",
-    "p83": "float:3810.6982861328124",
-    "p95": "float:3839.7934692382814",
+    "p17": "float:1149.5493420410157",
+    "p5": "float:1103.843798828125",
+    "p50": "float:1337.9659423828125",
+    "p83": "float:1460.0189379882813",
+    "p95": "float:1480.4211181640626",
     "source_metadata": {
      "eht_f": "float:88.47123718261719",
      "eht_percentile": "float:98.0",
@@ -6348,14 +6348,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2031,
       2060
      ]
     },
     "units": "degree_days",
-    "value": "float:3598.264404296875"
+    "value": "float:1337.9659423828125"
    },
    {
     "ensemble": [
@@ -6689,24 +6689,24 @@
    },
    {
     "ensemble": [
-     "float:4870.85205078125",
-     "float:4530.48779296875",
-     "float:4265.49072265625",
-     "float:3856.585693359375",
-     "float:4161.6513671875",
-     "float:4725.791015625",
-     "float:4676.72900390625",
-     "float:4201.47607421875",
-     "float:4300.57861328125",
-     "float:4332.0322265625",
-     "float:4848.283203125",
-     "float:3996.509033203125",
-     "float:4222.58349609375",
-     "float:4221.55517578125"
+     "float:2164.13232421875",
+     "float:1926.5565185546875",
+     "float:1750.197509765625",
+     "float:1495.189208984375",
+     "float:1697.6978759765625",
+     "float:2043.571044921875",
+     "float:2036.1383056640625",
+     "float:1714.539794921875",
+     "float:1779.028076171875",
+     "float:1795.3519287109375",
+     "float:2127.21826171875",
+     "float:1574.1663818359375",
+     "float:1734.6097412109375",
+     "float:1729.2008056640625"
     ],
-    "ensemble_mean": "float:4372.186104910715",
+    "ensemble_mean": "float:1826.2569841657366",
     "ensemble_size": 14,
-    "ensemble_std": "float:300.21619982108376",
+    "ensemble_std": "float:195.48960069348098",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -6725,11 +6725,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "cdd_65f",
-    "p17": "float:4170.014555664063",
-    "p5": "float:3947.5358642578126",
-    "p50": "float:4283.03466796875",
-    "p83": "float:4715.487993164063",
-    "p95": "float:4856.182299804687",
+    "p17": "float:1701.2346789550782",
+    "p5": "float:1546.5243713378907",
+    "p50": "float:1764.61279296875",
+    "p83": "float:2042.0101696777344",
+    "p95": "float:2140.13818359375",
     "source_metadata": {
      "eht_f": "float:88.47123718261719",
      "eht_percentile": "float:98.0",
@@ -6744,14 +6744,14 @@
      ],
      "scenario": "ssp3-7.0",
      "source_metadata_key": "cal_adapt_analytics_engine",
-     "variable": "tasmax",
+     "variable": "tmean=(tasmin+tasmax)/2",
      "years": [
       2070,
       2099
      ]
     },
     "units": "degree_days",
-    "value": "float:4283.03466796875"
+    "value": "float:1764.61279296875"
    },
    {
     "ensemble": [

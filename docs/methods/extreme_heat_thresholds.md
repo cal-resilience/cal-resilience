@@ -89,6 +89,13 @@ most state facilities are genuinely hot at end-century. The recalibration stops
 the local-relative indicator from asserting that everywhere is equally extreme.
 It does not, and should not, make the heat column say California stays cool.
 
+> **Correction (2026-12-03).** `cdd_65f` was counted on the daily maximum
+> through statewide-run-018, about three times the conventional daily-mean
+> value, so the 62% above describes that defect and not an HVAC convention.
+> The indicator is now on the daily mean and its bands are back at
+> 1500 / 3000; see `degree_days.md`, "Correction". The 15 / 30 bands for
+> `days_above_threshold` are not affected.
+
 `heatwave_count` is also relative to the local EHT (baseline about 1 a year;
 bands 2 / 5). Recalibrating it too moves the end-century hazard only 73% → ~70%
 `high`. It is left unchanged; revisit it if the methods review (M5) asks.

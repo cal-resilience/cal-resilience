@@ -88,19 +88,92 @@ The Class 1 helpers live in `cal_resilience.hazards._climate_utils`:
 def annual_cdd(da_f: xr.DataArray, base_f: float = 65.0) -> xr.DataArray:
     """Annual CDD given daily mean temperature in °F."""
     excess = (da_f - base_f).clip(min=0.0)
-    return excess.groupby("time.year").sum("time")
+    return excess.groupby("time.year").sum("time", min_count=1)
 
 def annual_hdd(da_f: xr.DataArray, base_f: float = 65.0) -> xr.DataArray:
     """Annual HDD, mirror of annual_cdd."""
     deficit = (base_f - da_f).clip(min=0.0)
-    return deficit.groupby("time.year").sum("time")
+    return deficit.groupby("time.year").sum("time", min_count=1)
 ```
 
-Both are called from `extreme_heat.cdd_65f` and
-`extreme_cold.hdd_65f` after the per-GCM `(tasmax + tasmin) / 2`
-has been converted to Fahrenheit. The per-GCM annual series is then
-summarised across simulations with the framework's standard
-ensemble bracket.
+(`min_count=1` keeps a year with no data as missing, not as zero
+degree days.)
+
+They are called from the shared kernels in
+`cal_resilience.hazards._kernels` (`heat_per_run` for
+`extreme_heat::cdd_65f`, `cold_per_run` for `extreme_cold::hdd_65f`),
+on the per-run daily mean `(tasmin + tasmax) / 2` in Fahrenheit. The
+daily minimum and maximum must be on the same days and runs; the
+heat kernel refuses them otherwise. Each run's annual totals are
+averaged over the horizon, and the per-run values are then
+summarised across the ensemble with the framework's standard
+bracket. Each `cdd_65f` and `hdd_65f` result records
+`variable: tmean=(tasmin+tasmax)/2` in its provenance.
+
+## Correction (2026-12-03): cooling degree days through statewide-run-018
+
+This memo has always defined both indicators on the daily mean. The
+code followed it for `hdd_65f` only. From the first implementation
+through **statewide-run-018**, `extreme_heat::cdd_65f` was counted on
+the daily **maximum**:
+
+```
+as computed through run 018:   Σ_day  max(0,  T_max_day  - 65)
+as defined above, and now:     Σ_day  max(0,  T_mean_day - 65)
+```
+
+`extreme_cold::hdd_65f` and the Tier 2 command were not affected.
+
+**Size.** Both bases were computed for the 5,166 run-018 buildings
+(183 LOCA2 cells, 54 counties) whose daily maximum and minimum were
+at hand for all three horizons. The daily-maximum computation
+reproduced run 018's `cdd_65f` for every one of them.
+Building medians, ensemble median (p50):
+
+| horizon | daily maximum (run 018) | daily mean (corrected) | median ratio |
+|---|---|---|---|
+| baseline 1961–1990 | 3,862 | 839 | 0.27 |
+| mid-century 2031–2060 | 4,938 | 1,488 | 0.34 |
+| end-century 2070–2099 | 5,852 | 2,078 | 0.38 |
+
+The corrected values sit where conventional cooling degree days do:
+in the sample the baseline median is about 80 in San Francisco,
+1,400 in Sacramento, 2,200 in Fresno and 4,000 in Imperial County.
+The sample is a fifth of the portfolio and is not drawn to represent
+it; the statewide figures come from the next statewide run.
+
+**Effect on the heat category.** `cdd_65f` is a scored indicator, and
+the heat category is the worst of its indicators. In run 018, 6,978
+of 26,285 buildings (26.5%) carry a current-horizon heat category
+that only `cdd_65f` holds up; at service life, 818 (3.1%). Those
+categories were set by the inflated values.
+
+**Bands.** The bands were 1500 / 3000 until 2026-05-18, when they were
+raised to 2500 / 4500 because 1500 / 3000 put 92% of facilities
+`high`. That was a symptom of the daily-maximum basis, not a property
+of the bands. On the corrected values (same sample, `cdd_65f` alone,
+low / medium / high):
+
+| bands | baseline | end-century |
+|---|---|---|
+| 2500 / 4500 | 99.4% / 0.6% / 0.0% | 60% / 39% / 0.5% |
+| 2000 / 3500 | 96% / 3% / 0.5% | 47% / 49% / 4% |
+| **1500 / 3000** | **79% / 20% / 0.5%** | **28% / 53% / 19%** |
+| 1000 / 2000 | 51% / 45% / 4% | 22% / 25% / 53% |
+
+The bands return to **1500 / 3000**. They are a screening convention,
+as every band in `config/thresholds.yaml` is. The choice moves few
+categories: with any of the first three rows the service-life heat
+category of every building in the sample is the same, because another
+heat indicator already sets it, and at the current horizon 1500 / 3000
+makes `cdd_65f` the only indicator holding the category for 137 of
+the 5,166.
+
+**What carries the defect.** Every statewide run through
+statewide-run-018: the `cdd_65f` values, and the extreme-heat
+categories and governing metrics that `cdd_65f` set. The first
+corrected run is the statewide run that follows this change. No other
+hazard reads `cdd_65f`.
 
 ## Configurable base temperatures (Tier 2 / Class 2)
 

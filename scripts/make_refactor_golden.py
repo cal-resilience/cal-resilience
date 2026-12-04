@@ -38,6 +38,14 @@ every horizon window, where the antecedent-precipitation sum is rolled.
 
 The heat golden (``extreme_heat.json``) is unchanged by PR 2b.
 
+It was regenerated once since, on purpose: cooling degree days had been
+counted on the daily maximum and moved to the daily mean, as
+``docs/methods/degree_days.md`` defines them. That is a behaviour change, not
+a refactor. The heat source here serves a daily minimum for it, and the
+regenerated file differs from the previous one only in ``cdd_65f`` (values and
+the ``variable`` it records) and in the categories and agreement that
+``cdd_65f`` had set.
+
 **The numeric stack.** Float32 results can move by a rounding unit with the
 numpy / xarray / bottleneck versions and the CPU (x86 and ARM evaluate float32
 ``exp`` differently). ``environment.json`` records the stack the golden files
@@ -211,11 +219,15 @@ class _Source:
         extra = {
             k: c[k] for k in ("nan_runs", "nan_day_frac", "all_nan", "year_end_spells") if k in c
         }
+        # The daily minimum is the daily maximum's series (same seed, so the
+        # same noise and the same missing runs and days) 22 °F lower, the
+        # offset the 2b cases use.
+        offset_f = {"tasmax": 0.0, "tasmin": -22.0}[variable]
         return _series(
             scenario,
             start_year,
             end_year,
-            mean_f=c["mean_f"],
+            mean_f=c["mean_f"] + offset_f,
             amp_f=c["amp_f"],
             noise_f=c["noise_f"],
             warming_f=warm,

@@ -9,6 +9,15 @@
 **Wall clock:** 38 minutes (05:35:40 to 06:13:28 UTC)
 **Outputs:** `statewide_results_20261021_061301.tar.gz` (226 MB), 289,135 summary rows and 594,085 hazard-metric rows; log `statewide_run018_20261021T053540Z_aa58dcb.log`
 
+> **Correction (2026-12-03): cooling degree days.** In this run, as in every
+> statewide run before it, `extreme_heat::cdd_65f` was counted on the daily
+> maximum, not the daily mean the methods memo defines. The values are about
+> three times the convention, and 6,978 of the 26,285 buildings (26.5%) carry a
+> current-horizon heat category that only `cdd_65f` holds up (818, 3.1%, at
+> service life). The other hazards and the other heat indicators are not
+> affected. See `docs/methods/degree_days.md`, "Correction"; the statewide run
+> that follows this one is the first with the corrected indicator.
+
 This run **supersedes statewide-run-017** as the statewide artifact. It is the first statewide run that:
 
 | Change | PR |

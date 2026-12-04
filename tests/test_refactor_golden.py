@@ -8,6 +8,11 @@ field of every result must match it exactly: floats compared as dtype-tagged
 change and fails here; regenerating the golden file to make it pass defeats the
 gate (proposal 0012, decision D8).
 
+The heat file was regenerated once on purpose, for a decided behaviour change:
+cooling degree days moved from the daily maximum to the daily mean
+(``docs/methods/degree_days.md``, "Correction"). The script's docstring says
+what the regenerated file may differ in.
+
 On the numeric stack that generated the files (``environment.json``) the
 comparison is strict. On another one -- CI installs the newest libraries on
 x86 -- floats may differ by a few float32 ULPs; categories, agreement, labels

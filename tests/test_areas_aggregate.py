@@ -79,7 +79,11 @@ def setup(tmp_path_factory, cfg):
     store = create_store(
         root / "s",
         CELLS,
-        [ArraySpec("tasmax", "historical", HIST, "K"), ArraySpec("tasmax", "ssp370", SSP, "K")],
+        [
+            ArraySpec(v, exp, runs, "K")
+            for v in ("tasmax", "tasmin")
+            for exp, runs in (("historical", HIST), ("ssp370", SSP))
+        ],
     )
     rng = np.random.default_rng(3)
     for exp, runs in (("historical", HIST), ("ssp370", SSP)):
@@ -99,6 +103,7 @@ def setup(tmp_path_factory, cfg):
                 + rng.normal(0, 3, (len(days), len(base)))
             ).astype(np.float32)
             store.write_run("tasmax", exp, run, slab, {})
+            store.write_run("tasmin", exp, run, slab - np.float32(10.0), {})
     run_engine(store.root, root / "layer", cfg.default_horizon_specs(), hazards=("extreme_heat",))
     return store, root / "layer"
 
@@ -130,7 +135,14 @@ def test_order_of_operations_mean_of_indicators_not_indicator_of_means(setup, cf
         )
     )
     eht = float(percentile_threshold_nd(base, 98.0))
-    naive = heat_per_run(end, eht, heatwave_min_days=3, cdd_base_f=65.0, absolute_thresholds_f=())
+    naive = heat_per_run(
+        end,
+        eht,
+        tasmin_f=end - 18.0,
+        heatwave_min_days=3,
+        cdd_base_f=65.0,
+        absolute_thresholds_f=(),
+    )
     assert not np.allclose(
         got, naive["days_above_threshold"].values
     ), "the two orders should differ"

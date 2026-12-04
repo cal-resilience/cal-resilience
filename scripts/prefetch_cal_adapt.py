@@ -12,7 +12,7 @@ disk.
 Round 4 extends the prefetch from tasmax-only to the four Pattern A
 hazards' full variable set:
 
-* ``extreme_heat`` — tasmax
+* ``extreme_heat`` — tasmax, tasmin (the daily mean for cooling degree days)
 * ``extreme_cold`` — tasmin, tasmax
 * ``high_wind``    — wspeed
 * ``drought``      — pr, tasmin, tasmax (with extended 1961-{end_year}
@@ -154,7 +154,8 @@ GEOCODED_PORTFOLIO_PATH = pathlib.Path("data/interim/portfolio_geocoded.parquet"
 #: modules actually reference, so a new variable cannot be added to a hazard
 #: without being added here.
 HAZARD_VARIABLES: dict[str, tuple[str, ...]] = {
-    "extreme_heat": ("tasmax",),
+    # tasmin for the daily mean that cooling degree days are counted on.
+    "extreme_heat": ("tasmax", "tasmin"),
     "extreme_cold": ("tasmin", "tasmax"),
     "high_wind": ("wspeed",),
     # pr/tasmin/tasmax feed the SPEI pipeline and the SPI companion. The other

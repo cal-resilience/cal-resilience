@@ -14,6 +14,23 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Methodology (these change results)
 
+- **Extreme heat: cooling degree days on the daily mean.** `cdd_65f` was
+  counted on the daily maximum from the first implementation through
+  statewide-run-018, although `docs/methods/degree_days.md` defines it on the
+  daily mean `(tasmin + tasmax) / 2`, as `hdd_65f` and the Tier 2 command
+  already were. The daily-maximum values run about three times the convention
+  (building medians 3,862 against 839 at baseline on a 5,166-building sample).
+  The indicator is scored: in run 018, 6,978 of 26,285 buildings (26.5%) carry
+  a current-horizon heat category that only `cdd_65f` holds up, and 818 (3.1%)
+  at service life. The heat hazard now reads `tasmin` as well (facility path,
+  the per-cell engine and the prefetch map), the kernel refuses a daily
+  minimum and maximum that are not on the same days and runs, and each result
+  records the variable it was computed from. The bands return to
+  **1500 / 3000** from 2500 / 4500, which had been raised in May to answer a
+  symptom of the defect. Every statewide run through statewide-run-018 carries
+  the old values; the correction and the measured band candidates are in the
+  memo.
+
 - **Weather library: EPW files EnergyPlus can read (v0.1.2 erratum).** Every
   `weather-library-v0.1.0`/`v0.1.1` file left the `DATA PERIODS` start day
   blank, which EnergyPlus refuses. The time axis also carried daylight saving

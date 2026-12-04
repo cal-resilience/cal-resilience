@@ -162,26 +162,51 @@ def heatwave_climatology(tasmax_f: xr.DataArray, threshold: Any, min_length: int
     return xr.DataArray(mean, dims=other, coords=coords)
 
 
+def daily_mean_f(tasmin_f: xr.DataArray, tasmax_f: xr.DataArray) -> xr.DataArray:
+    """The daily mean temperature ``(tasmin + tasmax) / 2`` that degree days
+    are counted on (``docs/methods/degree_days.md``).
+
+    Refuses inputs that are not on the same days, runs and cells: left to
+    align on its own, the sum would keep only what the two share and return
+    fewer runs than the caller labels.
+    """
+    try:
+        tasmin_f, tasmax_f = xr.align(tasmin_f, tasmax_f, join="exact")
+    except ValueError as exc:
+        raise ValueError(
+            "tasmin and tasmax are not on the same days, runs and cells; "
+            "the daily mean needs both for every value"
+        ) from exc
+    return (tasmin_f + tasmax_f) / 2.0
+
+
 def heat_per_run(
     tasmax_f: xr.DataArray,
     eht_f: Any,
     *,
+    tasmin_f: xr.DataArray,
     heatwave_min_days: int,
     cdd_base_f: float,
     absolute_thresholds_f: tuple[tuple[str, float], ...],
 ) -> dict[str, xr.DataArray]:
     """Every extreme-heat indicator as a horizon climatology, per run and cell.
 
-    ``tasmax_f`` is daily max temperature in °F, ``(time, simulation, *S)``.
+    ``tasmax_f`` and ``tasmin_f`` are daily max and min temperature in °F,
+    ``(time, simulation, *S)``, on the same days, runs and cells.
     ``eht_f`` is the extreme-heat threshold: a scalar at a facility, or a
     DataArray over ``*S``. Returns indicator name -> DataArray over
     ``(simulation, *S)``.
+
+    Cooling degree days are counted on the daily mean, per
+    ``docs/methods/degree_days.md``; every other indicator reads the daily
+    maximum. ``tasmin_f`` is keyword-only so that a call written for the
+    earlier signature fails instead of binding it to another argument.
     """
     out = {
         "annual_mean_max_temp": _climatology(annual_mean(tasmax_f)),
         "days_above_threshold": _climatology(annual_count_above(tasmax_f, eht_f)),
         "heatwave_count": heatwave_climatology(tasmax_f, eht_f, heatwave_min_days),
-        "cdd_65f": _climatology(annual_cdd(tasmax_f, base_f=cdd_base_f)),
+        "cdd_65f": _climatology(annual_cdd(daily_mean_f(tasmin_f, tasmax_f), base_f=cdd_base_f)),
     }
     for name, threshold_f in absolute_thresholds_f:
         out[name] = _climatology(annual_count_above(tasmax_f, threshold_f))

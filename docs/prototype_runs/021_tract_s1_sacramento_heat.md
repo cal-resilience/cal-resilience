@@ -7,6 +7,15 @@ to tracts). **Scenario:** SSP3-7.0.
 The first real tract result: every 2020 census tract in Sacramento County
 (363), extreme heat, end to end from the public LOCA2-Hybrid stores.
 
+> **Correction (2026-12-03): cooling degree days.** This checkpoint counted
+> `cdd_65f` on the daily maximum, not the daily mean the methods memo defines
+> (`docs/methods/degree_days.md`, "Correction"), so its cooling degree days
+> are about three times the convention, and the `high` it reports for that
+> indicator is not established on the corrected basis. The service-life
+> result stands on days above the local threshold, which governs every tract.
+> The baseline categories below have not been recomputed and may rest on
+> `cdd_65f`.
+
 ## What ran
 
 | Step | Detail | Measured |
