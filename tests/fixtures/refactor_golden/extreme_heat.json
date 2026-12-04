@@ -5680,7 +5680,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "contested"
+   "mid_century": "likely"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
