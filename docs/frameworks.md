@@ -41,7 +41,7 @@ higher class given the data source already in place:
 |-------------------|----------------------------|------------------------------|
 | CDCR 2023         | RCP 8.5 (4th Assessment)   | SSP3-7.0 (5th Assessment), comparable emissions trajectory |
 | DSH 2024–25       | SSP3-7.0                   | SSP3-7.0                     |
-| OPC 2024 SLR      | Intermediate-High          | Intermediate-High            |
+| OPC 2024 SLR      | Intermediate-High (most structures); High (critical infrastructure) | High (long-lived civic buildings) |
 | LEED v5           | "At least two scenarios"   | SSP3-7.0 default; SSP5-8.5 for sensitivity |
 | J.P. Morgan 2026  | Tail-risk via SSP5-8.5     | Available via `--scenario`   |
 

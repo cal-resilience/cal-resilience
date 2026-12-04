@@ -35,7 +35,7 @@ from cal_resilience.data_sources.registry import register
 
 log = logging.getLogger(__name__)
 
-ScenarioName = Literal["low", "intermediate", "intermediate_high", "high"]
+ScenarioName = Literal["low", "intermediate_low", "intermediate", "intermediate_high", "high"]
 
 DEFAULT_PROJECTIONS_PATH = DEFAULT_CONFIG_DIR / "opc_slr_projections.yaml"
 DEFAULT_DEM_PATH = Path("data/interim/dem/portfolio_dem.tif")
@@ -128,9 +128,12 @@ def load_projections(path: Path | str = DEFAULT_PROJECTIONS_PATH) -> dict:
 def _scenario_alias(scenario: str) -> ScenarioName:
     """Normalise user-supplied scenario names to the YAML keys."""
     key = scenario.strip().lower().replace("-", "_").replace(" ", "_")
-    if key in {"low", "intermediate", "intermediate_high", "high"}:
+    if key in {"low", "intermediate_low", "intermediate", "intermediate_high", "high"}:
         return key  # type: ignore[return-value]
     aliases: dict[str, ScenarioName] = {
+        "int_low": "intermediate_low",
+        "intlow": "intermediate_low",
+        "intermediatelow": "intermediate_low",
         "int_high": "intermediate_high",
         "inthigh": "intermediate_high",
         "intermediatehigh": "intermediate_high",
@@ -141,7 +144,7 @@ def _scenario_alias(scenario: str) -> ScenarioName:
         return aliases[key]
     raise KeyError(
         f"unknown OPC SLR scenario {scenario!r}. "
-        f"Known: low, intermediate, intermediate_high, high"
+        f"Known: low, intermediate_low, intermediate, intermediate_high, high"
     )
 
 

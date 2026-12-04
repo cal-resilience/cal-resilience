@@ -355,9 +355,20 @@ class TestSubstituteReachesClimateHazardsOnly:
                 seen[self.hazard_id] = (facility.latitude, facility.longitude)
                 raise NotImplementedError  # recorded, then skipped
 
+        sampling: dict[str, object] = {}
+
+        class _Wildfire(_Assessor):
+            # climate plus a parcel-scale overlay (the fire hazard zones)
+            reads_point_overlays = True
+
+            def assess(self, facility, horizons, detail=None):
+                sampling[self.hazard_id] = facility.climate_sampling_point
+                return super().assess(facility, horizons, detail)
+
         assessors = {
             "drought": _Assessor("drought", ["cal_adapt"]),
             "landslides": _Assessor("landslides", ["cgs_landslide"]),
+            "wildfire": _Wildfire("wildfire", ["calfire_fhsz", "cal_adapt"]),
         }
         fac = Facility(
             bldg_id="SITE-18",
@@ -392,7 +403,7 @@ class TestSubstituteReachesClimateHazardsOnly:
             _assess_one_facility(
                 fac,
                 assessors=assessors,
-                hazard_ids=["drought", "landslides"],
+                hazard_ids=["drought", "landslides", "wildfire"],
                 horizon_specs=horizons,
                 detail_registry=None,
                 enrich_from_spi=False,
@@ -403,6 +414,9 @@ class TestSubstituteReachesClimateHazardsOnly:
         assert seen["landslides"] == pytest.approx(
             real
         ), "a parcel-scale overlay must use the building's real coordinate"
+        # wildfire: its fire hazard zones stay at the building, its climate moves
+        assert seen["wildfire"] == pytest.approx(real)
+        assert sampling["wildfire"] == pytest.approx(sub)
 
 
 class TestOffGridCrosswalk:

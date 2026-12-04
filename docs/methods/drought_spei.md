@@ -51,6 +51,51 @@ The corrected geography differs from the published one: drying is greatest in
 the southeastern deserts, the eastern Sierra and the northeast (Imperial, Inyo,
 Modoc, Mono, Riverside), not the western Sierra foothills.
 
+## Correction (2026-12-03): Hargreaves day of year through statewide-run-018
+
+This memo has always taken `Ra` from the cell-centre latitude and each day's
+day of year. The code did not. Through **statewide-run-018** it passed the
+continuous daily record (1961 to the horizon's end) to
+`climate_indices.eto.eto_hargreaves`, which takes no dates: it cuts the series
+into rows of 366 days and reads the position in the row as the day of year.
+Real years average 365.25 days, so the radiation season slid about 0.75 day a
+year. At constant temperature (38.6°N) peak PET fell on 20 June in 1961,
+12 July in 1990, 12 August in 2031 and 2 October in 2099. Annual PET was
+unchanged; its timing against the wet season was not.
+
+Since 2026-12-03 `daily_pet_hargreaves` computes `Ra` itself (FAO-56 eqs.
+21–25, the same function as the Penman-Monteith companion) from each day's
+calendar day of year, which the caller must pass.
+
+**Size.** Both versions were computed for 45 cached LOCA2 cells (SSP3-7.0,
+cutoff −1.5, bands 0.13 / 0.27, one vote per GCM):
+
+| | baseline | mid-century | end-century |
+|---|---|---|---|
+| cells whose p50 category changes | 0 | 2 | 5 |
+| cells whose p17 / p83 category changes | 0 / 0 | 4 / 4 | 17 / 8 |
+| median p50 fraction, as computed → corrected | 0.060 → 0.060 | 0.179 → 0.169 | 0.208 → 0.235 |
+
+The sign varies by place: the drifted PET overstated drought on the south
+coast and understated it inland and in the north. The largest difference is
+Blythe, end-century: 0.564 as computed, 0.825 corrected. With the drift, the
+end-century median fell below the mid-century one in 8 of the 45 cells; with
+the correct day of year, in none.
+
+**What this affects.**
+- The drought columns of every statewide run through statewide-run-018, and the
+  re-sweep ([run 019](../prototype_runs/019_drought_resweep.md)). Its finding
+  that end-century is not always drier than mid-century is most likely this
+  defect.
+- The Hargreaves side of the [M1 comparison](#the-m1-decision-hargreaves-at-20-stays-primary--added-2026-10-05)
+  ([run 016](../prototype_runs/016_pm_vs_hargreaves_decision.md)). The
+  Penman-Monteith companion always used the correct day of year, so the
+  comparison set a drifted series against a correct one.
+- **Not** the cutoff or the bands. The bands are twice and four times the
+  share of months a standardised index puts below −1.5, not fitted values.
+
+The statewide run after statewide-run-018 is the first with the corrected PET.
+
 ## What SPEI is
 
 The Standardized Precipitation Index (SPI; McKee et al. 1993) is
@@ -87,7 +132,7 @@ PET ≈ 0.0023 · Ra · (Tmean + 17.8) · sqrt(Tmax - Tmin)
 ```
 
 where `Ra` is extraterrestrial radiation derived from the latitude of the
-LOCA2 cell centre (not the facility's; see the errata) and day-of-year, `Tmean` = (Tmin + Tmax)/2, and all temperatures are in
+LOCA2 cell centre (not the facility's; see the errata) and each day's calendar day of year (corrected 2026-12-03; see the correction above), `Tmean` = (Tmin + Tmax)/2, and all temperatures are in
 °C. The result is daily PET in mm/day, which the drought module
 aggregates to monthly totals before passing to the SPEI fitter.
 
@@ -688,6 +733,10 @@ PM removes the temperature-only objection. It does **not** remove:
 > 30.1%. **Hargreaves stays the scored primary on ensemble grounds alone** (all
 > 15 GCMs against 8–9, `ensemble_handling.md` decision 3), and it is the more
 > conservative of the two. The record below is kept as measured.
+>
+> **Caveat (2026-12-03).** Both measurements used a Hargreaves PET whose
+> radiation season drifted with the year (see the correction at the top). The
+> Penman-Monteith side was correct. The ensemble argument does not depend on it.
 
 [Proposal 0010](../proposals/0010-drought-ranking-and-pet-defensibility.md)
 Phase 1 asked one question before the public release: should the scored column

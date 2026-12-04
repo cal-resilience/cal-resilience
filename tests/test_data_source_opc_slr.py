@@ -42,6 +42,8 @@ class TestProjectionLoading:
             ("Intermediate High", "intermediate_high"),
             ("high", "high"),
             ("median", "intermediate"),
+            ("Intermediate-Low", "intermediate_low"),
+            ("int_low", "intermediate_low"),
         ],
     )
     def test_scenario_alias(self, alias: str, expected: str) -> None:
@@ -225,10 +227,19 @@ class TestMaxProjectionFeet:
         from cal_resilience.data_sources.opc_slr import OpcSlrSource
 
         src = OpcSlrSource(dem_path=None)
-        # OPC 2024 south-of-Cape-Mendocino, 2100 row.
-        assert src.max_projection_feet("high") == pytest.approx(7.4)
-        assert src.max_projection_feet("intermediate_high") == pytest.approx(4.1)
-        assert src.max_projection_feet("low") == pytest.approx(1.1)
+        # OPC 2024 statewide, 2100 row.
+        assert src.max_projection_feet("high") == pytest.approx(6.6)
+        assert src.max_projection_feet("intermediate_high") == pytest.approx(4.9)
+        assert src.max_projection_feet("low") == pytest.approx(1.0)
+
+    def test_the_table_is_opc_2024(self) -> None:
+        """OPC 2024 statewide scenarios (Coastal Commission 2024 guidance,
+        ch. 3, table 3). Through statewide-run-018 the table was a draft whose
+        High row read 1.8 / 7.4 ft."""
+        table = load_projections()["projections"]
+        names = ("low", "intermediate_low", "intermediate", "intermediate_high", "high")
+        assert [table[2050][n] for n in names] == [0.5, 0.6, 0.8, 1.0, 1.2]
+        assert [table[2100][n] for n in names] == [1.0, 1.6, 3.1, 4.9, 6.6]
 
     def test_it_is_at_least_every_year_it_can_project(self) -> None:
         """The point of the number is that nothing in the table exceeds it. A

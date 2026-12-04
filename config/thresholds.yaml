@@ -227,6 +227,14 @@ thresholds:
       # still preferable to exclusion).
       non_calibrated_policy: retain_with_flag
       direction: descending
+    # Groundwater corroboration (water_supply_drought.md): raise the SGMA band
+    # one step where observed groundwater-level decline or InSAR subsidence
+    # corroborates. OFF since 2026-12-03, pending review of the decline
+    # statistic and the adjudicated-basin cap. It never ran in a statewide run
+    # (its caches were not provisioned), though outputs through
+    # statewide-run-018 described the band as corroborated. Every record says
+    # which: gw_corroboration = off / ran / caches_absent.
+    groundwater_corroboration: false
 
   # ------------------------------------------------------------------
   # FLOODING
@@ -415,13 +423,13 @@ thresholds:
     # under-conservative for critical civic infrastructure.
     opc_scenario: high
     exposure_at_2050:
-      # Site ground elevation below Intermediate-High SLR projection (OPC 2024)
-      # for 2050 = 0.8 ft above 2000 MSL, plus the storm-surge buffer above.
+      # Site ground elevation below the OPC 2024 projection for `opc_scenario`
+      # (High: 1.2 ft above 2000 MSL in 2050), plus the storm-surge buffer above.
       categorical:
         not_exposed: low
         exposed_over_design_life: high
     exposure_at_2100:
-      # 2100 Intermediate-High = 3.5 ft above 2000 MSL, plus storm-surge.
+      # High: 6.6 ft above 2000 MSL in 2100, plus the storm-surge buffer.
       categorical:
         not_exposed: low
         exposed_over_design_life: high

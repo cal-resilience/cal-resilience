@@ -428,6 +428,18 @@ def _assess_one_facility(
         # receives, or a substituted facility would collide with a real one in
         # the memo.
         target = climate_facility if hazard_id in grid_set else facility
+        if target is not facility and getattr(assessor, "reads_point_overlays", False):
+            # A climate hazard that also reads a parcel-scale overlay (wildfire's
+            # fire hazard zones): the overlay keeps the real coordinate and
+            # only the climate moves (off_grid_facilities.md).
+            target = facility.model_copy(
+                update={
+                    "climate_sampling_point": (
+                        float(climate_facility.latitude),  # type: ignore[arg-type]
+                        float(climate_facility.longitude),  # type: ignore[arg-type]
+                    )
+                }
+            )
         mkey = assessor.memo_key(target, detail)
         cache_id = (hazard_id, mkey) if mkey is not None else None
         if cache_id is not None and cache_id in assess_memo:

@@ -8,6 +8,10 @@
 **Code:** `fde0185` plus the `--cutoff` option this PR commits
 **Outputs:** `reports/pm_vs_hargreaves_{diagnostic,c-1.5,c-1.0}.csv`, 15,000 rows each (200 cells × 25 runs × 3 horizons)
 
+> **Correction (2026-12-03): Hargreaves day of year.** The Hargreaves PET measured here had a
+> radiation season that drifted about 0.75 day a year; the Penman-Monteith side was correct. See
+> `docs/methods/drought_spei.md`, "Correction (2026-12-03)".
+
 This is the measurement for [proposal 0010](../proposals/0010-drought-ranking-and-pet-defensibility.md)
 Phase 1. It holds everything fixed except the PET method: the same cells, runs,
 1961–1990 calibration, 12-month scale and Pearson Type III. It asks the

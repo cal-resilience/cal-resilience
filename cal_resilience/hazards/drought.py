@@ -34,8 +34,8 @@ Pipeline per (facility, GCM, horizon):
    months below the cutoff — the indicator value for this (GCM, horizon).
 
 Across the ensemble: take per-GCM fractions, derive 17/50/83
-percentiles, classify each, classify agreement using the framework's
-existing ``EnsembleConfig.classify_agreement`` machinery.
+percentiles, classify each; agreement is the span of the three
+categories (``_scoring.agreement_from_categories``).
 """
 
 from __future__ import annotations

@@ -1,9 +1,8 @@
 """Horizon scoring shared by the Pattern A hazards and the tract engine.
 
 A hazard's category at each ensemble percentile is the worst of its scored
-indicators' categories at that percentile. Its ensemble agreement is the share
-of GCMs whose own worst-indicator category equals the median's
-(``ensemble_handling.md``). The same logic was written into each Pattern A
+indicators' categories at that percentile. Its ensemble agreement is the span
+of the p17 / p50 / p83 categories (``ensemble_handling.md``). The same logic was written into each Pattern A
 hazard; it lives here once so the facility path and the per-cell / per-tract
 engine (proposal 0012) cannot drift apart. Every Pattern A hazard uses it
 (extreme heat since PR 2a; cold, wind, drought and compound fire weather since
@@ -16,7 +15,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import numpy as np
 import xarray as xr
 
 from cal_resilience.hazards.base import IndicatorResult, ScoreLevel
@@ -47,38 +45,24 @@ class HorizonScore:
     agreement: str
 
 
-def agreement_for_horizon(
-    assessor: HazardAssessor,
-    indicators: Sequence[IndicatorResult],
-    median_category: ScoreLevel,
-) -> str:
-    """The ensemble-agreement flag for one horizon.
+_RANK = {"low": 1, "medium": 2, "high": 3}
 
-    Per GCM, the worst category across the indicators' ensemble values is
-    compared with the horizon's median category. Indicators are aligned by
-    position over the shortest ensemble; an indicator without an ensemble is
-    skipped.
+
+def agreement_from_categories(p17: ScoreLevel, p50: ScoreLevel, p83: ScoreLevel) -> str:
+    """The ensemble-agreement flag from the likely-range categories.
+
+    ``ensemble_handling.md``: ``robust`` when p17, p50 and p83 fall in one
+    category, ``likely`` when they span one category boundary, ``contested``
+    when they span two (low to high). ``na`` when the median has no category.
+    It always agrees with the Ensemble Range beside it. Until 2026-12-03 the
+    code used the share of GCMs in the median's category (0.80 / 0.50), so a
+    range of ``[low, medium, high]`` could read ``likely``.
     """
-    matrices: list[np.ndarray] = []
-    for ind in indicators:
-        if ind.ensemble is None:
-            continue
-        matrices.append(np.asarray(ind.ensemble, dtype=float))
-    if not matrices:
+    if p50 not in _RANK:
         return "na"
-    n_members = min(m.size for m in matrices)
-    if n_members == 0:
-        return "na"
-
-    per_gcm_categories: list[ScoreLevel] = []
-    for i in range(n_members):
-        categories: list[ScoreLevel] = []
-        for ind, arr in zip(indicators, matrices, strict=False):
-            categories.append(assessor.classify(ind.indicator_name, float(arr[i])))
-        per_gcm_categories.append(assessor.worst(categories))
-
-    n_in_median = sum(1 for c in per_gcm_categories if c == median_category)
-    return assessor.config.ensemble.classify_agreement(n_in_median, n_members)
+    ranks = [_RANK[c] for c in (p17, p50, p83) if c in _RANK]
+    span = max(ranks) - min(ranks)
+    return ("robust", "likely", "contested")[span]
 
 
 def score_horizon(assessor: HazardAssessor, indicators: Sequence[IndicatorResult]) -> HorizonScore:
@@ -89,12 +73,12 @@ def score_horizon(assessor: HazardAssessor, indicators: Sequence[IndicatorResult
             [assessor.classify(ir.indicator_name, getattr(ir, attr)) for ir in indicators]
         )
 
-    p50 = worst_at("p50")
+    p17, p50, p83 = worst_at("p17"), worst_at("p50"), worst_at("p83")
     return HorizonScore(
-        p17=worst_at("p17"),
+        p17=p17,
         p50=p50,
-        p83=worst_at("p83"),
+        p83=p83,
         p5=worst_at("p5"),
         p95=worst_at("p95"),
-        agreement=agreement_for_horizon(assessor, indicators, p50),
+        agreement=agreement_from_categories(p17, p50, p83),
     )

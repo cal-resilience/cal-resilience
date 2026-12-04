@@ -290,7 +290,10 @@ def test_drought_run_equals_the_inline_composition(seed: int) -> None:
     )
 
     pet = daily_pet_hargreaves(
-        daily_tmin_celsius=tmin, daily_tmax_celsius=tmax, latitude_degrees=38.59
+        daily_tmin_celsius=tmin,
+        daily_tmax_celsius=tmax,
+        latitude_degrees=38.59,
+        day_of_year=times.dayofyear.to_numpy(),
     )
     mp, mpet = daily_to_monthly(pr, times), daily_to_monthly(pet, times)
     window = {"data_start_year": 1961, "horizon_start_year": 2031, "horizon_end_year": 2060}

@@ -159,6 +159,7 @@ class TestDailyToMonthlyDoesNotLaunderNaNIntoZero:
                 daily_tmin_celsius=nan_daily,
                 daily_tmax_celsius=nan_daily,
                 latitude_degrees=37.94,
+                day_of_year=t.dayofyear.to_numpy(),
             ),
             t,
         )

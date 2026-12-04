@@ -363,7 +363,7 @@
   "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
-   "end_century": "likely",
+   "end_century": "robust",
    "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
@@ -372,24 +372,24 @@
    {
     "ensemble": [
      "float:0.05730659025787966",
-     "float:0.06017191977077364",
      "float:0.06303724928366762",
+     "float:0.0659025787965616",
      "float:0.054441260744985676",
      "float:0.04297994269340974",
-     "float:0.0659025787965616",
-     "float:0.05730659025787966",
+     "float:0.06876790830945559",
+     "float:0.05157593123209169",
      "float:0.04297994269340974",
      "float:0.07163323782234957",
      "float:0.08022922636103152",
      "float:0.0659025787965616",
-     "float:0.07736389684813753",
+     "float:0.07163323782234957",
      "float:0.054441260744985676",
-     "float:0.07736389684813753",
+     "float:0.07449856733524356",
      "float:0.07449856733524356"
     ],
-    "ensemble_mean": "float:0.0630372492836676",
+    "ensemble_mean": "float:0.06265520534861507",
     "ensemble_size": 15,
-    "ensemble_std": "float:0.01141346265237032",
+    "ensemble_std": "float:0.011164576272169978",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -409,11 +409,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.054441260744985676",
+    "p17": "float:0.05266475644699141",
     "p5": "float:0.04297994269340974",
-    "p50": "float:0.06303724928366762",
-    "p83": "float:0.07627507163323782",
-    "p95": "float:0.07822349570200572",
+    "p50": "float:0.0659025787965616",
+    "p83": "float:0.07340974212034383",
+    "p95": "float:0.07621776504297995",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -451,7 +451,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.06303724928366762"
+    "value": "float:0.0659025787965616"
    },
    {
     "ensemble": [
@@ -543,24 +543,24 @@
    },
    {
     "ensemble": [
-     "float:0.11944444444444445",
-     "float:0.030555555555555555",
-     "float:0.12222222222222222",
-     "float:0.18333333333333332",
-     "float:0.9666666666666667",
-     "float:0.9861111111111112",
-     "float:0.3972222222222222",
-     "float:0.08055555555555556",
-     "float:0.6666666666666666",
-     "float:0.06111111111111111",
-     "float:0.013888888888888888",
+     "float:0.13333333333333333",
+     "float:0.05277777777777778",
+     "float:0.1527777777777778",
+     "float:0.19722222222222222",
+     "float:0.9777777777777777",
+     "float:0.9916666666666667",
+     "float:0.42777777777777776",
+     "float:0.1",
+     "float:0.7027777777777777",
+     "float:0.06944444444444445",
+     "float:0.025",
      "float:0.95",
-     "float:0.6472222222222223",
-     "float:0.041666666666666664"
+     "float:0.675",
+     "float:0.044444444444444446"
     ],
-    "ensemble_mean": "float:0.3761904761904762",
+    "ensemble_mean": "float:0.3928571428571428",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.3708213901615717",
+    "ensemble_std": "float:0.36974673497161786",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -579,11 +579,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.04575",
-    "p5": "float:0.024722222222222222",
-    "p50": "float:0.15277777777777776",
-    "p83": "float:0.8904999999999997",
-    "p95": "float:0.9734722222222222",
+    "p17": "float:0.05627777777777778",
+    "p5": "float:0.03763888888888889",
+    "p50": "float:0.175",
+    "p83": "float:0.8980833333333331",
+    "p95": "float:0.9826388888888888",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -621,7 +621,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.15277777777777776"
+    "value": "float:0.175"
    },
    {
     "ensemble": [
@@ -711,24 +711,24 @@
    },
    {
     "ensemble": [
-     "float:0.32222222222222224",
-     "float:0.25555555555555554",
-     "float:0.2222222222222222",
-     "float:0.5361111111111111",
-     "float:0.975",
+     "float:0.46944444444444444",
+     "float:0.3388888888888889",
+     "float:0.3472222222222222",
+     "float:0.6666666666666666",
+     "float:0.9805555555555555",
      "float:1.0",
-     "float:0.6611111111111111",
-     "float:0.3333333333333333",
-     "float:0.8833333333333333",
-     "float:0.3888888888888889",
-     "float:0.07222222222222222",
+     "float:0.775",
+     "float:0.5083333333333333",
+     "float:0.9305555555555556",
+     "float:0.5555555555555556",
+     "float:0.19166666666666668",
      "float:1.0",
-     "float:0.8666666666666667",
-     "float:0.4638888888888889"
+     "float:0.925",
+     "float:0.5833333333333334"
     ],
-    "ensemble_mean": "float:0.5700396825396824",
+    "ensemble_mean": "float:0.6623015873015873",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.31150976897651295",
+    "ensemble_std": "float:0.26551237089448315",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -747,10 +747,10 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.26955555555555555",
-    "p5": "float:0.16972222222222222",
-    "p50": "float:0.5",
-    "p83": "float:0.9557499999999999",
+    "p17": "float:0.3728888888888889",
+    "p5": "float:0.2873611111111111",
+    "p50": "float:0.625",
+    "p83": "float:0.9700555555555554",
     "p95": "float:1.0",
     "source_metadata": {
      "calibration_window": [
@@ -789,7 +789,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.5"
+    "value": "float:0.625"
    },
    {
     "ensemble": [
@@ -886,8 +886,8 @@
   "sensitivity": null,
   "sensitivity_provenance": null,
   "service_life_score": "high",
-  "service_life_score_p17": "medium",
-  "service_life_score_p5": "medium",
+  "service_life_score_p17": "high",
+  "service_life_score_p5": "high",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
  },
@@ -901,7 +901,7 @@
   "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
-   "end_century": "likely",
+   "end_century": "robust",
    "mid_century": "likely"
   },
   "facility_bldg_id": "GOLDEN-001",
@@ -909,25 +909,25 @@
   "indicator_results": [
    {
     "ensemble": [
-     "float:0.08022922636103152",
-     "float:0.06303724928366762",
      "float:0.0659025787965616",
-     "float:0.054441260744985676",
-     "float:0.06876790830945559",
-     "float:0.07736389684813753",
-     "float:0.08882521489971347",
-     "float:0.06876790830945559",
+     "float:0.0659025787965616",
+     "float:0.0659025787965616",
      "float:0.05157593123209169",
-     "float:0.08595988538681948",
-     "float:0.0659025787965616",
+     "float:0.05730659025787966",
      "float:0.07163323782234957",
-     "float:0.07449856733524356",
+     "float:0.07163323782234957",
+     "float:0.07163323782234957",
+     "float:0.054441260744985676",
+     "float:0.08595988538681948",
+     "float:0.06303724928366762",
+     "float:0.06303724928366762",
      "float:0.06017191977077364",
-     "float:0.04297994269340974"
+     "float:0.07736389684813753",
+     "float:0.04871060171919771"
     ],
-    "ensemble_mean": "float:0.0680038204393505",
+    "ensemble_mean": "float:0.06494746895893028",
     "ensemble_size": 15,
-    "ensemble_std": "float:0.01217755679122004",
+    "ensemble_std": "float:0.009570181508978296",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -947,11 +947,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.056618911174785104",
-    "p5": "float:0.04899713467048711",
-    "p50": "float:0.06876790830945559",
-    "p83": "float:0.0791404011461318",
-    "p95": "float:0.08681948424068767",
+    "p17": "float:0.05553008595988539",
+    "p5": "float:0.0507163323782235",
+    "p50": "float:0.0659025787965616",
+    "p83": "float:0.07163323782234957",
+    "p95": "float:0.07994269340974211",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -989,7 +989,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.06876790830945559"
+    "value": "float:0.0659025787965616"
    },
    {
     "ensemble": [
@@ -1081,24 +1081,24 @@
    },
    {
     "ensemble": [
-     "float:0.025",
-     "float:0.19444444444444445",
+     "float:0.09166666666666666",
+     "float:0.4444444444444444",
      "float:1.0",
-     "float:0.8333333333333334",
-     "float:0.0",
-     "float:0.9694444444444444",
-     "float:1.0",
-     "float:0.26666666666666666",
+     "float:0.9",
+     "float:0.005555555555555556",
      "float:1.0",
      "float:1.0",
-     "float:0.03611111111111111",
+     "float:0.5361111111111111",
      "float:1.0",
-     "float:0.9916666666666667",
+     "float:1.0",
+     "float:0.17222222222222222",
+     "float:1.0",
+     "float:0.9944444444444445",
      "float:1.0"
     ],
-    "ensemble_mean": "float:0.6654761904761906",
+    "ensemble_mean": "float:0.7246031746031747",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.4249788799162913",
+    "ensemble_std": "float:0.3752392786622222",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1117,9 +1117,9 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.0693611111111111",
-    "p5": "float:0.01625",
-    "p50": "float:0.9805555555555556",
+    "p17": "float:0.22938888888888886",
+    "p5": "float:0.06152777777777778",
+    "p50": "float:0.9972222222222222",
     "p83": "float:1.0",
     "p95": "float:1.0",
     "source_metadata": {
@@ -1159,7 +1159,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.9805555555555556"
+    "value": "float:0.9972222222222222"
    },
    {
     "ensemble": [
@@ -1249,24 +1249,24 @@
    },
    {
     "ensemble": [
-     "float:0.1638888888888889",
-     "float:0.41944444444444445",
+     "float:0.9444444444444444",
+     "float:1.0",
+     "float:1.0",
+     "float:1.0",
+     "float:0.3972222222222222",
+     "float:1.0",
+     "float:1.0",
+     "float:0.9972222222222222",
+     "float:1.0",
      "float:1.0",
      "float:0.9777777777777777",
-     "float:0.011111111111111112",
-     "float:1.0",
-     "float:1.0",
-     "float:0.6333333333333333",
-     "float:1.0",
-     "float:1.0",
-     "float:0.1361111111111111",
      "float:1.0",
      "float:1.0",
      "float:1.0"
     ],
-    "ensemble_mean": "float:0.7386904761904762",
+    "ensemble_mean": "float:0.9511904761904761",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.3721858906186679",
+    "ensemble_std": "float:0.15435946862125446",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1285,8 +1285,8 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.21755555555555556",
-    "p5": "float:0.09236111111111112",
+    "p17": "float:0.9818611111111111",
+    "p5": "float:0.7529166666666667",
     "p50": "float:1.0",
     "p83": "float:1.0",
     "p95": "float:1.0",
@@ -1424,8 +1424,8 @@
   "sensitivity": null,
   "sensitivity_provenance": null,
   "service_life_score": "high",
-  "service_life_score_p17": "medium",
-  "service_life_score_p5": "low",
+  "service_life_score_p17": "high",
+  "service_life_score_p5": "high",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
  },
@@ -1439,8 +1439,8 @@
   "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
-   "end_century": "likely",
-   "mid_century": "likely"
+   "end_century": "robust",
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
@@ -1448,21 +1448,21 @@
    {
     "ensemble": [
      "float:0.05157593123209169",
-     "float:0.06303724928366762",
+     "float:0.06017191977077364",
      "float:0.05157593123209169",
-     "float:0.05157593123209169",
-     "float:0.07163323782234957",
-     "float:0.0659025787965616",
-     "float:0.051575931232091685",
-     "float:0.06303724928366762",
-     "float:0.0659025787965616",
      "float:0.04011461318051576",
-     "float:0.06303724928366762",
-     "float:0.06876790830945559"
+     "float:0.07163323782234957",
+     "float:0.07163323782234957",
+     "float:0.055873925501432664",
+     "float:0.0659025787965616",
+     "float:0.07163323782234957",
+     "float:0.05157593123209169",
+     "float:0.0659025787965616",
+     "float:0.07449856733524356"
     ],
-    "ensemble_mean": "float:0.05897803247373448",
+    "ensemble_mean": "float:0.06100764087870104",
     "ensemble_size": 12,
-    "ensemble_std": "float:0.009019974578569293",
+    "ensemble_std": "float:0.01040464388561618",
     "gcm_labels": [
      "CESM2-LENS",
      "CNRM-ESM2-1",
@@ -1480,10 +1480,10 @@
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
     "p17": "float:0.05157593123209169",
-    "p5": "float:0.04641833810888252",
+    "p5": "float:0.046418338108882524",
     "p50": "float:0.06303724928366762",
-    "p83": "float:0.06627507163323781",
-    "p95": "float:0.07005730659025787",
+    "p83": "float:0.07163323782234957",
+    "p95": "float:0.07292263610315186",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -1613,17 +1613,17 @@
    },
    {
     "ensemble": [
-     "float:0.4305555555555556",
-     "float:0.9666666666666667",
-     "float:0.013888888888888888",
-     "float:0.7583333333333333",
-     "float:0.2777777777777778",
-     "float:0.475",
-     "float:0.07222222222222222"
+     "float:0.5277777777777778",
+     "float:0.9638888888888889",
+     "float:0.08888888888888889",
+     "float:0.8083333333333333",
+     "float:0.4",
+     "float:0.5388888888888889",
+     "float:0.08611111111111111"
     ],
-    "ensemble_mean": "float:0.42777777777777776",
+    "ensemble_mean": "float:0.4876984126984127",
     "ensemble_size": 7,
-    "ensemble_std": "float:0.32118744630102786",
+    "ensemble_std": "float:0.30747900066973627",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1635,11 +1635,11 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.07633333333333334",
-    "p5": "float:0.03138888888888889",
-    "p50": "float:0.4305555555555556",
-    "p83": "float:0.7526666666666665",
-    "p95": "float:0.9041666666666666",
+    "p17": "float:0.09511111111111112",
+    "p5": "float:0.08694444444444445",
+    "p50": "float:0.5277777777777778",
+    "p83": "float:0.8029444444444443",
+    "p95": "float:0.9172222222222222",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -1677,7 +1677,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.4305555555555556"
+    "value": "float:0.5277777777777778"
    },
    {
     "ensemble": [
@@ -1763,18 +1763,18 @@
    },
    {
     "ensemble": [
-     "float:0.8361111111111111",
+     "float:0.9416666666666667",
+     "float:1.0",
+     "float:0.33611111111111114",
      "float:0.9972222222222222",
-     "float:0.06388888888888888",
-     "float:0.9638888888888889",
+     "float:0.9972222222222222",
+     "float:0.9472222222222222",
      "float:0.9083333333333333",
-     "float:0.6888888888888889",
-     "float:0.7416666666666667",
-     "float:0.2"
+     "float:0.5333333333333333"
     ],
-    "ensemble_mean": "float:0.675",
+    "ensemble_mean": "float:0.8326388888888889",
     "ensemble_size": 8,
-    "ensemble_std": "float:0.3300386948881249",
+    "ensemble_std": "float:0.23692160727512204",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1787,11 +1787,11 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.292888888888889",
-    "p5": "float:0.11152777777777778",
-    "p50": "float:0.788888888888889",
-    "p83": "float:0.9533333333333334",
-    "p95": "float:0.9855555555555555",
+    "p17": "float:0.6045833333333334",
+    "p5": "float:0.40513888888888894",
+    "p50": "float:0.9444444444444444",
+    "p83": "float:0.9972222222222222",
+    "p95": "float:0.9990277777777777",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -1829,7 +1829,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.788888888888889"
+    "value": "float:0.9444444444444444"
    },
    {
     "ensemble": [
@@ -1923,7 +1923,7 @@
   "sensitivity_provenance": null,
   "service_life_score": "high",
   "service_life_score_p17": "high",
-  "service_life_score_p5": "low",
+  "service_life_score_p5": "high",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
  },
@@ -1937,33 +1937,33 @@
   "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
-   "end_century": "likely",
-   "mid_century": "likely"
+   "end_century": "robust",
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
   "indicator_results": [
    {
     "ensemble": [
-     "float:0.0830945558739255",
-     "float:0.06876790830945559",
-     "float:0.06303724928366762",
-     "float:0.06303724928366762",
-     "float:0.06303724928366762",
+     "float:0.07736389684813753",
+     "float:0.07163323782234957",
+     "float:0.06017191977077364",
+     "float:0.06017191977077364",
+     "float:0.05730659025787966",
      "float:0.08022922636103152",
      "float:0.07736389684813753",
-     "float:0.06876790830945559",
      "float:0.05730659025787966",
-     "float:0.04871060171919771",
-     "float:0.07449856733524356",
      "float:0.05730659025787966",
+     "float:0.05157593123209169",
      "float:0.0830945558739255",
-     "float:0.054441260744985676",
-     "float:0.06017191977077364"
+     "float:0.06017191977077364",
+     "float:0.08022922636103152",
+     "float:0.05730659025787966",
+     "float:0.05157593123209169"
     ],
-    "ensemble_mean": "float:0.06685768863419293",
+    "ensemble_mean": "float:0.06552053486150908",
     "ensemble_size": 15,
-    "ensemble_std": "float:0.010445251663413422",
+    "ensemble_std": "float:0.010966724045392416",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -1984,10 +1984,10 @@
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
     "p17": "float:0.05730659025787966",
-    "p5": "float:0.05272206303724929",
-    "p50": "float:0.06303724928366762",
+    "p5": "float:0.05157593123209169",
+    "p50": "float:0.06017191977077364",
     "p83": "float:0.0791404011461318",
-    "p95": "float:0.0830945558739255",
+    "p95": "float:0.08108882521489971",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -2025,7 +2025,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.06303724928366762"
+    "value": "float:0.06017191977077364"
    },
    {
     "ensemble": [
@@ -2117,24 +2117,24 @@
    },
    {
     "ensemble": [
-     "float:0.005555555555555556",
-     "float:0.04722222222222222",
+     "float:0.030555555555555555",
+     "float:0.08055555555555556",
      "float:1.0",
      "float:0.0",
-     "float:0.625",
-     "float:0.33611111111111114",
-     "float:0.3194444444444444",
-     "float:0.9138888888888889",
+     "float:0.6777777777777778",
+     "float:0.48055555555555557",
+     "float:0.37222222222222223",
+     "float:0.9333333333333333",
      "float:1.0",
-     "float:0.0",
-     "float:0.6861111111111111",
-     "float:0.5083333333333333",
-     "float:0.08333333333333333",
-     "float:0.1361111111111111"
+     "float:0.002777777777777778",
+     "float:0.7388888888888889",
+     "float:0.6277777777777778",
+     "float:0.125",
+     "float:0.18333333333333332"
     ],
-    "ensemble_mean": "float:0.4043650793650793",
+    "ensemble_mean": "float:0.44662698412698415",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.369223161868628",
+    "ensemble_std": "float:0.36878622975613873",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2153,10 +2153,10 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.014305555555555554",
-    "p5": "float:0.0",
-    "p50": "float:0.3277777777777778",
-    "p83": "float:0.8660555555555554",
+    "p17": "float:0.041055555555555553",
+    "p5": "float:0.0018055555555555557",
+    "p50": "float:0.42638888888888893",
+    "p83": "float:0.8924999999999998",
     "p95": "float:1.0",
     "source_metadata": {
      "calibration_window": [
@@ -2195,7 +2195,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.3277777777777778"
+    "value": "float:0.42638888888888893"
    },
    {
     "ensemble": [
@@ -2285,24 +2285,24 @@
    },
    {
     "ensemble": [
-     "float:0.15833333333333333",
-     "float:0.24722222222222223",
+     "float:0.3416666666666667",
+     "float:0.6055555555555555",
      "float:1.0",
      "float:0.0",
-     "float:0.8888888888888888",
-     "float:0.7138888888888889",
-     "float:0.5916666666666667",
-     "float:0.9944444444444445",
+     "float:0.975",
+     "float:0.9416666666666667",
+     "float:0.8361111111111111",
      "float:1.0",
-     "float:0.016666666666666666",
-     "float:0.8888888888888888",
-     "float:0.6944444444444444",
-     "float:0.39444444444444443",
-     "float:0.2916666666666667"
+     "float:1.0",
+     "float:0.18611111111111112",
+     "float:0.9638888888888889",
+     "float:0.9222222222222223",
+     "float:0.7722222222222223",
+     "float:0.6194444444444445"
     ],
-    "ensemble_mean": "float:0.5628968253968255",
+    "ensemble_mean": "float:0.7259920634920635",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.3587984663333787",
+    "ensemble_std": "float:0.3201813569649966",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2321,10 +2321,10 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.177",
-    "p5": "float:0.010833333333333334",
-    "p50": "float:0.6430555555555555",
-    "p83": "float:0.9722777777777777",
+    "p17": "float:0.39708333333333334",
+    "p5": "float:0.12097222222222223",
+    "p50": "float:0.8791666666666667",
+    "p83": "float:0.99475",
     "p95": "float:1.0",
     "source_metadata": {
      "calibration_window": [
@@ -2363,7 +2363,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.6430555555555555"
+    "value": "float:0.8791666666666667"
    },
    {
     "ensemble": [
@@ -2460,7 +2460,7 @@
   "sensitivity": null,
   "sensitivity_provenance": null,
   "service_life_score": "high",
-  "service_life_score_p17": "medium",
+  "service_life_score_p17": "high",
   "service_life_score_p5": "low",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
@@ -2475,33 +2475,33 @@
   "current_score_p95": "low",
   "ensemble_agreement": {
    "baseline": "robust",
-   "end_century": "likely",
-   "mid_century": "likely"
+   "end_century": "robust",
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
   "indicator_results": [
    {
     "ensemble": [
-     "float:0.05730659025787966",
-     "float:0.06303724928366762",
-     "float:0.054441260744985676",
      "float:0.06303724928366762",
      "float:0.06876790830945559",
+     "float:0.05730659025787966",
+     "float:0.06017191977077364",
+     "float:0.06303724928366762",
      "float:0.07163323782234957",
      "float:0.05730659025787966",
      "float:0.05730659025787966",
+     "float:0.06303724928366762",
      "float:0.0659025787965616",
      "float:0.06017191977077364",
-     "float:0.0659025787965616",
-     "float:0.03724928366762178",
-     "float:0.05730659025787966",
-     "float:0.05730659025787966",
+     "float:0.045845272206303724",
+     "float:0.06017191977077364",
+     "float:0.05157593123209169",
      "float:0.08882521489971347"
     ],
-    "ensemble_mean": "float:0.061700095510983766",
+    "ensemble_mean": "float:0.06227316141356256",
     "ensemble_size": 15,
-    "ensemble_std": "float:0.01055990445928195",
+    "ensemble_std": "float:0.009385381850268002",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2522,7 +2522,7 @@
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
     "p17": "float:0.05730659025787966",
-    "p5": "float:0.04928366762177651",
+    "p5": "float:0.0498567335243553",
     "p50": "float:0.06017191977077364",
     "p83": "float:0.06767908309455586",
     "p95": "float:0.07679083094555872",
@@ -2658,21 +2658,21 @@
      "float:1.0",
      "float:1.0",
      "float:0.0",
-     "float:0.008333333333333333",
-     "float:0.6388888888888888",
+     "float:0.011111111111111112",
      "float:0.7444444444444445",
+     "float:0.8055555555555556",
      "float:1.0",
-     "float:0.23333333333333334",
+     "float:0.3111111111111111",
      "float:1.0",
      "float:1.0",
-     "float:0.022222222222222223",
-     "float:0.9944444444444445",
+     "float:0.06388888888888888",
+     "float:0.9972222222222222",
      "float:1.0",
-     "float:0.41944444444444445"
+     "float:0.5388888888888889"
     ],
-    "ensemble_mean": "float:0.6472222222222221",
+    "ensemble_mean": "float:0.6765873015873016",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.4068770598091539",
+    "ensemble_std": "float:0.39462285575815564",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2691,9 +2691,9 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.06655555555555555",
-    "p5": "float:0.005416666666666667",
-    "p50": "float:0.8694444444444445",
+    "p17": "float:0.11580555555555555",
+    "p5": "float:0.007222222222222223",
+    "p50": "float:0.9013888888888889",
     "p83": "float:1.0",
     "p95": "float:1.0",
     "source_metadata": {
@@ -2733,7 +2733,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.8694444444444445"
+    "value": "float:0.9013888888888889"
    },
    {
     "ensemble": [
@@ -2825,22 +2825,22 @@
     "ensemble": [
      "float:1.0",
      "float:1.0",
-     "float:0.019444444444444445",
-     "float:0.03611111111111111",
-     "float:0.9277777777777778",
-     "float:0.9277777777777778",
+     "float:0.28888888888888886",
+     "float:0.2722222222222222",
+     "float:0.9583333333333334",
+     "float:0.9972222222222222",
      "float:1.0",
-     "float:0.475",
-     "float:1.0",
-     "float:1.0",
-     "float:0.03611111111111111",
+     "float:0.7972222222222223",
      "float:1.0",
      "float:1.0",
-     "float:0.8"
+     "float:0.3055555555555556",
+     "float:1.0",
+     "float:1.0",
+     "float:0.975"
     ],
-    "ensemble_mean": "float:0.7301587301587302",
+    "ensemble_mean": "float:0.8281746031746032",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.3897168865993367",
+    "ensemble_std": "float:0.2863245796787162",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -2859,9 +2859,9 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.12827777777777777",
-    "p5": "float:0.030277777777777775",
-    "p50": "float:0.9638888888888889",
+    "p17": "float:0.4088055555555556",
+    "p5": "float:0.2830555555555555",
+    "p50": "float:0.9986111111111111",
     "p83": "float:1.0",
     "p95": "float:1.0",
     "source_metadata": {
@@ -2901,7 +2901,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.9638888888888889"
+    "value": "float:0.9986111111111111"
    },
    {
     "ensemble": [
@@ -2998,8 +2998,8 @@
   "sensitivity": null,
   "sensitivity_provenance": null,
   "service_life_score": "high",
-  "service_life_score_p17": "low",
-  "service_life_score_p5": "low",
+  "service_life_score_p17": "high",
+  "service_life_score_p5": "high",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
  },
@@ -3014,7 +3014,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
@@ -3022,24 +3022,24 @@
    {
     "ensemble": [
      "float:0.05730659025787966",
-     "float:0.05730659025787966",
-     "float:0.06303724928366762",
-     "float:0.07163323782234957",
-     "float:0.04871060171919771",
      "float:0.054441260744985676",
      "float:0.06876790830945559",
-     "float:0.06303724928366762",
-     "float:0.07736389684813753",
-     "float:0.07163323782234957",
+     "float:0.07449856733524356",
      "float:0.06017191977077364",
-     "float:0.08595988538681948",
+     "float:0.06303724928366762",
+     "float:0.0659025787965616",
+     "float:0.0659025787965616",
+     "float:0.07163323782234957",
+     "float:0.0659025787965616",
+     "float:0.06876790830945559",
+     "float:0.09169054441260745",
      "float:0.054441260744985676",
-     "float:0.04871060171919771",
-     "float:0.06876790830945559"
+     "float:0.05157593123209169",
+     "float:0.07163323782234957"
     ],
-    "ensemble_mean": "float:0.06341929321872015",
+    "ensemble_mean": "float:0.06571155682903533",
     "ensemble_size": 15,
-    "ensemble_std": "float:0.010244193068035852",
+    "ensemble_std": "float:0.009672579867180257",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3059,11 +3059,11 @@
     ],
     "horizon_id": "baseline",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.054441260744985676",
-    "p5": "float:0.04871060171919771",
-    "p50": "float:0.06303724928366762",
+    "p17": "float:0.05553008595988539",
+    "p5": "float:0.05358166189111748",
+    "p50": "float:0.0659025787965616",
     "p83": "float:0.07163323782234957",
-    "p95": "float:0.07994269340974211",
+    "p95": "float:0.07965616045845271",
     "source_metadata": {
      "calibration_window": [
       1961,
@@ -3101,7 +3101,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.06303724928366762"
+    "value": "float:0.0659025787965616"
    },
    {
     "ensemble": [
@@ -3194,23 +3194,23 @@
    {
     "ensemble": [
      "float:1.0",
-     "float:0.0",
-     "float:0.225",
-     "float:0.3138888888888889",
-     "float:0.18888888888888888",
-     "float:0.7472222222222222",
-     "float:0.9666666666666667",
-     "float:0.6666666666666666",
      "float:0.005555555555555556",
-     "float:0.05555555555555555",
-     "float:1.0",
+     "float:0.325",
+     "float:0.36944444444444446",
+     "float:0.3277777777777778",
      "float:0.8083333333333333",
-     "float:0.15",
-     "float:0.9666666666666667"
+     "float:0.9638888888888889",
+     "float:0.7472222222222222",
+     "float:0.022222222222222223",
+     "float:0.08888888888888889",
+     "float:1.0",
+     "float:0.8583333333333333",
+     "float:0.24166666666666667",
+     "float:0.9805555555555555"
     ],
-    "ensemble_mean": "float:0.5067460317460318",
+    "ensemble_mean": "float:0.5527777777777777",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.39100996714489455",
+    "ensemble_std": "float:0.3758368088390317",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3229,10 +3229,10 @@
     ],
     "horizon_id": "mid_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.07538888888888888",
-    "p5": "float:0.0036111111111111114",
-    "p50": "float:0.49027777777777776",
-    "p83": "float:0.9666666666666667",
+    "p17": "float:0.12097222222222223",
+    "p5": "float:0.01638888888888889",
+    "p50": "float:0.5583333333333333",
+    "p83": "float:0.9770555555555556",
     "p95": "float:1.0",
     "source_metadata": {
      "calibration_window": [
@@ -3271,7 +3271,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.49027777777777776"
+    "value": "float:0.5583333333333333"
    },
    {
     "ensemble": [
@@ -3362,23 +3362,23 @@
    {
     "ensemble": [
      "float:1.0",
-     "float:0.019444444444444445",
-     "float:0.39444444444444443",
-     "float:0.48333333333333334",
-     "float:0.4111111111111111",
-     "float:0.9888888888888889",
-     "float:0.9972222222222222",
-     "float:0.9055555555555556",
-     "float:0.03333333333333333",
-     "float:0.2777777777777778",
+     "float:0.2972222222222222",
+     "float:0.725",
+     "float:0.7944444444444444",
+     "float:0.8222222222222222",
      "float:1.0",
-     "float:0.9305555555555556",
-     "float:0.5638888888888889",
+     "float:1.0",
+     "float:0.9944444444444445",
+     "float:0.14444444444444443",
+     "float:0.7",
+     "float:1.0",
+     "float:0.9777777777777777",
+     "float:0.9416666666666667",
      "float:1.0"
     ],
-    "ensemble_mean": "float:0.6432539682539682",
+    "ensemble_mean": "float:0.8140873015873016",
     "ensemble_size": 14,
-    "ensemble_std": "float:0.3605837331630742",
+    "ensemble_std": "float:0.26530211449431085",
     "gcm_labels": [
      "ACCESS-CM2",
      "CESM2-LENS",
@@ -3397,10 +3397,10 @@
     ],
     "horizon_id": "end_century",
     "indicator_name": "spei_drought_fraction_12mo",
-    "p17": "float:0.30227777777777776",
-    "p5": "float:0.02847222222222222",
-    "p50": "float:0.7347222222222223",
-    "p83": "float:0.9994166666666666",
+    "p17": "float:0.7052499999999999",
+    "p5": "float:0.24375",
+    "p50": "float:0.9597222222222221",
+    "p83": "float:1.0",
     "p95": "float:1.0",
     "source_metadata": {
      "calibration_window": [
@@ -3439,7 +3439,7 @@
      ]
     },
     "units": "fraction",
-    "value": "float:0.7347222222222223"
+    "value": "float:0.9597222222222221"
    },
    {
     "ensemble": [
@@ -3537,7 +3537,7 @@
   "sensitivity_provenance": null,
   "service_life_score": "high",
   "service_life_score_p17": "high",
-  "service_life_score_p5": "low",
+  "service_life_score_p5": "medium",
   "service_life_score_p83": "high",
   "service_life_score_p95": "high"
  }

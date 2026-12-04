@@ -443,6 +443,7 @@ def test_groundwater_corroboration_escalates_band(cfg, tmp_path) -> None:
         "CA_GW:\n  utility_name: GW Town\n  sources:\n"
         "    - {basin: '5-022.01', share: 1.0, modelled: false, kind: groundwater}\n"
     )
+    cfg.thresholds.thresholds["water_supply_drought"]["groundwater_corroboration"] = True
     hz = WaterSupplyDroughtHazard(
         cfg,
         sources=WaterSupplySources(path=yaml_path),
@@ -460,6 +461,32 @@ def test_groundwater_corroboration_escalates_band(cfg, tmp_path) -> None:
     assert gs["gw_band_precorroboration"] == "medium"
     assert gs["gw_corroboration_escalated"] is True
     assert gs["gw_level_trend_ft_per_yr"] == -3.0
+    assert meta["gw_corroboration"] == "ran"
+    assert meta["groundwater_method"].count("Corroborated by observed") == 1
+
+
+def test_groundwater_corroboration_is_off_by_default(cfg, tmp_path) -> None:
+    # Off since 2026-12-03: the same escalating basin keeps its SGMA band, and
+    # the record says the step did not run rather than claiming it did.
+    yaml_path = tmp_path / "gw.yaml"
+    yaml_path.write_text(
+        "CA_GW:\n  utility_name: GW Town\n  sources:\n"
+        "    - {basin: '5-022.01', share: 1.0, modelled: false, kind: groundwater}\n"
+    )
+    hz = WaterSupplyDroughtHazard(
+        cfg,
+        sources=WaterSupplySources(path=yaml_path),
+        sabl=_StubSabl("CA_GW"),
+        noah=_StubNoah({}, {}),
+        sgma=_StubSgma({"5-022.01": "medium"}, escalate={"5-022.01"}),
+        cal_adapt=False,
+    )
+    meta = _runoff(hz.assess(_facility(), cfg.default_horizon_specs())).source_metadata
+    assert meta["groundwater_band"] == "medium"
+    assert meta["gw_corroboration"] == "off"
+    assert meta["gw_corroboration_escalated"] is False
+    assert "Not corroborated" in meta["groundwater_method"]
+    assert "Corroborated by" not in meta["groundwater_method"]
 
 
 def test_groundwater_corroboration_absent_leaves_band(cfg, tmp_path) -> None:

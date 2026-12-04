@@ -66,9 +66,9 @@ how it is accessed, and the known caveats.
 
 **Caveats**
 
-* The OPC 2024 Table 1 values currently shipped in
-  `config/opc_slr_projections.yaml` are first-order approximations and carry a
-  TODO for reconciliation against the official appendix.
+* `config/opc_slr_projections.yaml` carries OPC 2024's statewide scenarios
+  (checked 2026-12-03; it was a draft through statewide-run-018). Gauge-specific
+  values differ by local land motion.
 * The DEM-based `is_exposed` check is a first-order screen. Storm surge, wave
   runup, and topographic connectivity to the ocean are not modelled — Class 2
   coastal-engineering studies go further.

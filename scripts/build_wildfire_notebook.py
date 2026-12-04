@@ -381,9 +381,9 @@ def main() -> None:
             two-paragraph explanation in the markdown cell below.
 
             Hints:
-            - What does `"robust"` formally mean in `config/ensemble.yaml`
-              (the `agreement_thresholds.robust_min_fraction` cutoff)?
-            - What is the *fraction of members agreeing* when there is
+            - What does `"robust"` formally mean in
+              `docs/methods/ensemble_handling.md` (p17, p50 and p83 in one category)?
+            - What are the p17, p50 and p83 categories when there is
               effectively one "member" — the deterministic lookup?
             - How does the LEED writer further annotate this case
               (`assess_to_leed_row` in

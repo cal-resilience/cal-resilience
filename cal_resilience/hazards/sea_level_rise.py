@@ -177,7 +177,7 @@ EVALUATION_YEAR_PER_INDICATOR: dict[str, int] = {
 # Year-2050 SLR is small but non-zero; we still evaluate baselines as
 # year 2000 → projected_slr = 0 to keep baseline horizons unambiguous.
 BASELINE_FALLBACK_YEAR = 2000
-DEFAULT_OPC_SCENARIO = "intermediate_high"
+DEFAULT_OPC_SCENARIO = "high"  # as config/thresholds.yaml
 
 
 @register("sea_level_rise")
@@ -202,7 +202,7 @@ class SeaLevelRiseHazard(HazardAssessor):
         # only types the medium/high bounds; the surge buffer rides as a
         # sibling key.
         slr_block = self.config.thresholds.thresholds.get("sea_level_rise") or {}
-        self._storm_surge_buffer_ft = float(slr_block.get("storm_surge_buffer_ft", 3.0))
+        self._storm_surge_buffer_ft = float(slr_block.get("storm_surge_buffer_ft", 6.0))
         self._opc_scenario = str(slr_block.get("opc_scenario", DEFAULT_OPC_SCENARIO))
 
     # ------------------------------------------------------------------ #

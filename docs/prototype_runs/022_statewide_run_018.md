@@ -17,6 +17,16 @@
 > service life). The other hazards and the other heat indicators are not
 > affected. See `docs/methods/degree_days.md`, "Correction"; the statewide run
 > that follows this one is the first with the corrected indicator.
+>
+> **Further corrections (2026-12-03).** The same review found four more
+> defects in this run, each documented where it lives: drought's Hargreaves PET
+> used a drifting day of year (`drought_spei.md`); wildfire read the fire
+> hazard zones at the substitute cell for 1,121 off-grid buildings
+> (`off_grid_facilities.md`); the sea-level table was a draft that did not
+> match OPC 2024 (`sea_level_rise.md`); and the groundwater band was described
+> as corroborated when that step never ran (`water_supply_drought.md`). The
+> ensemble agreement flag in this run used a share-of-models rule, not the
+> memo's (`ensemble_handling.md`).
 
 This run **supersedes statewide-run-017** as the statewide artifact. It is the first statewide run that:
 

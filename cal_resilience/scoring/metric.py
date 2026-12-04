@@ -33,7 +33,7 @@ _LEVELS = {"low", "medium", "high"}
 #: table, so its bands are stated here (water_supply_drought.md, groundwater).
 _GROUNDWATER_BANDS = (
     "DWR SGMA 2019 basin priority: High -> high, Medium -> medium, Low / Very Low -> low; "
-    "one step higher where observed groundwater decline or InSAR subsidence corroborates"
+    "one step higher only where marked (escalated) by observed decline or InSAR subsidence"
 )
 
 NO_METRIC = "—"

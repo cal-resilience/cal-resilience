@@ -99,7 +99,11 @@ from cal_resilience.hazards._kernels import (
     compound_inputs,
     compound_thresholds,
 )
-from cal_resilience.hazards._scoring import score_horizon, simulation_labels
+from cal_resilience.hazards._scoring import (
+    agreement_from_categories,
+    score_horizon,
+    simulation_labels,
+)
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -175,6 +179,9 @@ class WildfireHazard(HazardAssessor):
     # have the dependency declared up-front than discovered when a future
     # contributor wires in the ensemble code.
     required_sources: ClassVar[list[str]] = ["calfire_fhsz", "cal_adapt"]
+    # The fire hazard zones are read at the building even when its LOCA2
+    # cell is off-grid; only compound fire weather moves to the substitute.
+    reads_point_overlays: ClassVar[bool] = True
 
     def __init__(self, config: AppConfig) -> None:
         super().__init__(config)
@@ -344,7 +351,10 @@ class WildfireHazard(HazardAssessor):
         # the indicator is not configured, fall back to the deterministic-only
         # result (the v1 behaviour) so wildfire never hard-fails on climate.
         static_score: ScoreLevel = score  # worst(fhsz, near_field)
-        compound = self._compound_triggering(lat, lon, horizons)
+        # Climate from the substitute cell when the pipeline set one; the
+        # overlays above stay at the building (off_grid_facilities.md).
+        clat, clon = facility.climate_sampling_point or (lat, lon)
+        compound = self._compound_triggering(clat, clon, horizons)
 
         if compound is None:
             # Deterministic categorical: every percentile field collapses to the
@@ -384,8 +394,6 @@ class WildfireHazard(HazardAssessor):
         # Hybrid: fold the projecting compound ensemble into the static score at
         # every percentile. The result is no longer horizon-invariant.
         indicator_results.extend(compound["indicators"].values())
-        for hid, flag in compound["agreement"].items():
-            ensemble_agreement[hid] = flag
         notes = (
             f"{notes} SCORING PATH: compound multi-variable triggering "
             f"(tasmax + VPD from {RH_VARIABLE} + wspeed + antecedent pr) "
@@ -394,6 +402,14 @@ class WildfireHazard(HazardAssessor):
 
         def combined(hid: str, pctl: str) -> ScoreLevel:
             return self.worst([static_score, compound["categories"][hid][pctl]])
+
+        # Agreement of the combined category, not of compound fire weather
+        # alone: a fire hazard zone that sets `high` at every percentile is
+        # robust however the fire-weather models spread (ensemble_handling.md).
+        for hid in compound["categories"]:
+            ensemble_agreement[hid] = agreement_from_categories(
+                combined(hid, "p17"), combined(hid, "p50"), combined(hid, "p83")
+            )
 
         current_id = horizons[0].id
         service_id = horizons[-1].id

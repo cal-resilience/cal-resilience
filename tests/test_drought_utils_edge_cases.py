@@ -118,21 +118,75 @@ class TestDailyToMonthlyCalendar:
 class TestHargreavesPET:
     def test_zero_diurnal_range_gives_zero_pet(self) -> None:
         # PET ~ sqrt(Tmax - Tmin); equal tmin/tmax -> sqrt(0) -> 0, finite.
-        pet = daily_pet_hargreaves(np.full(10, 15.0), np.full(10, 15.0), latitude_degrees=38.0)
+        pet = daily_pet_hargreaves(
+            np.full(10, 15.0),
+            np.full(10, 15.0),
+            latitude_degrees=38.0,
+            day_of_year=np.arange(1, 11),
+        )
         assert np.isfinite(pet).all()
         assert pet == pytest.approx(np.zeros(10))
 
     def test_wider_diurnal_range_increases_pet(self) -> None:
         # Hold Tmean fixed at 15C, widen the range: PET must increase.
-        narrow = daily_pet_hargreaves(np.full(30, 14.0), np.full(30, 16.0), latitude_degrees=38.0)
-        wide = daily_pet_hargreaves(np.full(30, 5.0), np.full(30, 25.0), latitude_degrees=38.0)
+        doy = np.arange(1, 31)
+        narrow = daily_pet_hargreaves(
+            np.full(30, 14.0), np.full(30, 16.0), latitude_degrees=38.0, day_of_year=doy
+        )
+        wide = daily_pet_hargreaves(
+            np.full(30, 5.0), np.full(30, 25.0), latitude_degrees=38.0, day_of_year=doy
+        )
         assert wide.mean() > narrow.mean()
 
     def test_output_length_matches_leap_year_input(self) -> None:
         n = days_in_year(2000)  # 366
-        pet = daily_pet_hargreaves(np.full(n, 8.0), np.full(n, 22.0), latitude_degrees=38.0)
+        pet = daily_pet_hargreaves(
+            np.full(n, 8.0),
+            np.full(n, 22.0),
+            latitude_degrees=38.0,
+            day_of_year=np.arange(1, n + 1),
+        )
         assert pet.shape == (n,)
         assert (pet >= 0).all()
+
+    def test_fao56_example_8_radiation(self) -> None:
+        # FAO-56 Example 8: Ra = 32.2 MJ m-2 day-1 at 20 S on 3 September
+        # (day 246). With tmin 10, tmax 30: 0.0023 * 37.8 * sqrt(20) * 0.408 * Ra.
+        pet = daily_pet_hargreaves(
+            np.array([10.0]), np.array([30.0]), latitude_degrees=-20.0, day_of_year=np.array([246])
+        )
+        assert pet[0] == pytest.approx(0.0023 * 37.8 * np.sqrt(20.0) * 0.408 * 32.2, rel=2e-3)
+
+    def test_the_season_does_not_drift_over_a_long_record(self) -> None:
+        # The defect fixed 2026-12-03: a 1961-2099 record cut into 366-day rows
+        # put peak PET (constant temperature) on 2 October by 2099. Each year's
+        # peak must stay at the June solstice and each year's curve must match.
+        t = pd.date_range("1961-01-01", "2099-12-31", freq="D")
+        n = len(t)
+        pet = pd.Series(
+            daily_pet_hargreaves(
+                np.full(n, 10.0),
+                np.full(n, 25.0),
+                latitude_degrees=38.58,
+                day_of_year=t.dayofyear.to_numpy(),
+            ),
+            index=t,
+        )
+        for year in (1961, 1990, 2031, 2070, 2099):
+            peak = pet.loc[str(year)].idxmax()
+            assert (peak.month, abs(peak.day - 21) <= 2) == (6, True), (year, peak)
+        np.testing.assert_allclose(
+            pet.loc["2099"].to_numpy()[:365], pet.loc["1961"].to_numpy()[:365], rtol=1e-12
+        )
+
+    def test_day_of_year_must_match_the_series(self) -> None:
+        with pytest.raises(ValueError, match="must match"):
+            daily_pet_hargreaves(
+                np.full(10, 8.0),
+                np.full(10, 22.0),
+                latitude_degrees=38.0,
+                day_of_year=np.arange(1, 6),
+            )
 
 
 # --------------------------------------------------------------------------- #

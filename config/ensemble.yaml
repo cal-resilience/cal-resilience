@@ -9,7 +9,7 @@
 
 # Percentile reporting convention.
 # p17/p50/p83 is the primary bracket. It matches IPCC AR6 WG1 "likely
-# range" and OPC 2024 SLR Intermediate-High; it is what every Pattern A
+# range"; it is what every Pattern A
 # hazard scores on and what the LEED workbook surfaces by default.
 percentiles:
   low: 17
@@ -42,12 +42,6 @@ ensemble_selection:
   method: all_available
   excluded_gcms: []
 
-# Agreement classification cutoffs. For each hazard-level category, the
-# agreement flag is derived from the fraction of ensemble members that
-# fall in the same category as the median:
-#   robust   >= robust_min_fraction
-#   likely   >= likely_min_fraction  (and < robust_min_fraction)
-#   contested otherwise
-agreement_thresholds:
-  robust_min_fraction: 0.80
-  likely_min_fraction: 0.50
+# Ensemble agreement is not configured: it is the span of the p17 / p50 / p83
+# categories (robust = one category, likely = two adjacent, contested = low
+# to high), per docs/methods/ensemble_handling.md.

@@ -118,7 +118,15 @@ than quietly do that — Catalina stays off-grid and reports `NA`.
 ### The substitute moves the climate sampling point only
 
 Flood, landslide, seismic and tsunami overlays use the building's **real**
-coordinate.
+coordinate. So do wildfire's fire hazard zone and its 0–500 m measure; only
+wildfire's compound fire weather, a climate indicator, moves to the substitute.
+
+> **Correction (2026-12-03): wildfire.** Through statewide-run-018 wildfire,
+> which reads both climate and the fire hazard zones, received the substituted
+> coordinate whole. For the 1,121 substituted buildings in that run (4.3%,
+> mostly Marin, Sonoma, Monterey and Santa Cruz) the fire hazard zone and the
+> 0–500 m measure were read 2.6–4.5 km from the building. The statewide run
+> after statewide-run-018 is the first with the overlays at the building.
 
 This distinction matters as much as the cap. A ~3 km displacement is inside
 LOCA2's resolution; it is nowhere near inside the resolution of a FEMA flood

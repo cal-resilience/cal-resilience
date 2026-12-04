@@ -31,6 +31,41 @@ what they change for a user. The entries after them predate dev#176.
   the old values; the correction and the measured band candidates are in the
   memo.
 
+- **Drought: Hargreaves PET on each day's own day of year.** The PET call
+  took no dates and read a 1961-to-horizon daily record in 366-day rows, so
+  the radiation season drifted about 0.75 day a year (peak PET in early
+  October by 2099). On 45 cached cells, 2 change median category at
+  mid-century and 5 at end-century; the sign varies by place. The
+  Penman-Monteith companion was correct. Correction section in
+  `docs/methods/drought_spei.md`; run memos 016 and 019 point to it.
+
+- **Wildfire: fire hazard zones read at the building when the climate cell
+  moves.** For an off-grid building the substitute LOCA2 cell moved wildfire's
+  fire hazard zone and 0–500 m measure too, 2.6–4.5 km away (1,121 buildings
+  in statewide-run-018). Only compound fire weather now moves
+  (`docs/methods/off_grid_facilities.md`).
+
+- **Sea level rise: OPC 2024 scenario table.** The table was a draft that did
+  not match OPC 2024 (High 1.8 / 7.4 ft at 2050 / 2100 against 1.2 / 6.6 ft).
+  It now holds OPC 2024's five statewide scenarios; High stays scored, and
+  labels that said Intermediate-High are corrected. In statewide-run-018, 157
+  of the 555 buildings exposed at 2100 lie above the corrected threshold.
+
+- **Water supply: groundwater corroboration off, and said to be.** The step
+  that raises the SGMA band on observed decline or InSAR subsidence never ran
+  in a statewide run (its caches were not provisioned), while every record
+  called the band corroborated. It is now behind
+  `water_supply_drought.groundwater_corroboration` (off), and each record
+  carries `gw_corroboration` (`off` / `ran` / `caches_absent`).
+
+- **Ensemble agreement follows the methods memo.** The flag is the span of
+  the p17 / p50 / p83 categories (`robust` one category, `likely` two
+  adjacent, `contested` low to high), so it always agrees with the Ensemble
+  Range. The code had used the share of GCMs in the median's category (0.80 /
+  0.50), under which `[low, medium, high]` could read `likely`. Wildfire's flag
+  is taken from its combined category. `agreement_thresholds` in
+  `config/ensemble.yaml` is retired and refused if present.
+
 - **Weather library: EPW files EnergyPlus can read (v0.1.2 erratum).** Every
   `weather-library-v0.1.0`/`v0.1.1` file left the `DATA PERIODS` start day
   blank, which EnergyPlus refuses. The time axis also carried daylight saving

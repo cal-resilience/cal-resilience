@@ -215,3 +215,17 @@ def test_corroboration_degrades_without_caches() -> None:
     assert src.gw_level_trend("5-022.08") is None
     band, prov = src.corroborated_band(SgmaBasin("5-022.08", "Kings", "Medium"))
     assert band == "medium" and prov["gw_corroboration_escalated"] is False
+
+
+def test_corroboration_caches_present_reports_absence(tmp_path) -> None:
+    src = DwrSgmaSource(
+        layer_path=None,
+        allow_live_query=False,
+        gw_levels_path=tmp_path / "none.parquet",
+        insar_path=tmp_path / "none2.parquet",
+    )
+    assert src.corroboration_caches_present() is False
+
+
+def test_corroboration_caches_present_when_one_loads(tmp_path) -> None:
+    assert _corr_source(tmp_path).corroboration_caches_present() is True

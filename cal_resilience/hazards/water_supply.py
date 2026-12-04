@@ -62,6 +62,7 @@ from cal_resilience.data_sources._water_supply_sources import (
     WaterSupplySources,
 )
 from cal_resilience.hazards._ensemble import collapse_da_to_gcm, select_gcm_runs
+from cal_resilience.hazards._scoring import agreement_from_categories
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -77,6 +78,22 @@ log = logging.getLogger(__name__)
 
 INDICATOR_NAME = "annual_runoff_deficit"
 GROUNDWATER_INDICATOR = "groundwater_sustainability"
+#: What the groundwater record says about the corroboration step, by status.
+#: Through statewide-run-018 every record claimed corroboration that never ran.
+_CORROBORATION_TEXT = {
+    "off": (
+        "Not corroborated: the observed-decline / InSAR escalation is switched off "
+        "(water_supply_drought.groundwater_corroboration)."
+    ),
+    "ran": (
+        "Corroborated by observed GW-level decline + InSAR subsidence (Pattern-C; "
+        "either escalates the band one step, never lowers it)."
+    ),
+    "caches_absent": (
+        "Not corroborated: the escalation is switched on but its observed-decline "
+        "and InSAR caches are absent, so the raw SGMA band stands."
+    ),
+}
 RUNOFF_VARIABLE = "RNFRATE"
 BASELINE_START_YEAR = 1961
 BASELINE_END_YEAR = 1990
@@ -437,7 +454,9 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             scores["p83"][horizon.id] = self.classify(INDICATOR_NAME, ir.p83)
             scores["p5"][horizon.id] = self.classify(INDICATOR_NAME, ir.p5)
             scores["p95"][horizon.id] = self.classify(INDICATOR_NAME, ir.p95)
-            agreement[horizon.id] = self._agreement_for_horizon(values, scores["p50"][horizon.id])
+            agreement[horizon.id] = agreement_from_categories(
+                scores["p17"][horizon.id], scores["p50"][horizon.id], scores["p83"][horizon.id]
+            )
 
             # April-1 SWE percentile — diagnostic secondary (#161). Emitted
             # alongside the headline and deliberately NOT allowed to move the
@@ -921,6 +940,11 @@ class WaterSupplyDroughtHazard(HazardAssessor):
     # ------------------------------------------------------------------ #
     # Model-skill summary
     # ------------------------------------------------------------------ #
+    def _gw_corroboration_enabled(self) -> bool:
+        """``water_supply_drought.groundwater_corroboration`` (default off)."""
+        block = self.config.thresholds.thresholds.get("water_supply_drought", {})
+        return block.get("groundwater_corroboration") is True
+
     def _kge_bands_config(self) -> dict[str, float]:
         """KGE band edges from ``config/thresholds.yaml``
         (``water_supply_drought.kge_bands``), falling back to
@@ -1164,6 +1188,13 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             return None
         rank = {"NA": 0, "low": 1, "medium": 2, "high": 3}
         src = self._sgma_source()
+        corroborate = self._gw_corroboration_enabled()
+        if not corroborate:
+            corroboration = "off"
+        elif getattr(src, "corroboration_caches_present", lambda: True)():
+            corroboration = "ran"
+        else:
+            corroboration = "caches_absent"
         per_source: list[dict] = []
         worst = "NA"
         any_escalated = False
@@ -1177,12 +1208,15 @@ class WaterSupplyDroughtHazard(HazardAssessor):
                 log.debug("SGMA priority lookup failed for basin %s: %r", s.basin, exc)
                 basin = None
             # Corroborate the SGMA band with observed decline + InSAR subsidence
-            # (Pattern-C). Either signal escalates the band one step (high ceiling),
-            # never lowers it (R8 #105); degrades to the raw band when the
-            # corroboration caches are absent.
+            # (Pattern-C) when the switch is on. Either signal escalates the band
+            # one step (high ceiling), never lowers it (R8 #105); degrades to the
+            # raw band when the corroboration caches are absent.
             band = "NA"
             corr: dict = {}
-            if basin is not None:
+            if basin is not None and not corroborate:
+                band = basin.band
+                corr = {"gw_band_precorroboration": band, "gw_corroboration_escalated": False}
+            elif basin is not None:
                 try:
                     band, corr = src.corroborated_band(basin)
                 except Exception as exc:
@@ -1209,12 +1243,12 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             "groundwater_band": worst,
             "groundwater_sources": per_source,
             "gw_corroboration_escalated": any_escalated,
+            "gw_corroboration": corroboration,
             "groundwater_method": (
                 "Parallel Pattern-B signal — DWR SGMA 2019 basin prioritization "
-                "(current sustainability), resolved by B118 basin number, "
-                "corroborated by observed GW-level decline + InSAR subsidence "
-                "(Pattern-C; either escalates the band one step, never lowers it). "
-                "NOT folded into the B2 runoff-deficit sum: aquifer storage is "
+                "(current sustainability), resolved by B118 basin number. "
+                + _CORROBORATION_TEXT[corroboration]
+                + " NOT folded into the B2 runoff-deficit sum: aquifer storage is "
                 "structurally distinct from surface runoff (calibration memo "
                 "Q9.6). Utility band = worst-of across groundwater sources."
             ),
@@ -1339,14 +1373,6 @@ class WaterSupplyDroughtHazard(HazardAssessor):
     # ------------------------------------------------------------------ #
     # Helpers
     # ------------------------------------------------------------------ #
-    def _agreement_for_horizon(self, values: np.ndarray, median_category: ScoreLevel) -> str:
-        valid = values[~np.isnan(values)]
-        if valid.size == 0:
-            return "na"
-        cats = [self.classify(INDICATOR_NAME, float(v)) for v in valid]
-        n_in = sum(1 for c in cats if c == median_category)
-        return self.config.ensemble.classify_agreement(n_in, valid.size)
-
     def _b1_conditional(self, values: np.ndarray, modelled_fraction: float) -> dict:
         """B1 companion: the B2 per-member values renormalized within the
         modelled fraction (conditional deficit of the modelled supply), reduced
