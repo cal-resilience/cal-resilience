@@ -40,6 +40,7 @@ from cal_resilience.hazards._drought_utils import (
 from cal_resilience.hazards._ensemble import representative_runs, select_gcm_runs
 from cal_resilience.hazards._kernels import (
     CompoundThresholds,
+    antecedent_sum,
     cold_per_run,
     compound_days_per_run,
     compound_inputs,
@@ -216,6 +217,36 @@ def test_the_first_day_of_a_window_sums_only_itself() -> None:
     out = out.isel(simulation=0)
     assert float(out.isel(time=0)) == 1.0  # min_periods=1: a partial window
     assert float(out.isel(time=29)) == float(pr.isel(time=slice(0, 30)).sum())
+
+
+def test_a_rain_free_window_sums_to_exactly_zero() -> None:
+    """A moving sum carries a residue of earlier rain into a dry window; the
+    fuel-dryness p15 is 0 in most cells, so the sign of that residue decided
+    the test through statewide-run-018 (wildfire_methodology.md, correction
+    2026-12-03)."""
+    rng = np.random.default_rng(7)
+    times = pd.date_range("1961-01-01", periods=400, freq="D")
+    rain = rng.gamma(0.5, 3.7, size=200).astype(np.float32)
+    values = np.concatenate([rain, np.zeros(200, dtype=np.float32)])[:, None]
+    pr = xr.DataArray(
+        values,
+        dims=["time", "simulation"],
+        coords={"time": times, "simulation": ["LOCA2_AAA_r1i1p1f1"]},
+    )
+    out = antecedent_sum(pr, 30).isel(simulation=0)
+    dry = out.isel(time=slice(229, None)).values  # windows wholly after the rain
+    assert (dry == 0.0).all()
+    assert out.isel(time=199).item() == pytest.approx(
+        float(rain[170:].astype(np.float64).sum()), rel=1e-6
+    )
+
+
+def test_the_fuel_dryness_window_and_bands_are_the_measured_ones() -> None:
+    from cal_resilience import load_config
+
+    block = load_config().thresholds.thresholds["wildfire"]["compound_fire_weather_days"]
+    assert block["antecedent_precip_days"] == 180
+    assert (block["medium_lower_bound"], block["high_lower_bound"]) == (22, 45)
 
 
 # --------------------------------------------------------------------------- #

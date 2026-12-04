@@ -31,6 +31,21 @@ what they change for a user. The entries after them predate dev#176.
   the old values; the correction and the measured band candidates are in the
   memo.
 
+- **Wildfire: a working fuel-dryness test, on a 180-day window, with bands
+  22 / 45.** The compound indicator's fourth test, antecedent precipitation
+  below its baseline 15th percentile, was decided by rounding through
+  statewide-run-018. The 30-day moving sum left a residue of about 1e-10 in
+  rain-free windows, and on 30 days the true 15th percentile is 0 in 89% of
+  cells, so the threshold was a residue and its sign decided the test. The sum
+  is now exact and the window 180 days, the shortest with a working test in
+  every cell (measured on 1,781 cells). The bands move from 15 / 30 to
+  22 / 45 days, 2x and 4x the corrected statewide baseline median of 11.2. At
+  end-century (p50) the wildfire category reads 8.2 / 62.8 / 29.0% low /
+  medium / high against run 018's 4.8 / 22.4 / 72.8%; most of run 018's
+  climate-driven `high` was the residue. Correction section in
+  `docs/methods/wildfire_methodology.md`; the measurement script is
+  `scripts/measure_fuel_dryness.py`.
+
 - **Drought: Hargreaves PET on each day's own day of year.** The PET call
   took no dates and read a 1961-to-horizon daily record in 366-day rows, so
   the radiation season drifted about 0.75 day a year (peak PET in early

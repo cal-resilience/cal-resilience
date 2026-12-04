@@ -428,10 +428,23 @@ def antecedent_sum(pr: xr.DataArray, days: int) -> xr.DataArray:
     fallback does: on some versions it sums a cell inside a grid differently,
     in float32, from the same cell alone, so a tract cell would not equal a
     facility in that cell.
+
+    A window with no rain sums to exactly 0. A moving sum adds each new day and
+    subtracts the one leaving, so a rain-free window used to carry a residue
+    of about +/-1e-10 from earlier rain. California has rain-free 30-day windows
+    on far more than 15% of baseline days, so the fuel-dryness threshold (the
+    15th percentile) was one of those residues and decided the test. The sum is
+    now exact and the window 180 days (corrected 2026-12-03,
+    wildfire_methodology.md).
     """
     import bottleneck as bn
 
-    out = bn.move_sum(np.asarray(pr.values), window=days, min_count=1, axis=pr.get_axis_num("time"))
+    axis = pr.get_axis_num("time")
+    values = np.asarray(pr.values, dtype=np.float64)
+    out = bn.move_sum(values, window=days, min_count=1, axis=axis)
+    wet = np.where(np.isnan(values), np.nan, (values > 0.0).astype(np.float64))
+    wet_days = bn.move_sum(wet, window=days, min_count=1, axis=axis)
+    out = np.where(wet_days == 0.0, 0.0, out)
     return xr.DataArray(out, dims=pr.dims, coords=pr.coords)
 
 

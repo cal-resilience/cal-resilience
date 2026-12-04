@@ -157,7 +157,7 @@ def engine_params(cfg) -> EngineParams:
         drought_cutoff=float(cutoff),
         compound_percentile=float(block.get("percentile", 85)),
         compound_n_required=int(block.get("n_required", 3)),
-        compound_antecedent_days=int(block.get("antecedent_precip_days", 30)),
+        compound_antecedent_days=int(block.get("antecedent_precip_days", 180)),
         compound_deficit_percentile=float(block.get("precip_deficit_percentile", 15)),
     )
 

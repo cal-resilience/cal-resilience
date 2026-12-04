@@ -191,7 +191,7 @@ Revised 2026-10-16 from measured store metadata.
   checked on 3 cells × 62 runs. The engine fits once per cell and run.
 - **Behaviours the engine must copy exactly, or parity fails:**
   - the float32 temperature chain;
-  - the 30-day antecedent precipitation rolled on each horizon slice;
+  - the antecedent precipitation (30 days then, 180 since 2026-12-03) rolled on each horizon slice;
   - compound thresholds pooled over each variable's own ensemble;
   - heatwaves counted per horizon;
   - the extreme-heat threshold pooled over one representative run per GCM;

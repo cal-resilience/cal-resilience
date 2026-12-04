@@ -475,7 +475,7 @@ class WildfireHazard(HazardAssessor):
             return None
         pct = float(block.get("percentile", 85))
         n_req = int(block.get("n_required", 3))
-        ante = int(block.get("antecedent_precip_days", 30))
+        ante = int(block.get("antecedent_precip_days", 180))
         deficit_pct = float(block.get("precip_deficit_percentile", 15))
 
         def inputs_for(horizon: HorizonDefinition):
