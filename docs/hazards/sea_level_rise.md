@@ -19,22 +19,21 @@ local-coastal-program update.
 The guidance distils a large body of literature (the IPCC AR6 sea-level
 chapter, the NOAA 2022 *Global and Regional Sea Level Rise Scenarios for
 the United States*, the SROCC report, expert elicitation studies on
-ice-sheet dynamics) into **four scenario tracks** for each of California's
-12 active tide gauges, in feet above year-2000 mean sea level by decade
-out to 2150. The four tracks are not sampled from a posterior; each is a
-percentile of an expert-elicited distribution that reflects uncertainty
-in greenhouse-gas trajectories, ocean-thermal-expansion response, and —
-most importantly — the rate of Antarctic and Greenland ice-sheet mass
-loss.
+ice-sheet dynamics) into **five scenarios**, statewide and for each of
+California's 14 tide gauges, in feet above year-2000 mean sea level by decade
+out to 2150. They are scenarios, not percentiles of one distribution: each is
+a plausible pathway of emissions and ice-sheet response, with OPC's assessed
+likelihood of being exceeded.
 
 | Track | Intent | 2050 (ft) | 2100 (ft) |
 |---|---|---:|---:|
-| Low | Lower-bound, climate-mitigation-success scenario | ~0.5 | ~1.1 |
-| Intermediate | Median outcome under a moderate emissions path | ~0.8 | ~2.5 |
-| Intermediate-High | OPC's recommendation for new long-life capital projects | ~1.1 | ~4.1 |
-| High | Worst-case envelope; ice-sheet instability dominates | ~1.8 | ~7.4 |
+| Low | Lower bound | 0.5 | 1.0 |
+| Intermediate-Low | | 0.6 | 1.6 |
+| Intermediate | Low risk aversion | 0.8 | 3.1 |
+| Intermediate-High | Medium-high risk aversion: most structures | 1.0 | 4.9 |
+| High | Extreme risk aversion: critical infrastructure | 1.2 | 6.6 |
 
-(Values are statewide reference; gauge-specific projections vary
+(OPC 2024 statewide medians, feet above 2000; gauge-specific projections vary
 slightly. The framework loads the statewide table from
 [`config/opc_slr_projections.yaml`](../../config/opc_slr_projections.yaml).)
 

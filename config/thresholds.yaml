@@ -415,13 +415,13 @@ thresholds:
     # under-conservative for critical civic infrastructure.
     opc_scenario: high
     exposure_at_2050:
-      # Site ground elevation below Intermediate-High SLR projection (OPC 2024)
-      # for 2050 = 0.8 ft above 2000 MSL, plus the storm-surge buffer above.
+      # Site ground elevation below the OPC 2024 projection for `opc_scenario`
+      # (High: 1.2 ft above 2000 MSL in 2050), plus the storm-surge buffer above.
       categorical:
         not_exposed: low
         exposed_over_design_life: high
     exposure_at_2100:
-      # 2100 Intermediate-High = 3.5 ft above 2000 MSL, plus storm-surge.
+      # High: 6.6 ft above 2000 MSL in 2100, plus the storm-surge buffer.
       categorical:
         not_exposed: low
         exposed_over_design_life: high

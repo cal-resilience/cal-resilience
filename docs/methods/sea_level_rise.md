@@ -99,14 +99,28 @@ Three vertical references meet at this hazard, and they are not the same:
 
 MHHW sits roughly 2.5–4.5 ft above MSL along the California coast, varying by
 location, so NOAA's 10 ft level is about 12.5–14.5 ft above MSL. The framework's
-own ceiling — OPC High at 2100 (7.4 ft) plus the 6 ft storm-surge buffer — is
-13.4 ft. The gate therefore brackets the ceiling in northern California and sits
+own ceiling — OPC High at 2100 (6.6 ft) plus the 6 ft storm-surge buffer — is
+12.6 ft (13.4 ft through statewide-run-018, on a draft table; see below). The gate therefore brackets the ceiling in northern California and sits
 close to it in the south.
 
 **The elevation comparison itself mixes NAVD88 against MSL.** That is
 pre-existing, predates this gate, and is not corrected here: fixing it in the
 same change would make the before/after regression diff uninterpretable. It is
 recorded as an open question rather than silently patched.
+
+## Correction (2026-12-03): the scenario table
+
+Through statewide-run-018 `config/opc_slr_projections.yaml` was a draft,
+marked for reconciliation, that did not match OPC 2024. It had four
+scenarios instead of five, and its High row read 1.8 ft (2050) and 7.4 ft
+(2100) against OPC's 1.2 ft and 6.6 ft. The table is now OPC 2024's statewide
+scenarios. High stays the scored scenario: long-lived civic buildings meet
+OPC's criterion for it ("extreme risk aversion"), and several labels that
+said Intermediate-High have been corrected.
+
+In statewide-run-018, 101 buildings were exposed at 2050 and 555 at 2100.
+With the adopted High values, 15 of the 101 and 157 of the 555 lie above the
+corrected threshold. The NAVD88-against-MSL question above is unchanged.
 
 ## What an analyst sees
 
@@ -130,7 +144,7 @@ result.
 
 * **The 10 ft ceiling is the published maximum, not a calibrated bound.** In
   southern California, where MHHW is lowest, 10 ft above MHHW may sit marginally
-  below the framework's 13.4 ft MSL ceiling. The residual band is narrow and the
+  below the framework's 12.6 ft MSL ceiling. The residual band is narrow and the
   facilities in it are already at the extreme tail of the OPC High scenario, but
   it is a gap rather than a proof.
 * **Connectivity is evaluated at present-day topography.** Levee failure, marsh

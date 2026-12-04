@@ -61,13 +61,12 @@ expose p5 and p95 as a complementary "very likely range" overlay
 available for users who need the wider tail.
 
 **Rationale (primary 17/50/83)**: matches the IPCC AR6 WG1 "likely
-range" convention and OPC 2024 Sea-Level Rise Guidance, which already
-publishes its Intermediate-High projection at p83. Shared convention
-means a reader who has seen either document reads ours without
-retraining. 17/83 is also literally the OPC SLR Intermediate-High
-percentile (see `config/opc_slr_projections.yaml`), so the framework's
-default bracket aligns with California's adopted SLR planning
-convention without an extra translation step.
+range" convention, which California's 2018 sea-level guidance also used
+(its "likely range" was 17–83%). Shared convention means a reader who has
+seen either document reads ours without retraining. (Corrected 2026-12-03:
+this paragraph said OPC 2024 publishes Intermediate-High at p83. The 2024
+guidance replaced probabilistic ranges with five named scenarios, so its
+Intermediate-High is not a percentile.)
 
 **Rationale (overlay 5/95)**: matches the IPCC AR6 WG1 "very likely
 range" convention used by reviewers and risk underwriters who need a
@@ -103,8 +102,7 @@ limitation alongside the value.
   practice; the two AR6 brackets (17/83 and 5/95) are the established
   conventions and they're the two cal-resilience surfaces.
 - 5/50/95 alone, dropping 17/83. Rejected because it severs the
-  framework's alignment with OPC SLR Intermediate-High planning
-  conventions and AR6's "likely range" headline. The dual-overlay
+  framework's alignment with AR6's "likely range" headline. The dual-overlay
   approach gives that audience their wider tail without losing the
   audience whose planning conventions key off 17/83.
 

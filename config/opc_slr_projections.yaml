@@ -1,35 +1,30 @@
-# Projected sea-level rise in feet above 2000 MSL, California coast.
+# Projected sea-level rise in feet above year-2000 mean sea level, California.
 #
-# Values derived from the 2024 update to the California Ocean Protection
-# Council's State of California Sea-Level Rise Guidance (OPC 2024). The
-# guidance publishes separate projections for north-of-Cape Mendocino and
-# south-of-Cape Mendocino; the values here reflect the south-of-Cape
-# Mendocino column (applicable to the vast majority of California coastal sites).
+# Source: California Ocean Protection Council, State of California Sea Level
+# Rise Guidance: 2024 Science and Policy Update, statewide scenarios (median
+# values, relative to a 2000 baseline, with the statewide average vertical
+# land motion of 0.1 mm/yr uplift). Transcribed from the table as reproduced
+# in the California Coastal Commission's 2024 Sea Level Rise Policy Guidance,
+# Chapter 3, Table 3 ("Sea Level Rise Scenarios for California"):
+# https://documents.coastal.ca.gov/assets/slr/guidance/2024/Ch3_2024AdoptedSLRPolicyGuidanceUpdate.pdf
+# Checked 2026-12-03. Gauge-specific values (OPC 2024 Appendix 2) differ by
+# local land motion; the framework uses the statewide table.
 #
-# Each scenario name matches the OPC 2024 label verbatim:
-#   low              — 17th-percentile trajectory, low-emissions pathway
-#   intermediate     — central tendency, middle-of-the-road emissions
-#   intermediate_high — 83rd-percentile, planning-recommended for new
-#                      capital projects with long design life
-#   high             — 99th-percentile, used for tail-risk / critical
-#                      infrastructure stress tests
-#
-# Callers should prefer ``intermediate_high`` for screening — it is
-# the OPC's recommended planning scenario for facilities with service
-# lives of 50 years or more.
-#
-# TODO: reconcile against the OPC 2024 Table 1 appendix once the
-# authoritative PDF has been reviewed. Values below are first-order
-# approximations from publicly available OPC 2024 summaries and should be
-# treated as draft until signed off.
+# The five names are OPC 2024's scenarios. They are scenarios, not
+# percentiles of one distribution. OPC and the Coastal Commission recommend
+# Intermediate for low risk aversion, Intermediate-High for medium-high risk
+# aversion (most structures) and High for extreme risk aversion (critical
+# infrastructure). The scored scenario is
+# config/thresholds.yaml::sea_level_rise.opc_scenario.
 
 vintage: "OPC 2024 Science and Policy Update"
 units: feet
 baseline: "Mean sea level, year 2000"
-region: "south_of_cape_mendocino"
+region: "statewide"
 
 scenarios:
   - low
+  - intermediate_low
   - intermediate
   - intermediate_high
   - high
@@ -38,41 +33,49 @@ scenarios:
 projections:
   2030:
     low: 0.3
+    intermediate_low: 0.4
     intermediate: 0.4
-    intermediate_high: 0.5
-    high: 0.7
+    intermediate_high: 0.4
+    high: 0.4
   2040:
     low: 0.4
+    intermediate_low: 0.5
     intermediate: 0.6
-    intermediate_high: 0.8
-    high: 1.1
+    intermediate_high: 0.7
+    high: 0.8
   2050:
     low: 0.5
+    intermediate_low: 0.6
     intermediate: 0.8
-    intermediate_high: 1.1
-    high: 1.8
+    intermediate_high: 1.0
+    high: 1.2
   2060:
     low: 0.6
+    intermediate_low: 0.8
     intermediate: 1.1
     intermediate_high: 1.5
-    high: 2.5
+    high: 2.0
   2070:
     low: 0.7
+    intermediate_low: 1.0
     intermediate: 1.4
-    intermediate_high: 2.1
-    high: 3.5
+    intermediate_high: 2.2
+    high: 3.0
   2080:
-    low: 0.9
-    intermediate: 1.7
-    intermediate_high: 2.7
-    high: 4.7
+    low: 0.8
+    intermediate_low: 1.2
+    intermediate: 1.8
+    intermediate_high: 3.0
+    high: 4.1
   2090:
-    low: 1.0
-    intermediate: 2.1
-    intermediate_high: 3.4
-    high: 6.0
+    low: 0.9
+    intermediate_low: 1.4
+    intermediate: 2.4
+    intermediate_high: 3.9
+    high: 5.4
   2100:
-    low: 1.1
-    intermediate: 2.5
-    intermediate_high: 4.1
-    high: 7.4
+    low: 1.0
+    intermediate_low: 1.6
+    intermediate: 3.1
+    intermediate_high: 4.9
+    high: 6.6

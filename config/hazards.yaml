@@ -248,11 +248,11 @@ hazards:
     arup_sub: flood
     indicators:
       - name: exposure_at_2050
-        variable: opc_slr_intermediate_high
+        variable: opc_slr_high
         aggregation: elevation_below_projected_msl
         units: feet
       - name: exposure_at_2100
-        variable: opc_slr_intermediate_high
+        variable: opc_slr_high
         aggregation: elevation_below_projected_msl
         units: feet
 
