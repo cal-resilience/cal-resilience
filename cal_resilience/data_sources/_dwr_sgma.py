@@ -287,6 +287,10 @@ class DwrSgmaSource(DataSource):
         idx = self._subsidence_index()
         return idx.get(str(basin_number)) if idx is not None else None
 
+    def corroboration_caches_present(self) -> bool:
+        """True when at least one corroboration cache (decline or InSAR) loads."""
+        return self._gw_trends_index() is not None or self._subsidence_index() is not None
+
     def corroborated_band(self, basin: SgmaBasin) -> tuple[Band, dict]:
         """Escalate the SGMA band by the observed-evidence corroboration and
         return ``(band, provenance)``.

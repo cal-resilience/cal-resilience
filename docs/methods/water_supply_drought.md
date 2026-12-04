@@ -519,7 +519,8 @@ projection.
   also depends on warming-driven evapotranspiration, so a **P−PET (aridity)
   refinement** is the documented next increment. Provisional band cutoffs
   (≥10% drier = high, 3-10% = medium) are screening conventions.
-- **Groundwater corroboration (observed decline + subsidence).** The SGMA
+- **Groundwater corroboration (observed decline + subsidence).** **Switched off since
+  2026-12-03; see the note below.** The SGMA
   priority band is a *management designation*; two independent **Pattern-C
   observed-evidence** layers corroborate it against measured reality (R8 dev#105).
   (1) **Observed groundwater-level decline** — the multi-year slope of measured
@@ -543,6 +544,21 @@ projection.
   surface indicator (Block 9). The 21 **critically-overdrafted** basins are
   already `high` under SGMA priority, so this layer chiefly re-rates the
   Medium/Low basins where observed stress has outrun the 2019 designation.
+
+  > **Note (2026-12-03): the corroboration step has never run in a statewide
+  > run.** Its caches were not provisioned on the run host, so through
+  > statewide-run-018 every groundwater band was the raw SGMA band (all 8,137
+  > groundwater rows of run 018 carry `gw_corroboration_escalated: false` and
+  > null trends), while each record's method text said the band was
+  > corroborated. The step is now behind a switch,
+  > `water_supply_drought.groundwater_corroboration` in
+  > `config/thresholds.yaml`, **off** by default, and every record carries
+  > `gw_corroboration`: `off`, `ran` or `caches_absent`. Two questions stand
+  > before it is switched on: (1) the decline statistic is the slope of a
+  > pooled cross-well annual median, which mixes wells that enter and leave
+  > the record (cached slopes span −30.8 to +57.5 ft/yr; 50 of 224 basins
+  > cross the 2 ft/yr threshold); (2) escalation can lift an adjudicated basin
+  > to `high`, which the floor above says it never reaches.
 - **Provisional thresholds and allocation shares** (R4/R3).
 - **`ca_material: true` as of the v0.3 release.** The offline
   caches and Block-9 thresholds have landed, so the hazard is a

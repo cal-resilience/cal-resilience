@@ -227,6 +227,14 @@ thresholds:
       # still preferable to exclusion).
       non_calibrated_policy: retain_with_flag
       direction: descending
+    # Groundwater corroboration (water_supply_drought.md): raise the SGMA band
+    # one step where observed groundwater-level decline or InSAR subsidence
+    # corroborates. OFF since 2026-12-03, pending review of the decline
+    # statistic and the adjudicated-basin cap. It never ran in a statewide run
+    # (its caches were not provisioned), though outputs through
+    # statewide-run-018 described the band as corroborated. Every record says
+    # which: gw_corroboration = off / ran / caches_absent.
+    groundwater_corroboration: false
 
   # ------------------------------------------------------------------
   # FLOODING
