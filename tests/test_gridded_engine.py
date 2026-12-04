@@ -61,6 +61,8 @@ def _fill(store: LandStore, experiment: str, runs: tuple[str, ...], seed: int) -
         slab[rng.random(size=slab.shape) < 0.001] = np.nan
         slab[:, store.cells.cell_j.to_numpy() == -3890] = np.nan  # an ocean column
         store.write_run("tasmax", experiment, run, slab, {"label": run})
+        # The daily minimum, 10 K lower, for cooling degree days' daily mean.
+        store.write_run("tasmin", experiment, run, slab - np.float32(10.0), {"label": run})
 
 
 @pytest.fixture(scope="module")
@@ -69,7 +71,11 @@ def store(tmp_path_factory) -> LandStore:
     s = create_store(
         root,
         CELLS,
-        [ArraySpec("tasmax", "historical", HIST, "K"), ArraySpec("tasmax", "ssp370", SSP, "K")],
+        [
+            ArraySpec(v, exp, runs, "K")
+            for v in ("tasmax", "tasmin")
+            for exp, runs in (("historical", HIST), ("ssp370", SSP))
+        ],
     )
     _fill(s, "historical", HIST, 1)
     _fill(s, "ssp370", SSP, 2)
@@ -199,11 +205,13 @@ def test_real_cached_cells_equal_the_facility_path(cfg, tmp_path) -> None:
     """Real LOCA2 data: every cached cell with all three heat horizons."""
     from cal_resilience.gridded.cache_store import build_store_from_cell_cache
 
-    base = ROOT / "data/interim/cal_adapt_cache/tasmax/statistical_daily"
+    cache = ROOT / "data/interim/cal_adapt_cache"
+    base = cache / "tasmax/statistical_daily"
     cells = []
     for d in sorted((base / "historical").glob("cell_*"))[:40]:
         if all(
-            (base / s / d.name / f"{w}.nc").exists()
+            (cache / v / "statistical_daily" / s / d.name / f"{w}.nc").exists()
+            for v in ("tasmax", "tasmin")
             for s, w in (
                 ("historical", "1961_1990"),
                 ("ssp3-7.0", "2031_2060"),
@@ -216,7 +224,7 @@ def test_real_cached_cells_equal_the_facility_path(cfg, tmp_path) -> None:
         ROOT / "data/interim/cal_adapt_cache",
         pd.DataFrame(cells, columns=["cell_i", "cell_j"]),
         tmp_path / "s",
-        variables=["tasmax"],
+        variables=["tasmax", "tasmin"],
     )
     run_engine(store.root, tmp_path / "l", cfg.default_horizon_specs(), hazards=("extreme_heat",))
     res = cell_results(

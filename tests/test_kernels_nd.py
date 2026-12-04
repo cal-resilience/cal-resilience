@@ -176,6 +176,7 @@ def _heat(da: xr.DataArray, eht) -> dict[str, xr.DataArray]:
     return heat_per_run(
         da,
         eht,
+        tasmin_f=da - 20.0,  # a daily minimum 20 °F under the maximum
         heatwave_min_days=3,
         cdd_base_f=65.0,
         absolute_thresholds_f=(("days_above_95f", 95.0), ("days_above_100f", 100.0)),
@@ -193,6 +194,30 @@ def test_heat_on_a_grid_equals_each_cell_alone_bit_for_bit(grid: xr.DataArray) -
             want = np.asarray(alone[name].values)
             assert got.dtype == want.dtype, name
             np.testing.assert_array_equal(got, want, err_msg=f"{name}, cell {c}")
+
+
+def test_cooling_degree_days_are_counted_on_the_daily_mean(grid: xr.DataArray) -> None:
+    """``docs/methods/degree_days.md``: (tasmin + tasmax) / 2, not the maximum."""
+    per_member = to_fahrenheit(select_gcm_runs(grid)).isel(cell=0)
+    got = _heat(per_member, 100.0)["cdd_65f"]
+    excess = (per_member - 10.0 - 65.0).clip(min=0.0)  # the mean is 10 °F under the maximum
+    want = excess.groupby("time.year").sum("time", min_count=1).mean("year")
+    np.testing.assert_allclose(got.values, want.values, rtol=1e-5)
+    on_the_maximum = (per_member - 65.0).clip(min=0.0).groupby("time.year").sum("time")
+    assert (got.values < 0.8 * on_the_maximum.mean("year").values).all()
+
+
+def test_heat_refuses_a_daily_minimum_on_other_runs(grid: xr.DataArray) -> None:
+    per_member = to_fahrenheit(select_gcm_runs(grid)).isel(cell=0)
+    with pytest.raises(ValueError, match="same days, runs and cells"):
+        heat_per_run(
+            per_member,
+            100.0,
+            tasmin_f=(per_member - 20.0).isel(simulation=slice(1, None)),
+            heatwave_min_days=3,
+            cdd_base_f=65.0,
+            absolute_thresholds_f=(),
+        )
 
 
 def test_a_cell_alone_equals_the_facility_path(grid: xr.DataArray) -> None:

@@ -21,8 +21,11 @@ compared across climate zones):
    An event is three or more consecutive days above the local EHT.
    *(location-relative)*
 4. **cdd_65f** — annual cooling degree days with a base temperature of
-   65 °F (ASHRAE HVAC convention). *(location-relative in effect —
-   building cooling load scales with local climate)*
+   65 °F (ASHRAE HVAC convention), counted on the daily mean
+   ``(tasmin + tasmax) / 2`` per ``docs/methods/degree_days.md``. It is the
+   one heat indicator that reads the daily minimum as well.
+   *(location-relative in effect — building cooling load scales with
+   local climate)*
 5. **days_above_95f** — days per year whose daily max temperature
    exceeds 95 °F absolute. *(absolute)*
 6. **days_above_100f** — days per year whose daily max temperature
@@ -93,6 +96,8 @@ ABSOLUTE_HOT_DAY_THRESHOLDS_F: tuple[tuple[str, float], ...] = (
     ("days_above_95f", 95.0),
     ("days_above_100f", 100.0),
 )
+#: What each indicator is computed from, where it is not the daily maximum.
+VARIABLE_BY_INDICATOR: dict[str, str] = {"cdd_65f": "tmean=(tasmin+tasmax)/2"}
 
 
 @register("extreme_heat")
@@ -134,7 +139,7 @@ class ExtremeHeatHazard(HazardAssessor):
         lon = float(facility.longitude)  # type: ignore[arg-type]
 
         baseline_horizon = self._pick_baseline(horizons)
-        baseline_da = self._fetch_tasmax_point(lat, lon, baseline_horizon)
+        baseline_da = self._fetch_point(lat, lon, "tasmax", baseline_horizon)
         # Per-member Fahrenheit series: (time, simulation).
         baseline_per_member = to_fahrenheit(per_member_indicator(baseline_da))
         # EHT is computed across the full baseline (pooling members and
@@ -165,8 +170,13 @@ class ExtremeHeatHazard(HazardAssessor):
                 baseline_per_member
                 if horizon is baseline_horizon
                 else to_fahrenheit(
-                    per_member_indicator(self._fetch_tasmax_point(lat, lon, horizon))
+                    per_member_indicator(self._fetch_point(lat, lon, "tasmax", horizon))
                 )
+            )
+            # The daily minimum, for the daily mean that cooling degree days
+            # are counted on (docs/methods/degree_days.md).
+            tasmin_per_member_f = to_fahrenheit(
+                per_member_indicator(self._fetch_point(lat, lon, "tasmin", horizon))
             )
             # Per horizon: the historical and ssp370 run sets differ (70 vs 62
             # runs, 15 vs 14 GCMs), so the baseline's labels do not describe a
@@ -175,7 +185,6 @@ class ExtremeHeatHazard(HazardAssessor):
 
             provenance = {
                 **self._cal_adapt.describe(),
-                "variable": "tasmax",
                 "scenario": horizon.scenario,
                 "years": (horizon.start_year, horizon.end_year),
                 "eht_f": eht_f,
@@ -194,6 +203,7 @@ class ExtremeHeatHazard(HazardAssessor):
             per_run = heat_per_run(
                 per_member_f,
                 eht_f,
+                tasmin_f=tasmin_per_member_f,
                 heatwave_min_days=HEATWAVE_MIN_DAYS,
                 cdd_base_f=CDD_BASE_F,
                 absolute_thresholds_f=ABSOLUTE_HOT_DAY_THRESHOLDS_F,
@@ -211,7 +221,10 @@ class ExtremeHeatHazard(HazardAssessor):
                     horizon_id=horizon.id,
                     values=np.asarray(per_run[name].values).ravel(),
                     units=units,
-                    source_metadata=provenance,
+                    source_metadata={
+                        **provenance,
+                        "variable": VARIABLE_BY_INDICATOR.get(name, "tasmax"),
+                    },
                     percentiles=percentiles_triplet,
                     overlay_percentiles=overlay_pair,
                     gcm_labels=gcm_labels,
@@ -255,9 +268,11 @@ class ExtremeHeatHazard(HazardAssessor):
     # ------------------------------------------------------------------ #
     # Helpers
     # ------------------------------------------------------------------ #
-    def _fetch_tasmax_point(self, lat: float, lon: float, horizon: HorizonDefinition) -> object:
+    def _fetch_point(
+        self, lat: float, lon: float, variable: str, horizon: HorizonDefinition
+    ) -> object:
         return self._cal_adapt.fetch_point_cached(
-            variable="tasmax",
+            variable=variable,
             lat=lat,
             lon=lon,
             scenario=horizon.scenario,

@@ -176,7 +176,7 @@ class TestClimateUtils:
         assert int(count.sel(year=2000).item()) > 200
 
     def test_cdd_simple(self) -> None:
-        # flat tasmax of 75°F for 365 days → CDD base 65 = 10 * 365 = 3650
+        # a flat 75°F daily mean for 365 days → CDD base 65 = 10 * 365 = 3650
         da = _synthetic_tasmax(2001, 2001, mean_f=75.0, seasonal_amp_f=0.0, noise_f=0.0)
         da_f = to_fahrenheit(da.squeeze(["simulation", "y", "x"], drop=True))
         cdd = annual_cdd(da_f, base_f=65.0)
@@ -240,6 +240,10 @@ class TestClimateUtils:
 # --------------------------------------------------------------------------- #
 # End-to-end hazard test (mocked CalAdaptSource with full 15-member ensemble)
 # --------------------------------------------------------------------------- #
+#: Daily maximum minus daily minimum in the mock, °F.
+DIURNAL_RANGE_F = 24.0
+
+
 class _MockCalAdapt:
     """Stand-in for CalAdaptSource that returns a multi-member ensemble.
 
@@ -278,7 +282,12 @@ class _MockCalAdapt:
         downscaling_method: str = "Statistical",
     ) -> xr.DataArray:
         members = self._baseline if scenario == "historical" else self._future
-        return _synthetic_tasmax_ensemble(start_year, end_year, member_means_f=members)
+        # The daily minimum is the daily maximum's series (same seed, so the
+        # same noise) DIURNAL_RANGE_F lower.
+        offset_f = {"tasmax": 0.0, "tasmin": -DIURNAL_RANGE_F}[variable]
+        return _synthetic_tasmax_ensemble(
+            start_year, end_year, member_means_f=[m + offset_f for m in members]
+        )
 
 
 def _register_extreme_heat() -> None:
@@ -449,6 +458,104 @@ class TestExtremeHeatHazard:
         t = cfg.thresholds.get("extreme_heat", "days_above_100f")
         assert t is not None
         assert t.classify(cool_future) == "low"
+
+
+class TestCoolingDegreeDaysUseTheDailyMean:
+    """``docs/methods/degree_days.md``: CDD is counted on (tasmin + tasmax) / 2.
+
+    Through statewide-run-018 it was counted on the daily maximum, which reads
+    about three times the convention.
+    """
+
+    def _result(self, cfg: AppConfig, facility: Facility, mean_max_f: float):
+        from cal_resilience.hazards import extreme_heat as heat_mod
+
+        class _Flat(_MockCalAdapt):
+            def fetch_point_cached(self, *, variable, start_year, end_year, **_):
+                offset_f = {"tasmax": 0.0, "tasmin": -DIURNAL_RANGE_F}[variable]
+                return _synthetic_tasmax_ensemble(
+                    start_year,
+                    end_year,
+                    member_means_f=[mean_max_f + offset_f] * 3,
+                    seasonal_amp_f=0.0,
+                    noise_f=0.0,
+                )
+
+        _register_extreme_heat()
+        with patch.object(heat_mod, "get_source", return_value=_Flat([], [])):
+            return hazard_registry.get("extreme_heat", cfg).assess(
+                facility, cfg.default_horizon_specs()
+            )
+
+    def test_the_value_is_the_daily_mean_excess(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        # Flat 89 °F maximum and 65 °F minimum: a 77 °F daily mean, 12 degree
+        # days a day. On the daily maximum it would be 24 a day.
+        result = self._result(cfg, sacramento_facility, 89.0)
+        cdd = [ir for ir in result.indicator_results if ir.indicator_name == "cdd_65f"]
+        assert len(cdd) == 3
+        for ir in cdd:
+            assert ir.p50 == pytest.approx(12.0 * 365.25, rel=2e-3)
+
+    def test_a_day_with_a_hot_maximum_and_a_cool_mean_counts_nothing(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        # 75 °F maximum, 51 °F minimum: the mean is 63 °F, under the base.
+        result = self._result(cfg, sacramento_facility, 75.0)
+        for ir in result.indicator_results:
+            if ir.indicator_name == "cdd_65f":
+                assert ir.p50 == pytest.approx(0.0, abs=1e-6)
+
+    def test_each_indicator_records_the_variable_it_was_computed_from(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        result = self._result(cfg, sacramento_facility, 89.0)
+        seen = {
+            ir.indicator_name: ir.source_metadata["variable"] for ir in result.indicator_results
+        }
+        assert seen.pop("cdd_65f") == "tmean=(tasmin+tasmax)/2"
+        assert set(seen.values()) == {"tasmax"} and len(seen) == 5
+
+    def test_the_daily_minimum_is_fetched_for_every_horizon(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        from cal_resilience.hazards import extreme_heat as heat_mod
+
+        calls: list[tuple[str, int]] = []
+
+        class _Recording(_MockCalAdapt):
+            def fetch_point_cached(self, *, variable, start_year, **kw):
+                calls.append((variable, start_year))
+                return super().fetch_point_cached(variable=variable, start_year=start_year, **kw)
+
+        _register_extreme_heat()
+        with patch.object(heat_mod, "get_source", return_value=_Recording([75.0] * 3, [80.0] * 3)):
+            hazard_registry.get("extreme_heat", cfg).assess(
+                sacramento_facility, cfg.default_horizon_specs()
+            )
+        horizons = cfg.default_horizon_specs()
+        assert sorted(calls) == sorted(
+            (v, h.start_year) for h in horizons for v in ("tasmax", "tasmin")
+        )
+
+    def test_runs_that_differ_between_the_two_variables_are_refused(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        """Aligned silently, the daily mean would keep only the shared runs
+        and the result would carry labels for runs it has no value for."""
+        from cal_resilience.hazards import extreme_heat as heat_mod
+
+        class _FewerMinimumRuns(_MockCalAdapt):
+            def fetch_point_cached(self, *, variable, start_year, end_year, **_):
+                n = 3 if variable == "tasmax" else 2
+                return _synthetic_tasmax_ensemble(start_year, end_year, member_means_f=[80.0] * n)
+
+        _register_extreme_heat()
+        with patch.object(heat_mod, "get_source", return_value=_FewerMinimumRuns([], [])):
+            hazard = hazard_registry.get("extreme_heat", cfg)
+            with pytest.raises(ValueError, match="same days, runs and cells"):
+                hazard.assess(sacramento_facility, cfg.default_horizon_specs())
 
 
 class TestLeedRowWithEnsemble:

@@ -105,7 +105,7 @@ HAZARDS = ("extreme_heat", "extreme_cold", "high_wind", "drought", "wildfire")
 #: The LOCA2 variables each hazard reads. A cell is assessed for a hazard only
 #: if it has baseline data for every one of them (proposal 0012 D11).
 VARIABLES: dict[str, tuple[str, ...]] = {
-    "extreme_heat": ("tasmax",),
+    "extreme_heat": ("tasmax", "tasmin"),
     "extreme_cold": ("tasmin", "tasmax"),
     "high_wind": ("wspeed",),
     "drought": ("pr", "tasmin", "tasmax"),
@@ -214,23 +214,31 @@ def heat_block(
     The facility path reduces to a point, selects one vote per GCM, converts
     to °F, pools the baseline over representative runs for the extreme-heat
     threshold, then computes each horizon's indicators per run. Here the same
-    steps run with a ``cell`` dimension carried through.
+    steps run with a ``cell`` dimension carried through. The daily minimum is
+    read for the daily mean that cooling degree days are counted on
+    (``docs/methods/degree_days.md``).
     """
     baseline = _baseline(horizons)
     base_f = to_fahrenheit(select_gcm_runs(_read_horizon(store, "tasmax", baseline, cells)))
     eht = percentile_threshold_nd(base_f, EHT_PERCENTILE)
     out.thresholds["eht_f"] = eht
-    # A cell whose threshold is NaN has no baseline data at all.
-    out.has_data["extreme_heat"] = ~np.isnan(np.asarray(eht.values))
     for h in horizons:
         per_f = (
             base_f
             if h is baseline
             else to_fahrenheit(select_gcm_runs(_read_horizon(store, "tasmax", h, cells)))
         )
+        tasmin = select_gcm_runs(_read_horizon(store, "tasmin", h, cells))
+        if h is baseline:
+            # A cell whose threshold is NaN has no baseline tasmax at all; the
+            # daily minimum must be there too (proposal 0012 D11).
+            out.has_data["extreme_heat"] = ~np.isnan(np.asarray(eht.values)) & _has_baseline_data(
+                [tasmin]
+            )
         per_run = heat_per_run(
             per_f,
             eht,
+            tasmin_f=to_fahrenheit(tasmin),
             heatwave_min_days=HEATWAVE_MIN_DAYS,
             cdd_base_f=CDD_BASE_F,
             absolute_thresholds_f=ABSOLUTE_HOT_DAY_THRESHOLDS_F,
@@ -510,6 +518,9 @@ def indicator_runs(
         fields = {v: select_gcm_runs(_dummy(store, v, exp)) for v in VARIABLES[hazard]}
         if hazard == "extreme_heat":
             result = fields["tasmax"]
+            if _labels(fields["tasmin"]) != _labels(result):
+                # ExtremeHeatHazard labels by tasmax's runs.
+                raise RuntimeError(f"extreme_heat {h.id}: tasmin and tasmax runs differ")
         elif hazard == "extreme_cold":
             result = cold_per_run(
                 fields["tasmin"], fields["tasmax"], frost_threshold_f=0.0, hdd_base_f=0.0

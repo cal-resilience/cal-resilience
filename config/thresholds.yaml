@@ -52,16 +52,23 @@ thresholds:
       direction: ascending
       units: events_per_year
     cdd_65f:
-      # Annual cooling degree days, base 65°F. Representative California
-      # ranges: Sierra ~500, Central Valley ~2500, Imperial Valley ~4000+.
-      # Bumped 2026-05-18 (run 007b no-drought review): the original
-      # medium=1500 / high=3000 put 92% of facilities in cdd-driven "high"
-      # because 1500 CDD is comfortable-Bay-Area and 3000 CDD is most of
-      # inland CA. Raised bands so the indicator differentiates Imperial /
-      # Bakersfield / Redding (true hot) from Santa Rosa / San Jose (warming
-      # but temperate).
-      medium_lower_bound: 2500
-      high_lower_bound: 4500
+      # Annual cooling degree days, base 65°F, counted on the daily mean
+      # (docs/methods/degree_days.md). Baseline (1961-1990) medians measured
+      # on a building sample: San Francisco ~80, Sacramento ~1,400, Fresno
+      # ~2,200, Imperial County ~4,000.
+      #
+      # RESTORED 2026-12-03 to the original 1500 / 3000. Through
+      # statewide-run-018 the indicator was counted on the daily MAXIMUM,
+      # which reads about three times the convention. The 2026-05-18 rise to
+      # 2500 / 4500 answered a symptom of that ("92% of facilities high" at
+      # 1500 / 3000) and does not fit the corrected values: on the daily mean
+      # it leaves 0.6% of a 5,166-building sample above `low` at baseline.
+      # At 1500 / 3000 the same sample is 79% / 20% / 0.5% low / medium /
+      # high at baseline and 28% / 53% / 19% at end-century. A SCREENING
+      # CONVENTION, like every band in this file. docs/methods/degree_days.md
+      # has the measurement and the other candidates.
+      medium_lower_bound: 1500
+      high_lower_bound: 3000
       direction: ascending
       units: degree_days
     # --- Absolute-temperature indicators ---

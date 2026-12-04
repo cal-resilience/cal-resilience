@@ -164,7 +164,9 @@ hazards:
         aggregation: count_annual_events_3_consec_days_above_eht
         units: events
       - name: cdd_65f
-        variable: tasmax
+        # Counted on the daily mean, (tasmin + tasmax) / 2, per
+        # docs/methods/degree_days.md.
+        variable: tasmin_tasmax_daily_mean
         aggregation: annual_cooling_degree_days_base_65f
         units: degree_days
       - name: days_above_95f
