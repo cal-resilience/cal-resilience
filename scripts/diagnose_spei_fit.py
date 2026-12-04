@@ -171,7 +171,10 @@ def diagnose_cell(lat: float, lon: float) -> list[dict]:
         tmin_c = kelvin_to_celsius(np.asarray(tmin_m.values, dtype=float))
         tmax_c = kelvin_to_celsius(np.asarray(tmax_m.values, dtype=float))
         pet = daily_pet_hargreaves(
-            daily_tmin_celsius=tmin_c, daily_tmax_celsius=tmax_c, latitude_degrees=pet_lat
+            daily_tmin_celsius=tmin_c,
+            daily_tmax_celsius=tmax_c,
+            latitude_degrees=pet_lat,
+            day_of_year=time_index.dayofyear.to_numpy(),
         )
         monthly_p = daily_to_monthly(np.asarray(pr_m.values, dtype=float), time_index)
         monthly_pet = daily_to_monthly(pet, time_index)

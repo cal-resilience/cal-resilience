@@ -223,6 +223,7 @@ def main() -> int:
                     daily_tmin_celsius=kelvin_to_celsius(joined("tasmin")),
                     daily_tmax_celsius=kelvin_to_celsius(joined("tasmax")),
                     latitude_degrees=pet_lat,
+                    day_of_year=time.dayofyear.to_numpy(),
                 ),
                 time,
             )

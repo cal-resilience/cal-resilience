@@ -30,6 +30,8 @@ import calendar
 import numpy as np
 import pandas as pd
 
+from cal_resilience.hazards._penman_monteith import extraterrestrial_radiation
+
 # Calibration period used by the framework. Matches extreme_heat's EHT
 # calibration and the CDCR / DSH roadmap convention.
 CALIBRATION_YEAR_INITIAL: int = 1961
@@ -113,26 +115,33 @@ def daily_pet_hargreaves(
     daily_tmin_celsius: np.ndarray,
     daily_tmax_celsius: np.ndarray,
     latitude_degrees: float,
+    *,
+    day_of_year: np.ndarray,
 ) -> np.ndarray:
-    """Daily PET (mm/day) via Hargreaves-Samani.
+    """Daily PET (mm/day) via Hargreaves-Samani (FAO-56 eq. 52).
 
-    Wraps ``climate_indices.eto.eto_hargreaves``. The package expects
-    daily tmean alongside tmin / tmax, which we compute as the mean.
+    ``0.0023 * (tmean + 17.8) * sqrt(tmax - tmin) * 0.408 * Ra``, with tmean
+    the mean of tmin and tmax and Ra the extraterrestrial radiation for each
+    day's own calendar day at the cell-centre latitude (``drought_spei.md``).
+
+    ``day_of_year`` is required. ``climate_indices.eto.eto_hargreaves``, used
+    here until the 2026-12-03 correction, takes no dates: it cuts a long series
+    into 366-day rows and reads the column as the day of year, so on a
+    multi-decade Gregorian record the radiation season drifts by about 0.75
+    day a year (peak PET in early October by 2099 instead of late June).
     """
-    from climate_indices import eto
-
     tmin = np.asarray(daily_tmin_celsius, dtype=float)
     tmax = np.asarray(daily_tmax_celsius, dtype=float)
-    tmean = (tmin + tmax) / 2.0
-    return np.asarray(
-        eto.eto_hargreaves(
-            daily_tmin_celsius=tmin,
-            daily_tmax_celsius=tmax,
-            daily_tmean_celsius=tmean,
-            latitude_degrees=float(latitude_degrees),
-        ),
-        dtype=float,
-    )
+    doy = np.asarray(day_of_year)
+    if not tmin.shape == tmax.shape == doy.shape:
+        raise ValueError(
+            f"tmin {tmin.shape}, tmax {tmax.shape} and day_of_year {doy.shape} must match"
+        )
+    diurnal = tmax - tmin
+    # A day with tmin > tmax has no Hargreaves PET (NaN, as the package gave).
+    root = np.sqrt(np.where(diurnal >= 0.0, diurnal, np.nan))
+    ra = extraterrestrial_radiation(doy, latitude_degrees)
+    return 0.0023 * ((tmin + tmax) / 2.0 + 17.8) * root * 0.408 * ra
 
 
 def daily_to_monthly(values: np.ndarray, time_index: pd.DatetimeIndex) -> np.ndarray:

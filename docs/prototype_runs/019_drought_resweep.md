@@ -7,6 +7,12 @@
 **Rungs:** SPEI-12 cutoffs −1.0, −1.25, −1.5, −1.75, −2.0; about 21–26 min each, 0 skipped, 0 failures
 **Analysis:** `scripts/analyze_drought_sweep.py` over each rung's `*_indicators.csv`
 
+> **Correction (2026-12-03): Hargreaves day of year.** This sweep, like every drought result
+> through statewide-run-018, used a Hargreaves PET whose radiation season drifted about 0.75 day a
+> year. The cutoff and bands do not depend on it. The finding below that end-century is not always
+> drier than mid-century most likely does. See `docs/methods/drought_spei.md`, "Correction
+> (2026-12-03)".
+
 **Decision: cutoff −1.5 (McKee "severe"), bands 0.13 / 0.27**, twice and four times the share of months a
 standardised index puts below −1.5 at baseline (6.7%). Adopted 2026-10-13.
 

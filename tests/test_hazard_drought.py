@@ -96,7 +96,9 @@ class TestDroughtUtils:
         n = 365
         tmin = np.full(n, 10.0)
         tmax = np.full(n, 25.0)
-        pet = daily_pet_hargreaves(tmin, tmax, latitude_degrees=38.58)
+        pet = daily_pet_hargreaves(
+            tmin, tmax, latitude_degrees=38.58, day_of_year=np.arange(1, n + 1)
+        )
         assert pet.shape == (n,)
         assert (pet >= 0).all()
         assert pet.mean() > 0

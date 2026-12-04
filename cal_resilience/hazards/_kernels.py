@@ -321,6 +321,7 @@ def drought_series(
         daily_tmin_celsius=tmin_c,
         daily_tmax_celsius=tmax_c,
         latitude_degrees=latitude,
+        day_of_year=time_index.dayofyear.to_numpy(),
     )
     monthly_precip = daily_to_monthly(precip_mm, time_index)
     monthly_pet = daily_to_monthly(daily_pet, time_index)

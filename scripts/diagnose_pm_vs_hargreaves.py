@@ -234,7 +234,10 @@ def main() -> int:
             monthly_p = daily_to_monthly(series("pr"), time)
 
             pet_hs = daily_pet_hargreaves(
-                daily_tmin_celsius=tmin_c, daily_tmax_celsius=tmax_c, latitude_degrees=pet_lat
+                daily_tmin_celsius=tmin_c,
+                daily_tmax_celsius=tmax_c,
+                latitude_degrees=pet_lat,
+                day_of_year=time.dayofyear.to_numpy(),
             )
             eto_pm = daily_eto_penman_monteith(
                 tmin_celsius=tmin_c,
