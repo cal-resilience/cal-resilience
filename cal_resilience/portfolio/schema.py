@@ -103,6 +103,11 @@ class Facility(BaseModel):
     geocoding_confidence_basis: str | None = None
     #: Provider-independent granularity ordinal. This is the field to filter on.
     geocoding_precision: GeocodePrecision | None = None
+    #: Set by the pipeline, never by a portfolio: the substitute LOCA2 cell a
+    #: hazard that also reads parcel-scale overlays takes its climate from,
+    #: while the overlays keep ``latitude`` / ``longitude``
+    #: (``docs/methods/off_grid_facilities.md``). Not exported.
+    climate_sampling_point: tuple[float, float] | None = Field(default=None, exclude=True)
 
     @field_validator("bldg_id", mode="before")
     @classmethod

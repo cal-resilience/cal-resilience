@@ -328,6 +328,12 @@ class HazardAssessor(ABC):
 
     hazard_id: ClassVar[str] = ""
     required_sources: ClassVar[list[str]] = []
+    #: True for a climate hazard that also reads a parcel-scale overlay at the
+    #: building (wildfire: the fire hazard zones). When the building's LOCA2
+    #: cell is off-grid, the pipeline gives such a hazard the real coordinate
+    #: with ``Facility.climate_sampling_point`` set to the substitute cell,
+    #: instead of moving the whole facility (``off_grid_facilities.md``).
+    reads_point_overlays: ClassVar[bool] = False
 
     def __init__(self, config: AppConfig) -> None:
         self.config = config

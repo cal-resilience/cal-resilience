@@ -175,6 +175,9 @@ class WildfireHazard(HazardAssessor):
     # have the dependency declared up-front than discovered when a future
     # contributor wires in the ensemble code.
     required_sources: ClassVar[list[str]] = ["calfire_fhsz", "cal_adapt"]
+    # The fire hazard zones are read at the building even when its LOCA2
+    # cell is off-grid; only compound fire weather moves to the substitute.
+    reads_point_overlays: ClassVar[bool] = True
 
     def __init__(self, config: AppConfig) -> None:
         super().__init__(config)
@@ -344,7 +347,10 @@ class WildfireHazard(HazardAssessor):
         # the indicator is not configured, fall back to the deterministic-only
         # result (the v1 behaviour) so wildfire never hard-fails on climate.
         static_score: ScoreLevel = score  # worst(fhsz, near_field)
-        compound = self._compound_triggering(lat, lon, horizons)
+        # Climate from the substitute cell when the pipeline set one; the
+        # overlays above stay at the building (off_grid_facilities.md).
+        clat, clon = facility.climate_sampling_point or (lat, lon)
+        compound = self._compound_triggering(clat, clon, horizons)
 
         if compound is None:
             # Deterministic categorical: every percentile field collapses to the

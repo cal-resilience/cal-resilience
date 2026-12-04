@@ -117,6 +117,38 @@ def _build_wildfire_hazard(cfg: AppConfig, mock_source: _MockCalFire):
         return hazard_registry.get("wildfire", cfg)
 
 
+class TestOffGridBuildingKeepsItsOverlays:
+    """off_grid_facilities.md: the substitute moves the climate sampling point
+    only. Through statewide-run-018 wildfire read its fire hazard zone and
+    0-500 m measure at the substitute cell too, 2.6-4.5 km from the building."""
+
+    def test_overlays_at_the_building_climate_at_the_substitute(
+        self, cfg: AppConfig, sacramento_facility: Facility
+    ) -> None:
+        overlay_points: list[tuple[float, float]] = []
+
+        class _Recording(_MockCalFire):
+            def classify(self, lat: float, lon: float) -> str:
+                overlay_points.append((lat, lon))
+                return super().classify(lat, lon)
+
+            def multi_ring_exposure(self, lat, lon, *a, **k) -> dict:
+                overlay_points.append((lat, lon))
+                return super().multi_ring_exposure(lat, lon, *a, **k)
+
+        hazard = _build_wildfire_hazard(cfg, _Recording("moderate"))
+        climate_points: list[tuple[float, float]] = []
+        hazard._compound_triggering = lambda lat, lon, horizons: climate_points.append((lat, lon))
+        fac = sacramento_facility.model_copy(update={"climate_sampling_point": (38.60, -121.52)})
+        hazard.assess(fac, cfg.default_horizon_specs())
+        assert overlay_points == [(38.58, -121.49)] * 2
+        assert climate_points == [(38.60, -121.52)]
+
+    def test_the_sampling_point_is_not_exported(self, sacramento_facility: Facility) -> None:
+        fac = sacramento_facility.model_copy(update={"climate_sampling_point": (38.60, -121.52)})
+        assert "climate_sampling_point" not in fac.model_dump()
+
+
 class TestWildfireHazard:
     def test_very_high_fhsz_maps_to_high_score(
         self, cfg: AppConfig, sacramento_facility: Facility
