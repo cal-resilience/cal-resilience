@@ -64,7 +64,7 @@ dimension so it cannot recur silently.
   regression guard. Hargreaves PET uses the **cell-centre latitude**, as the
   facility path does since dev#384, so every building in a cell has the same
   drought value.
-- **Rolling windows restart at each horizon.** The wildfire 30-day antecedent
+- **Rolling windows restart at each horizon.** The wildfire 180-day antecedent
   precipitation is summed on each horizon's slice, as at a facility, so the first
   days of a horizon are partial sums. Heatwaves are counted per horizon, so an
   event cannot straddle a horizon edge.

@@ -422,10 +422,10 @@ class TestCompoundTriggering:
     ) -> None:
         # Low FHSZ so the projecting compound signal drives the combined score.
         hazard = _build_wildfire_hybrid(
-            cfg, _MockCalFire("non_classified"), _MockCalAdaptFW(baseline_days=10, future_days=40)
+            cfg, _MockCalFire("non_classified"), _MockCalAdaptFW(baseline_days=10, future_days=60)
         )
         res = hazard.assess(sacramento_facility, self._horizons(cfg))
-        # baseline ~10 compound days/yr (low), future ~40 (high) -> projects.
+        # baseline ~10 compound days/yr (low, < 22), future ~60 (high, >= 45) -> projects.
         assert res.current_score == "low"
         assert res.service_life_score == "high"
         # The compound IndicatorResult is present, carries an ensemble, and is

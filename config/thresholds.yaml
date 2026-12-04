@@ -370,17 +370,22 @@ thresholds:
       # better (Khorshidi 2020). Computed per GCM member, then the 17/50/83
       # (+ 5/95 overlay) bracket is reported per the ensemble convention.
       #
-      # Score-to-category bands (days per year). First-cut calibratable
-      # defaults requiring climate-scientist review, like every band in this
-      # file; anchored loosely to the Khorshidi tripling of concurrence days.
-      medium_lower_bound: 15
-      high_lower_bound: 30
+      # Score-to-category bands (days per year): 2x and 4x the statewide
+      # baseline (1961-1990) median of 11.2 days, the convention the heat and
+      # drought bands use. Set 2026-12-03 with the 180-day window below; the
+      # earlier 15/30 were anchored loosely to the Khorshidi tripling and sat on
+      # a test the rounding residue decided (wildfire_methodology.md,
+      # "Correction (2026-12-03)"). Calibratable, like every band in this file.
+      medium_lower_bound: 22
+      high_lower_bound: 45
       direction: ascending
       units: days_per_year
       # --- computation parameters (read from this block, not the classify) ---
       percentile: 85            # baseline percentile each variable must exceed
       n_required: 3             # >= this many of the 4 variables, concurrently
-      antecedent_precip_days: 30  # trailing window for the fuel-dryness flag
+      # Trailing window for the fuel-dryness flag. 180 days: the shortest window
+      # whose baseline p15 is above zero in every cell (30 days: 11% of cells).
+      antecedent_precip_days: 180
       precip_deficit_percentile: 15  # dry when trailing precip < this baseline pct
 
   wildfire_smoke:

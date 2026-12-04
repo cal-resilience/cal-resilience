@@ -4,7 +4,8 @@
 The fuel-dryness test (wildfire_methodology.md) asks whether the trailing
 antecedent precipitation is below its baseline 15th percentile. On a 30-day
 window that percentile is exactly 0 in most California cells, so the test as
-coded was decided by the moving sum's rounding residue (corrected 2026-12-03).
+coded was decided by the moving sum's rounding residue. Corrected 2026-12-03 to
+an exact sum over 180 days, from this script's statewide measurement.
 This script measures what each candidate gives, for every cached LOCA2 cell
 that has the four variables, through the hazard's own code path:
 
@@ -44,8 +45,17 @@ FILES = {"historical": "1961_1990", "ssp3-7.0": ("2031_2060", "2070_2099")}
 VARIABLES = ("tasmax", "hursmin", "wspeed", "pr")
 
 
+def coded_antecedent_sum(pr, days: int):
+    """The kernel through statewide-run-018: a plain moving sum, residue and all."""
+    import bottleneck as bn
+    import xarray as xr
+
+    out = bn.move_sum(np.asarray(pr.values), window=days, min_count=1, axis=pr.get_axis_num("time"))
+    return xr.DataArray(out, dims=pr.dims, coords=pr.coords)
+
+
 def exact_antecedent_sum(pr, days: int, *, full_only: bool = False):
-    """The patched kernel: a rain-free window sums to exactly 0."""
+    """The kernel since 2026-12-03: a rain-free window sums to exactly 0."""
     import bottleneck as bn
     import xarray as xr
 
@@ -111,7 +121,9 @@ def measure_cell(cell: str) -> list[dict]:
         patches = [patch.dict(block, {"antecedent_precip_days": days})]
         if variant == "exact_180_full":
             patches.append(patch.object(_kernels, "antecedent_sum", exact_full_antecedent_sum))
-        elif variant != "coded_30":
+        elif variant == "coded_30":
+            patches.append(patch.object(_kernels, "antecedent_sum", coded_antecedent_sum))
+        else:
             patches.append(patch.object(_kernels, "antecedent_sum", exact_antecedent_sum))
         if variant == "exact_30_le":
             patches.append(patch.object(wf, "compound_thresholds", at_or_below))

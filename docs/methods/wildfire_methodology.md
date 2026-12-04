@@ -413,7 +413,8 @@ moderate thresholds" design, using the LOCA2-Hybrid variables available):
 * `tasmax` > baseline p85
 * vapour-pressure deficit (from `tasmax` + relative humidity) > baseline p85
 * 10 m wind speed > baseline p85
-* fuel-dryness: 30-day antecedent precipitation below its baseline p15
+* fuel-dryness: 180-day antecedent precipitation below its baseline p15
+  (30 days through statewide-run-018; see the correction below)
 
 Thresholds are pooled per cell from the 1961–1990 historical baseline (the
 same construction as the extreme-heat EHT), so the indicator self-calibrates
@@ -452,6 +453,56 @@ Four of the six missing models are high climate-sensitivity. The projection
 therefore likely *understates* future fire weather, and that matters here:
 compound days drive most of the step from current to service-life `high` in
 the statewide runs (run 014: 13,382 → 20,543 facilities).
+
+#### Correction (2026-12-03): the fuel-dryness test through statewide-run-018
+
+Through **statewide-run-018** the fuel-dryness test was decided by rounding.
+The 30-day antecedent sum came from a moving sum that adds each new day and
+subtracts the one leaving, so a rain-free window kept a residue of about
+±1e-10 from earlier rain instead of 0. Most of California has rain-free 30-day
+windows on far more than 15% of baseline days, so the true baseline p15 is
+exactly 0 and "below the p15" can never hold. The coded threshold was one of
+the residues instead, and whether a dry day counted depended on its sign.
+
+Measured on 1,781 cached cells (all with the four variables), the true p15 is
+above zero in 11% of cells on a 30-day window, 36% on 60 days, 72% on 90,
+95% on 120 and 100% on 180. On any window shorter than 180 days the fourth
+variable works in some regions and silently not in others. Counting a
+rain-free window as dry (≤ instead of <) does not rescue 30 days: the test
+then holds through most of every summer and the count measures the dry season.
+
+Since 2026-12-03 the sum is exact (a rain-free window is 0) and the window is
+**180 days**, the shortest with a working test in every cell. The partial sums
+at the start of each horizon (it is rolled on each horizon's slice) change the
+statewide median by under 0.1 day a year against a sum rolled across horizon
+edges.
+
+The bands follow. Building-weighted p50 compound days a year, statewide
+(25,075 buildings scored in their own cell):
+
+| Test | 1961–1990 | 2031–2060 | 2070–2099 |
+|---|---|---|---|
+| As coded through run 018 | 16.4 | 30.4 | 36.0 |
+| Exact, 180 days | 11.2 | 21.8 | 29.2 |
+
+The old bands, 15 and 30 days, sat 1.3× above the corrected baseline: no
+building would read low at end-century. The bands are now **22 and 45 days**,
+2× and 4× the 11.2-day baseline median, the convention of the extreme-heat
+and SPEI-12 bands. End-century p50 wildfire category, worst-of with the fire
+hazard zone and the 0–500 m measure (% low / medium / high):
+
+| | Compound alone | Combined |
+|---|---|---|
+| Run 018 (30 days as coded, 15/30) | 7.6 / 25.4 / 67.0 | 4.8 / 22.4 / 72.8 |
+| 180 days, 22/45 | 12.4 / 83.9 / 3.8 | 8.2 / 62.8 / 29.0 |
+| Static layers alone | | 69.3 / 5.3 / 25.4 |
+
+Run 018's compound indicator alone set the service-life wildfire category for
+17,650 of 26,285 buildings (12,186 high, 5,464 medium). Most of that `high` was
+the residue. With the corrected test the climate signal moves buildings from
+low to medium, and `high` comes mainly from the hazard zone and the
+near-field measure. Measured with `scripts/measure_fuel_dryness.py`; the
+first statewide run with the corrected test is statewide-run-019.
 
 ### Commitment 2: building-scale exposure (0–500 m)
 
