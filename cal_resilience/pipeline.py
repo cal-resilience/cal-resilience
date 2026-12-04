@@ -1648,7 +1648,8 @@ class Pipeline:
                     (
                         h.id,
                         f"offline cache not built for {', '.join(unready)} — "
-                        f"run the matching scripts/prefetch_*.py (kept out of the "
+                        f"run scripts/acquire_data.py <source> or the matching "
+                        f"scripts/prefetch_*.py (kept out of the "
                         f"default run to avoid live calls; still reachable via --hazard)",
                     )
                 )

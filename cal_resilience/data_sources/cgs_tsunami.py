@@ -60,7 +60,11 @@ class CgsTsunamiSource(DataSource):
         from shapely.geometry import Point
 
         if self._layer_path is None or not self._layer_path.exists():
-            raise FileNotFoundError(f"CGS tsunami layer not found at {self._layer_path!r}")
+            raise FileNotFoundError(
+                f"CGS tsunami layer not found at {self._layer_path!r}. "
+                f"Run: python scripts/acquire_data.py cgs_tsunami "
+                f"(see docs/runbook/data_acquisition.md for details)."
+            )
 
         if self._gdf is None:
             log.info("loading CGS tsunami layer from %s", self._layer_path)
