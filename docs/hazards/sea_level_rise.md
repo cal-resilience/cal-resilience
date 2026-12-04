@@ -196,9 +196,9 @@ in a model ensemble layered on top of the map.
 Each `IndicatorResult` carries `source_metadata.deterministic_categorical = True`
 so downstream code (the LEED workbook writer, the agreement classifier)
 can annotate cells appropriately. `ensemble_agreement` is reported as
-`"robust"` per horizon — formally true under the
-`agreement_thresholds.robust_min_fraction` rule when the sole "member"
-is the deterministic lookup, and the "deterministic_categorical" flag
+`"robust"` per horizon — formally true under the agreement rule
+(p17, p50 and p83 in one category) when the sole "member" is the
+deterministic lookup, and the "deterministic_categorical" flag
 keeps the LEED writer honest about *why* the agreement is robust.
 
 ## How this maps to LEED v5

@@ -20,7 +20,7 @@ follow the ensemble convention in ``docs/methods/ensemble_handling.md``:
 4. Populate the per-percentile category fields on ``HazardResult``
    (``current_score_p17``, ``_p83``, service-life equivalents) and the
    ``ensemble_agreement`` dict per horizon using
-   ``config.ensemble.classify_agreement``.
+   ``_scoring.agreement_from_categories`` (or ``score_horizon``).
 
 Categorical point-in-polygon hazards (FHSZ, FEMA flood zone, CGS
 tsunami) do not have an ensemble dimension; they skip steps 1-3 and

@@ -677,8 +677,9 @@ Arup-extended columns per hazard:
 
 - **Ensemble Range** renders `[p17_cat, p50_cat, p83_cat]` — the
   category triplet across the IPCC AR6 "likely range" percentiles.
-- **Ensemble Agreement** renders `robust` (≥ 80% of members in the
-  median's category), `likely` (≥ 50%), or `contested`.
+- **Ensemble Agreement** renders `robust` (p17, p50 and p83 in one
+  category), `likely` (they span two adjacent categories), or `contested`
+  (low to high).
 
 The Portfolio Summary sheet adds two counts per hazard: "High (robust
 + likely)" and "High (any member)". Strict-LEED exports can drop the

@@ -9,7 +9,6 @@ import yaml
 
 from cal_resilience import load_config
 from cal_resilience.config import (
-    AgreementThresholds,
     EnsembleConfig,
     EnsemblePercentiles,
     OverlayPercentiles,
@@ -27,8 +26,6 @@ class TestEnsembleDefaults:
         assert cfg.ensemble_weighting == "equal_per_gcm"
         assert cfg.ensemble_selection.method == "all_available"
         assert cfg.ensemble_selection.excluded_gcms == []
-        assert cfg.agreement_thresholds.robust_min_fraction == 0.80
-        assert cfg.agreement_thresholds.likely_min_fraction == 0.50
 
     def test_app_config_carries_ensemble(self) -> None:
         app = load_config()
@@ -76,68 +73,42 @@ class TestValidators:
         assert cfg.overlay_percentiles.low == 17
         assert cfg.overlay_percentiles.high == 83
 
-    def test_fraction_out_of_unit_interval_rejected(self) -> None:
-        with pytest.raises(ValueError):
-            AgreementThresholds(robust_min_fraction=1.5, likely_min_fraction=0.5)
-        with pytest.raises(ValueError):
-            AgreementThresholds(robust_min_fraction=0.8, likely_min_fraction=-0.1)
-
-    def test_robust_must_be_at_least_likely(self) -> None:
-        with pytest.raises(ValueError):
-            EnsembleConfig(
-                agreement_thresholds=AgreementThresholds(
-                    robust_min_fraction=0.3, likely_min_fraction=0.5
-                )
+    def test_the_old_agreement_fractions_are_refused(self) -> None:
+        # Since 2026-12-03 agreement is the span of the p17/p50/p83 categories;
+        # a leftover share-of-GCMs setting must not be silently ignored.
+        with pytest.raises(ValueError, match="no longer used"):
+            EnsembleConfig.model_validate(
+                {"agreement_thresholds": {"robust_min_fraction": 0.8, "likely_min_fraction": 0.5}}
             )
 
 
-class TestClassifyAgreement:
-    def _cfg(self, robust: float = 0.8, likely: float = 0.5) -> EnsembleConfig:
-        return EnsembleConfig(
-            agreement_thresholds=AgreementThresholds(
-                robust_min_fraction=robust, likely_min_fraction=likely
-            )
-        )
+class TestAgreementFromCategories:
+    """ensemble_handling.md: robust = one category, likely = span of one,
+    contested = span of two; the flag always agrees with the Ensemble Range."""
 
-    def test_robust_when_fraction_meets_threshold(self) -> None:
-        cfg = self._cfg()
-        assert cfg.classify_agreement(15, 15) == "robust"
-        assert cfg.classify_agreement(12, 15) == "robust"  # 0.80 exactly
+    @pytest.mark.parametrize(
+        "cats,flag",
+        [
+            (("high", "high", "high"), "robust"),
+            (("low", "low", "low"), "robust"),
+            (("medium", "high", "high"), "likely"),
+            (("low", "low", "medium"), "likely"),
+            (("low", "medium", "high"), "contested"),
+            (("low", "high", "high"), "contested"),
+            (("NA", "NA", "NA"), "na"),
+            (("low", "NA", "high"), "na"),
+        ],
+    )
+    def test_span_rule(self, cats, flag) -> None:
+        from cal_resilience.hazards._scoring import agreement_from_categories
 
-    def test_likely_when_between_cutoffs(self) -> None:
-        cfg = self._cfg()
-        assert cfg.classify_agreement(10, 15) == "likely"  # ~0.667
-        assert cfg.classify_agreement(8, 15) == "likely"  # ~0.533
-
-    def test_contested_below_likely_cutoff(self) -> None:
-        cfg = self._cfg()
-        assert cfg.classify_agreement(7, 15) == "contested"  # ~0.467
-        assert cfg.classify_agreement(0, 15) == "contested"
-
-    def test_empty_ensemble_is_na(self) -> None:
-        cfg = self._cfg()
-        assert cfg.classify_agreement(0, 0) == "na"
-
-    def test_negative_total_is_na(self) -> None:
-        cfg = self._cfg()
-        assert cfg.classify_agreement(3, -1) == "na"
-
-    def test_stricter_cutoffs_shift_classification(self) -> None:
-        cfg = self._cfg(robust=0.95, likely=0.70)
-        # 12/15 = 0.80 which was robust under defaults, now only likely
-        assert cfg.classify_agreement(12, 15) == "likely"
-        # 10/15 = 0.667 which was likely under defaults, now contested
-        assert cfg.classify_agreement(10, 15) == "contested"
+        assert agreement_from_categories(*cats) == flag
 
 
 class TestLoadFromYaml:
     def test_custom_yaml_overrides_defaults(self, tmp_path: Path) -> None:
         custom = {
             "percentiles": {"low": 10, "median": 50, "high": 90},
-            "agreement_thresholds": {
-                "robust_min_fraction": 0.90,
-                "likely_min_fraction": 0.60,
-            },
         }
         # Write a mini config dir with only ensemble.yaml overridden
         # plus symlinks to the real config for the other files.
@@ -150,7 +121,6 @@ class TestLoadFromYaml:
         assert app.ensemble.percentiles.low == 10
         assert app.ensemble.percentiles.high == 90
         assert app.ensemble.ensemble_weighting == "equal_per_gcm"
-        assert app.ensemble.agreement_thresholds.robust_min_fraction == 0.90
 
     @pytest.mark.parametrize(
         "override",

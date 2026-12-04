@@ -1440,7 +1440,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
@@ -1938,7 +1938,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
@@ -2476,7 +2476,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",
@@ -3014,7 +3014,7 @@
   "ensemble_agreement": {
    "baseline": "robust",
    "end_century": "robust",
-   "mid_century": "likely"
+   "mid_century": "contested"
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "drought",

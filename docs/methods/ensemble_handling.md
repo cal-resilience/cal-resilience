@@ -231,6 +231,12 @@ the reduction is never hidden.
 - **Ensemble Agreement column** per hazard: `robust` (all three
   percentiles in the same category), `likely` (p17–p83 span one
   category), or `contested` (span two or more).
+  *Correction (2026-12-03):* through statewide-run-018 the code applied a
+  different rule, the share of GCMs whose own category matched the median's
+  (≥ 0.80 robust, ≥ 0.50 likely), so a range of `[low, medium, high]` could
+  read `likely`. The code now applies the rule above, which always agrees
+  with the Ensemble Range column; wildfire's flag is taken from its combined
+  category, not from compound fire weather alone.
 - **Portfolio Summary sheet** surfaces two counts per hazard:
   "High (robust + likely)" and "High (any member)".
 - **The number behind the category (added 2026-10-08).** Every category
@@ -334,8 +340,8 @@ Summary statistics (15 GCMs, equal weight):
 | Std dev | 9.9 | — |
 | Range | 24 – 61 | low → high |
 
-**Agreement**: 15/15 GCMs land in `high`. Under the decision this
-cell is `robust` at `high`; the sponsor can trust the headline. A
+**Agreement**: p17, p50 and p83 all land in `high` (15/15 GCMs do).
+Under the decision this cell is `robust` at `high`; the sponsor can trust the headline. A
 Sierra-foothill site at the same horizon might return p17 =
 low, p50 = medium, p83 = high — a `contested` cell the sponsor should
 know about.
@@ -414,9 +420,9 @@ subset (Q3 alternative); the others are secondary.
 3. **WRF hourly ensemble (8 GCMs × 1 run).** Apply the same
    p17/p50/p83 rule at 8 samples, or adopt a different convention
    for the thinner ensemble?
-4. **Agreement-flag cutoffs.** The 1-category-span rule for `robust`
-   is an interpretable choice; a stricter unanimity test would mark
-   more cells as `likely` or `contested`.
+4. **Agreement-flag rule.** Settled 2026-12-03 as the span of the
+   p17/p50/p83 categories (above). A rule on the share of GCMs in the
+   median's category was the code's until then; it is not used.
 5. **SSP5-8.5 tail-risk runs.** Same convention as SSP3-7.0, or flag
    separately so the reader sees the tail risk is a sensitivity
    rather than a headline?

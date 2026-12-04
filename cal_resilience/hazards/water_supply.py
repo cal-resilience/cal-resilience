@@ -62,6 +62,7 @@ from cal_resilience.data_sources._water_supply_sources import (
     WaterSupplySources,
 )
 from cal_resilience.hazards._ensemble import collapse_da_to_gcm, select_gcm_runs
+from cal_resilience.hazards._scoring import agreement_from_categories
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -453,7 +454,9 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             scores["p83"][horizon.id] = self.classify(INDICATOR_NAME, ir.p83)
             scores["p5"][horizon.id] = self.classify(INDICATOR_NAME, ir.p5)
             scores["p95"][horizon.id] = self.classify(INDICATOR_NAME, ir.p95)
-            agreement[horizon.id] = self._agreement_for_horizon(values, scores["p50"][horizon.id])
+            agreement[horizon.id] = agreement_from_categories(
+                scores["p17"][horizon.id], scores["p50"][horizon.id], scores["p83"][horizon.id]
+            )
 
             # April-1 SWE percentile — diagnostic secondary (#161). Emitted
             # alongside the headline and deliberately NOT allowed to move the
@@ -1370,14 +1373,6 @@ class WaterSupplyDroughtHazard(HazardAssessor):
     # ------------------------------------------------------------------ #
     # Helpers
     # ------------------------------------------------------------------ #
-    def _agreement_for_horizon(self, values: np.ndarray, median_category: ScoreLevel) -> str:
-        valid = values[~np.isnan(values)]
-        if valid.size == 0:
-            return "na"
-        cats = [self.classify(INDICATOR_NAME, float(v)) for v in valid]
-        n_in = sum(1 for c in cats if c == median_category)
-        return self.config.ensemble.classify_agreement(n_in, valid.size)
-
     def _b1_conditional(self, values: np.ndarray, modelled_fraction: float) -> dict:
         """B1 companion: the B2 per-member values renormalized within the
         modelled fraction (conditional deficit of the modelled supply), reduced

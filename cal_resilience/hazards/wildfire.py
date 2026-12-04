@@ -99,7 +99,11 @@ from cal_resilience.hazards._kernels import (
     compound_inputs,
     compound_thresholds,
 )
-from cal_resilience.hazards._scoring import score_horizon, simulation_labels
+from cal_resilience.hazards._scoring import (
+    agreement_from_categories,
+    score_horizon,
+    simulation_labels,
+)
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -390,8 +394,6 @@ class WildfireHazard(HazardAssessor):
         # Hybrid: fold the projecting compound ensemble into the static score at
         # every percentile. The result is no longer horizon-invariant.
         indicator_results.extend(compound["indicators"].values())
-        for hid, flag in compound["agreement"].items():
-            ensemble_agreement[hid] = flag
         notes = (
             f"{notes} SCORING PATH: compound multi-variable triggering "
             f"(tasmax + VPD from {RH_VARIABLE} + wspeed + antecedent pr) "
@@ -400,6 +402,14 @@ class WildfireHazard(HazardAssessor):
 
         def combined(hid: str, pctl: str) -> ScoreLevel:
             return self.worst([static_score, compound["categories"][hid][pctl]])
+
+        # Agreement of the combined category, not of compound fire weather
+        # alone: a fire hazard zone that sets `high` at every percentile is
+        # robust however the fire-weather models spread (ensemble_handling.md).
+        for hid in compound["categories"]:
+            ensemble_agreement[hid] = agreement_from_categories(
+                combined(hid, "p17"), combined(hid, "p50"), combined(hid, "p83")
+            )
 
         current_id = horizons[0].id
         service_id = horizons[-1].id

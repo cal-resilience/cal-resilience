@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # --------------------------------------------------------------------------- #
 # Locate config/ relative to the installed package by default. The user can
@@ -267,18 +267,6 @@ class EnsembleSelection(BaseModel):
     excluded_gcms: list[str] = Field(default_factory=list)
 
 
-class AgreementThresholds(BaseModel):
-    robust_min_fraction: float = 0.80
-    likely_min_fraction: float = 0.50
-
-    @field_validator("robust_min_fraction", "likely_min_fraction")
-    @classmethod
-    def _unit_interval(cls, v: float) -> float:
-        if not 0.0 <= v <= 1.0:
-            raise ValueError(f"fraction {v} must be in [0, 1]")
-        return v
-
-
 class EnsembleConfig(BaseModel):
     """GCM ensemble handling — full spec in ``docs/methods/ensemble_handling.md``."""
 
@@ -286,7 +274,6 @@ class EnsembleConfig(BaseModel):
     overlay_percentiles: OverlayPercentiles = Field(default_factory=OverlayPercentiles)
     ensemble_weighting: Literal["equal_per_gcm", "equal_per_run"] = "equal_per_gcm"
     ensemble_selection: EnsembleSelection = Field(default_factory=EnsembleSelection)
-    agreement_thresholds: AgreementThresholds = Field(default_factory=AgreementThresholds)
 
     @field_validator("ensemble_weighting")
     @classmethod
@@ -312,15 +299,18 @@ class EnsembleConfig(BaseModel):
             )
         return v
 
-    @field_validator("agreement_thresholds")
+    @model_validator(mode="before")
     @classmethod
-    def _robust_above_likely(cls, v: AgreementThresholds) -> AgreementThresholds:
-        if v.robust_min_fraction < v.likely_min_fraction:
+    def _no_agreement_fractions(cls, data: object) -> object:
+        # Agreement follows ensemble_handling.md since 2026-12-03: the span of
+        # the p17 / p50 / p83 categories, with nothing to tune. The share-of-GCMs
+        # cut-offs it replaced are refused rather than silently ignored.
+        if isinstance(data, dict) and "agreement_thresholds" in data:
             raise ValueError(
-                "robust_min_fraction must be >= likely_min_fraction "
-                f"(got {v.robust_min_fraction} vs {v.likely_min_fraction})"
+                "agreement_thresholds is no longer used: ensemble agreement is the span "
+                "of the p17/p50/p83 categories (ensemble_handling.md); remove it"
             )
-        return v
+        return data
 
     @field_validator("overlay_percentiles")
     @classmethod
@@ -340,22 +330,6 @@ class EnsembleConfig(BaseModel):
                 f"percentiles.high ({primary.high})"
             )
         return v
-
-    def classify_agreement(self, n_in_category: int, n_total: int) -> AgreementFlag:
-        """Classify the fraction of ensemble members landing in the median's
-        category into ``robust`` / ``likely`` / ``contested``.
-
-        ``n_total == 0`` returns ``"na"`` so callers can surface missing
-        ensembles distinctly from contested ones.
-        """
-        if n_total <= 0:
-            return "na"
-        fraction = n_in_category / n_total
-        if fraction >= self.agreement_thresholds.robust_min_fraction:
-            return "robust"
-        if fraction >= self.agreement_thresholds.likely_min_fraction:
-            return "likely"
-        return "contested"
 
 
 # --------------------------------------------------------------------------- #

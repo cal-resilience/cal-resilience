@@ -600,8 +600,8 @@
  "nan_runs_and_days": {
   "agreement": {
    "baseline": "robust",
-   "end_century": "likely",
-   "mid_century": "likely"
+   "end_century": "contested",
+   "mid_century": "contested"
   },
   "categories": {
    "baseline": {
