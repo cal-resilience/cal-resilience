@@ -253,6 +253,10 @@ difference is the indicator change alone.
 - **Robustness:** in the design measurement, equal tier weights or
   the old 0.10 / 0.30 bands moved the count by under 2%. The choice
   among them is not what moves the result.
+- **These are run-018's counts,** with the fuel-dryness test as coded
+  then. With the corrected test (Commitment 1, correction 2026-12-03),
+  statewide-run-019 reads 2,129 / 16,574 / 7,582 at service life, and
+  the near-field score is the governing metric for 78 (run 023 memo).
 
 The design measurement made before the indicator was adopted used
 an older copy of the FHSZ layer than the pinned snapshot. It

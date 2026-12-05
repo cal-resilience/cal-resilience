@@ -3,7 +3,9 @@
 > **Wildfire superseded (2026-10-21).** This run scored the 0–20 km rings, now retired (dev#375).
 > See [run 022](022_statewide_run_018.md) (statewide-run-018) for building-scale wildfire
 > exposure on pinned input layers. Every other hazard stands, except for 15 buildings DGS
-> relocated after this run.
+> relocated after this run. **Superseded throughout (2026-12-04)** by
+> [run 023](023_statewide_run_019.md) (statewide-run-019), which corrects six method defects
+> across heat, drought, wildfire and sea-level rise.
 
 **Date:** 2026-10-13. EC2 us-west-2, warm cache
 **Tag:** `statewide-run-017`
