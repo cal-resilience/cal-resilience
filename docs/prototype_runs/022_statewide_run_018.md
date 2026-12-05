@@ -30,6 +30,9 @@
 > on a fuel-dryness test that rounding decided; most of this run's
 > climate-driven wildfire `high` comes from it (`wildfire_methodology.md`,
 > correction 2026-12-03).
+>
+> **Superseded by statewide-run-019** ([run 023 memo](023_statewide_run_019.md)),
+> the first run with all six corrections.
 
 This run **supersedes statewide-run-017** as the statewide artifact. It is the first statewide run that:
 
