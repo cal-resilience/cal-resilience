@@ -139,8 +139,8 @@ The milestones below are in execution order. The public source release (**M2**)
 waited on the drought work in **M1**: the drought column had to rank correctly before
 the framework went public, so the first published statewide assessment carries a
 working drought index rather than a saturated one. That work is done
-(statewide-run-018). M2 publishes the code, the methods and county-level aggregates of
-that run; the per-building results follow three weeks after notice to the SPI
+(since statewide-run-017). M2 publishes the code, the methods and county-level aggregates of
+the current statewide run, statewide-run-019; the per-building results follow three weeks after notice to the SPI
 publisher (proposal 0011). Remaining milestones are prioritized by
 value to the core product and by what unblocks external accountability. Versions are
 used loosely; the package is v0.1.0 and the source release coincides with M2.
@@ -166,11 +166,15 @@ precipitation entered SPEI 86,400× too small. Fixed in dev#384; re-swept on cor
 values ([run 019](prototype_runs/019_drought_resweep.md)): **cutoff −1.5, bands
 0.13 / 0.27**, Hargreaves still primary on ensemble grounds (15 GCMs against
 Penman-Monteith's 8–9). Ensemble weighting (dev#355) and the coordinate check (dev#353)
-are fixed. **statewide-run-018 is the current statewide run**
-([run 022 memo](prototype_runs/022_statewide_run_018.md)): drought as in run-017
-([run 020 memo](prototype_runs/020_statewide_run_017.md)), building-scale (0–500 m)
-wildfire exposure in place of the 0–20 km rings, and pinned input layers. Runs 015–017
-are superseded for wildfire, and 015 and 016 for drought. The drought gate for M2 is met.
+are fixed. **statewide-run-019 is the current statewide run**
+([run 023 memo](prototype_runs/023_statewide_run_019.md)). It keeps run-018's
+building-scale (0–500 m) wildfire exposure and pinned input layers
+([run 022 memo](prototype_runs/022_statewide_run_018.md)) and corrects six method defects
+found before the public release: cooling degree days on the daily mean, Hargreaves PET on
+the right day of year, the wildfire fuel-dryness test, wildfire overlays at off-grid
+buildings, the OPC 2024 sea-level table and the ensemble agreement rule. Run-018 is
+superseded for wildfire, drought, extreme heat and sea-level rise; runs 015–017 are
+superseded throughout. The drought gate for M2 is met.
 Remaining: publish the per-building results (GitHub Release, then the Zenodo DOI) when
 the three-week notice period of proposal 0011 closes; the notice goes out with the M2
 flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
@@ -179,7 +183,7 @@ flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** 
 ### M2 — Public source release
 
 Flip the repository to public and cut the v0.1.0 source release, with a release of
-**county-level aggregates** of statewide-run-018: counts of buildings per category, by
+**county-level aggregates** of statewide-run-019: counts of buildings per category, by
 county and hazard, and no per-building rows. Repository hygiene is complete (secret
 scan clean across history, no private working-dir references, SECURITY.md +
 CITATION.cff present, stale branches removed). On the same day, notice goes to the SPI

@@ -5,6 +5,9 @@
 > index, cutoff and bands, and [run 020](020_statewide_run_017.md) (statewide-run-017) for the
 > corrected statewide run. **Wildfire superseded (2026-10-21, dev#375)** by building-scale exposure in
 > [run 022](022_statewide_run_018.md) (statewide-run-018). Every other hazard stands.
+> **Superseded throughout (2026-12-04)** by [run 023](023_statewide_run_019.md)
+> (statewide-run-019), which corrects six method defects across heat, drought, wildfire and
+> sea-level rise.
 
 **Date:** 2026-10-11 (final export; first pass 2026-10-09). EC2 us-west-2
 **Tag:** `statewide-run-016`
