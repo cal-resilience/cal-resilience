@@ -50,7 +50,9 @@ what they change for a user. The entries after them predate dev#176.
   took no dates and read a 1961-to-horizon daily record in 366-day rows, so
   the radiation season drifted about 0.75 day a year (peak PET in early
   October by 2099). On 45 cached cells, 2 change median category at
-  mid-century and 5 at end-century; the sign varies by place. The
+  mid-century and 5 at end-century; the sign varies by place. Statewide the
+  effect is larger: in statewide-run-019, 20.5% of buildings change service-life
+  category, mostly up in the interior valleys (run 023 memo). The
   Penman-Monteith companion was correct. Correction section in
   `docs/methods/drought_spei.md`; run memos 016 and 019 point to it.
 
@@ -302,7 +304,8 @@ what they change for a user. The entries after them predate dev#176.
   with the heat recalibration and the governing metric (run 018 memo);
   statewide-run-017, the first with a correct drought column (run 020 memo);
   statewide-run-018, the first with building-scale wildfire exposure and pinned
-  input layers (run 022 memo). Private
+  input layers (run 022 memo); statewide-run-019, the first with the six
+  corrections of 2026-12-03 above (run 023 memo). Private
   GitHub releases `statewide-run-011`, `statewide-run-014` and
   `statewide-run-015`.
 - **Tract-surface geography (dev#377; proposal 0012).** 2020 census tracts and
