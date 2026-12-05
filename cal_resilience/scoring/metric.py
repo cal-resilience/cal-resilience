@@ -128,7 +128,7 @@ def _groundwater_value(ir: IndicatorResult) -> str:
 
 
 def _values(ir: IndicatorResult, result: HazardResult) -> tuple[str, str, str]:
-    """(value, likely range, current value) for one service-life indicator."""
+    """(value, likely range, current value) for one indicator at its horizon."""
     gw = ir.indicator_name == "groundwater_sustainability"
     if gw:
         value, likely = _groundwater_value(ir), NO_METRIC
@@ -155,9 +155,10 @@ def _values(ir: IndicatorResult, result: HazardResult) -> tuple[str, str, str]:
 
 
 def _top(
-    result: HazardResult, thresholds: ThresholdsConfig
+    result: HazardResult, thresholds: ThresholdsConfig, horizon_id: str | None = None
 ) -> tuple[IndicatorResult | None, list[IndicatorResult]]:
-    """(governing, co-governing) at the service-life horizon.
+    """(governing, co-governing) at the service-life horizon, or at
+    ``horizon_id`` (mid-century) when given.
 
     Every scored indicator whose own category equals the hazard's category
     reaches it; the hazard holds that category through any of them. The first
@@ -168,8 +169,11 @@ def _top(
     """
     if not result.indicator_results:
         return None, []
-    horizon = result.indicator_results[-1].horizon_id
-    target = str(result.service_life_score)
+    if horizon_id is None:
+        horizon = result.indicator_results[-1].horizon_id
+        target = str(result.service_life_score)
+    else:
+        horizon, target = horizon_id, str(result.score_at(horizon_id).p50)
     if target == "NA":
         return None, []
     reaching: list[IndicatorResult] = []
@@ -195,9 +199,12 @@ def _governing(result: HazardResult, thresholds: ThresholdsConfig) -> IndicatorR
     return _top(result, thresholds)[0]
 
 
-def governing_metric(result: HazardResult, thresholds: ThresholdsConfig) -> GoverningMetric:
-    """The scored indicator that set ``result``'s service-life category."""
-    ir, ties = _top(result, thresholds)
+def governing_metric(
+    result: HazardResult, thresholds: ThresholdsConfig, horizon_id: str | None = None
+) -> GoverningMetric:
+    """The scored indicator that set ``result``'s service-life category, or
+    its category at ``horizon_id`` (mid-century) when given."""
+    ir, ties = _top(result, thresholds, horizon_id)
     if ir is None:
         return EMPTY
     value, likely, current_value = _values(ir, result)

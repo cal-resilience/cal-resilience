@@ -12,12 +12,11 @@ PR 2b).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import xarray as xr
 
-from cal_resilience.hazards.base import IndicatorResult, ScoreLevel
+from cal_resilience.hazards.base import HorizonScore, IndicatorResult, ScoreLevel
 
 if TYPE_CHECKING:
     from cal_resilience.hazards.base import HazardAssessor
@@ -33,16 +32,7 @@ def simulation_labels(da: xr.DataArray) -> tuple[str, ...] | None:
     return tuple(str(x) for x in coord.values)
 
 
-@dataclass(frozen=True)
-class HorizonScore:
-    """One horizon's category at each percentile, and the ensemble agreement."""
-
-    p17: ScoreLevel
-    p50: ScoreLevel
-    p83: ScoreLevel
-    p5: ScoreLevel
-    p95: ScoreLevel
-    agreement: str
+__all__ = ["HorizonScore", "agreement_from_categories", "score_horizon", "simulation_labels"]
 
 
 _RANK = {"low": 1, "medium": 2, "high": 3}

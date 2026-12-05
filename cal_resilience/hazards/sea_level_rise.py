@@ -108,8 +108,10 @@ from cal_resilience.data_sources import get_source
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
+    HorizonScore,
     IndicatorResult,
     ScoreLevel,
+    invariant_horizon_scores,
 )
 from cal_resilience.hazards.registry import register
 from cal_resilience.portfolio.detail import FacilityDetail
@@ -347,8 +349,9 @@ class SeaLevelRiseHazard(HazardAssessor):
         # whose source_metadata.applicable_for_horizon is True. Across
         # the full set of horizons we headline the mid- vs end-century
         # split: current = first horizon's worst, service-life = last.
-        current = self._worst_for_horizon(indicator_results, horizons[0].id)
-        service_life = self._worst_for_horizon(indicator_results, horizons[-1].id)
+        per_horizon = {h.id: self._worst_for_horizon(indicator_results, h.id) for h in horizons}
+        current = per_horizon[horizons[0].id]
+        service_life = per_horizon[horizons[-1].id]
 
         notes = (
             f"elevation={elevation_ft:.1f} ft, surge_buffer={self._storm_surge_buffer_ft:.1f} ft, "
@@ -367,6 +370,13 @@ class SeaLevelRiseHazard(HazardAssessor):
             service_life_score_p17=service_life,
             service_life_score_p83=service_life,
             ensemble_agreement=ensemble_agreement,  # type: ignore[arg-type]
+            # Per horizon from its own evaluation year: mid-century (2031-2060)
+            # reads the OPC 2050 value, end-century the 2100 value
+            # (sea_level_rise.md).
+            horizon_scores={
+                hid: HorizonScore(p17=c, p50=c, p83=c, agreement="robust")
+                for hid, c in per_horizon.items()
+            },
         )
 
     # ------------------------------------------------------------------ #
@@ -651,4 +661,5 @@ class SeaLevelRiseHazard(HazardAssessor):
             service_life_score_p17="low",
             service_life_score_p83="low",
             ensemble_agreement=ensemble_agreement,  # type: ignore[arg-type]
+            horizon_scores=invariant_horizon_scores(horizons, "low"),
         )

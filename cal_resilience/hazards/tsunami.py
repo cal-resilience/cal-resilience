@@ -70,6 +70,7 @@ from cal_resilience.hazards.base import (
     HazardResult,
     IndicatorResult,
     ScoreLevel,
+    invariant_horizon_scores,
     point_memo_key,
 )
 from cal_resilience.hazards.registry import register
@@ -180,4 +181,6 @@ class TsunamiHazard(HazardAssessor):
             service_life_score_p17=score,
             service_life_score_p83=score,
             ensemble_agreement=ensemble_agreement,  # type: ignore[arg-type]
+            # Horizon-invariant: the same category at mid-century as at 2070-2099.
+            horizon_scores=invariant_horizon_scores(horizons, score),
         )

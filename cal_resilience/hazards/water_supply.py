@@ -66,6 +66,7 @@ from cal_resilience.hazards._scoring import agreement_from_categories
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
+    HorizonScore,
     IndicatorResult,
     ScoreLevel,
 )
@@ -501,6 +502,17 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             service_life_score_p5=scores["p5"][service_id],
             service_life_score_p95=scores["p95"][service_id],
             ensemble_agreement={h.id: agreement[h.id] for h in horizons},  # type: ignore[arg-type]
+            horizon_scores={
+                h.id: HorizonScore(
+                    p17=scores["p17"][h.id],
+                    p50=scores["p50"][h.id],
+                    p83=scores["p83"][h.id],
+                    p5=scores["p5"][h.id],
+                    p95=scores["p95"][h.id],
+                    agreement=agreement[h.id],
+                )
+                for h in horizons
+            },
         )
 
     # ------------------------------------------------------------------ #
@@ -1360,6 +1372,9 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             current_score=band,
             service_life_score=band,
             indicator_results=indicator_results,
+            # The SGMA band is a current-condition signal: the same at every
+            # horizon, with no likely range (as current / service life above).
+            horizon_scores={h.id: HorizonScore(p17=None, p50=band, p83=None) for h in horizons},
             risk_class=1,
             notes=(
                 f"Water-supply drought (GROUNDWATER-primary) for {mapping.utility_name} "

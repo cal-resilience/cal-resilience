@@ -122,6 +122,16 @@ In statewide-run-018, 101 buildings were exposed at 2050 and 555 at 2100.
 With the adopted High values, 15 of the 101 and 157 of the 555 lie above the
 corrected threshold. The NAVD88-against-MSL question above is unchanged.
 
+## Mid-century (decided 2026-12-04)
+
+Each horizon is compared against the OPC 2024 **High** projection for its own
+evaluation year: 2050 for mid-century (2031–2060), 2100 for end-century
+(2070–2099), year-2000 mean sea level (zero) for the 1961–1990 baseline.
+Mid-century was already evaluated against the 2050 value; since
+statewide-run-020 it is also published as a category
+(`ensemble_handling.md`, "Horizons"). The gate is the same at every horizon:
+a building outside the ocean-connected extent is not exposed at 2050 either.
+
 ## What an analyst sees
 
 `coastal_connectivity` in provenance is affirmative on every path — it is never

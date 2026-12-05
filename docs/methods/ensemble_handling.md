@@ -301,6 +301,42 @@ and how many could plausibly be?"
   priority-hazard narrative cells LEED already provides. Rejected as
   primary because it buries a quantitative signal in prose.
 
+## Horizons (decided 2026-12-04)
+
+A run assesses the three horizons in `config/scenarios.yaml`: **1961–1990**
+(baseline, the "current" column), **2031–2060** (mid-century) and **2070–2099**
+(end-century, the "service life" column). Every hazard has always computed its
+indicators at all three. Through statewide-run-019 only the first and last were
+turned into categories; the mid-century values were published in the
+indicators file without one.
+
+Since statewide-run-020 mid-century is scored like the other two:
+
+- **Same bands.** A band belongs to an indicator, not to a horizon. Each is set
+  against the 1961–1990 climate (heat 15 / 30 days, drought 0.13 / 0.27,
+  compound fire weather 22 / 45 days: 2x / 4x the baseline) or is an absolute
+  threshold, so a value means the same thing at any horizon.
+- **Same ensemble rules.** The category is the median's; the likely range
+  is the p17 / p83 categories, the overlay the p5 / p95 ones; the agreement flag
+  is the span of the likely range (decision 4); the governing metric is the
+  indicator that set the mid-century category, which need not be the one that
+  sets the 2070–2099 category.
+- **Deterministic overlays** (flood zone, ground shaking, landslide, tsunami,
+  the fire hazard zone and near-field fuel when compound fire weather is
+  unavailable) carry their one category to every horizon, as they already did to
+  2070–2099.
+- **Sea-level rise** reads the OPC 2024 High value for 2050 at mid-century and
+  for 2100 at end-century (`sea_level_rise.md`).
+
+**Outputs.** The summary CSV gains `mid_century`, `mid_century_range`,
+`mid_century_agreement`, `mid_century_governing_metric`,
+`mid_century_governing_value` and `mid_century_governing_likely_range`,
+appended after the existing columns. The GeoJSON gains a flat
+`mid_century_<hazard>` beside `risk_<hazard>`. The LEED workbook keeps the
+template's two columns (`current`, `service_life`), and the hazard-metrics CSV
+stays at the service-life horizon. A run that does not assess mid-century writes
+`NA` / `—`, never a category carried over from another horizon.
+
 ## Worked example
 
 Days above local Extreme Heat Threshold per year at a downtown
