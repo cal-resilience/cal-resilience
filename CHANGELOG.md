@@ -215,6 +215,16 @@ what they change for a user. The entries after them predate dev#176.
 
 ### Added
 
+- **Mid-century (2031–2060) is scored.** Every hazard already computed its
+  indicators at mid-century; only 1961–1990 and 2070–2099 became categories.
+  `HazardResult.horizon_scores` now holds every horizon's category, likely
+  range, overlay and agreement, scored with the same bands. Deterministic
+  overlays carry their category to every horizon; sea-level rise reads the OPC
+  2024 High value for 2050. The summary CSV gains six `mid_century*` columns,
+  appended after the existing ones, and the GeoJSON a flat
+  `mid_century_<hazard>`. The LEED workbook is unchanged
+  (`docs/methods/ensemble_handling.md`, "Horizons"). First statewide run with
+  it: statewide-run-020.
 - **Publication suppression list (proposal 0011, gate step 2).**
   `config/publication_suppressions.yaml` names agencies, agency groups,
   structure types or buildings to withhold from per-building outputs, and

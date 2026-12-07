@@ -116,6 +116,7 @@ def area_hazard_results(
                 service_life_score_p5=svc.p5,
                 service_life_score_p95=svc.p95,
                 ensemble_agreement={h.id: scores[h.id].agreement for h in horizons},  # type: ignore[misc]
+                horizon_scores={h.id: scores[h.id] for h in horizons},
                 metadata=(
                     {"horizon_scores": {h.id: dataclasses.asdict(scores[h.id]) for h in horizons}}
                     if horizon_scores

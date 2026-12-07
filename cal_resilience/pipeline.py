@@ -38,6 +38,7 @@ from cal_resilience.scoring.excel_writer import (
 )
 from cal_resilience.scoring.leed_v5 import (
     METRIC_COLUMN_KEYS,
+    MID_CENTURY_COLUMN_KEYS,
     assess_to_leed_row,
     ensemble_gcms_summary,
     extract_water_supply,
@@ -576,6 +577,7 @@ def _assess_one_facility(
                 "adaptive_capacity": "NA",
                 "risk": "NA",
                 "potential_impact": "NA",
+                "mid_century": "NA",
             },
         )
         not_assessed[hazard_id] = na_reasons[hazard_id]
@@ -995,6 +997,9 @@ class PortfolioAssessment:
                     "climate_sampling_source",
                     "not_assessed_reason",
                     "not_assessed_code",
+                    # Appended, not inserted, so positional readers of the
+                    # earlier columns are unaffected.
+                    *MID_CENTURY_COLUMN_KEYS,
                 ]
             )
             for fa in self.facilities:
@@ -1023,6 +1028,7 @@ class PortfolioAssessment:
                             fa.climate_sampling_source.get(hazard_id, ""),
                             fa.not_assessed.get(hazard_id, ""),
                             fa.not_assessed_code.get(hazard_id, ""),
+                            *(row.get(k, "—") for k in MID_CENTURY_COLUMN_KEYS),
                         ]
                     )
         return out
@@ -1162,6 +1168,10 @@ class PortfolioAssessment:
             # a published export would break whatever reads it today.
             for hazard_id, value in risk_summary.items():
                 properties[f"risk_{hazard_id}"] = value
+            # The mid-century (2031-2060) category, flat beside risk_<hazard>
+            # (2070-2099), so a map can switch horizon on one key.
+            for hazard_id, row in fa.leed_row.items():
+                properties[f"mid_century_{hazard_id}"] = row.get("mid_century", "NA")
             # How many climate models stand behind each score, flat for the same
             # reason. A reduced ensemble (high wind, wildfire compound fire
             # weather: ensemble_handling.md decision 3, #355) is disclosed on the

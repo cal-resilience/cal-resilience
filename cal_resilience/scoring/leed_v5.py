@@ -65,7 +65,7 @@ from cal_resilience.config import DEFAULT_CONFIG_DIR, AdaptiveCapacityHeuristic,
 from cal_resilience.hazards.base import HazardResult, ScoreLevel
 from cal_resilience.portfolio.schema import Facility
 from cal_resilience.scoring.metric import EMPTY as _NO_METRIC
-from cal_resilience.scoring.metric import governing_metric
+from cal_resilience.scoring.metric import NO_METRIC, governing_metric
 
 log = logging.getLogger(__name__)
 
@@ -105,6 +105,22 @@ ENSEMBLE_COLUMN_KEYS = [
     # for an indicator scored on a disclosed reduced ensemble
     # (ensemble_handling.md decision 3, #355); "—" with no ensemble.
     "ensemble_gcms",
+]
+
+# The mid-century horizon (2031-2060, config/scenarios.yaml): its category,
+# likely range, agreement and the metric that set it. Scored like the other
+# two horizons with the same bands (ensemble_handling.md, "Horizons"). Not a
+# LEED template column: the workbook keeps current and service life; these
+# travel in the summary CSV and the GeoJSON. "NA" / "—" when a run did not
+# assess the horizon.
+MID_CENTURY_HORIZON_ID = "mid_century"
+MID_CENTURY_COLUMN_KEYS = [
+    "mid_century",
+    "mid_century_range",
+    "mid_century_agreement",
+    "mid_century_governing_metric",
+    "mid_century_governing_value",
+    "mid_century_governing_likely_range",
 ]
 
 # The number behind the category, and the rule that banded it
@@ -331,8 +347,35 @@ def assess_to_leed_row(
             **(
                 governing_metric(result, thresholds) if thresholds is not None else _NO_METRIC
             ).as_row(),
+            **_mid_century_columns(result, thresholds),
         }
     return rows
+
+
+def _mid_century_columns(
+    result: HazardResult, thresholds: ThresholdsConfig | None
+) -> dict[str, str]:
+    """The :data:`MID_CENTURY_COLUMN_KEYS` for one hazard result."""
+    hs = result.score_at(MID_CENTURY_HORIZON_ID)
+    scored = MID_CENTURY_HORIZON_ID in result.horizon_scores
+    agreement = hs.agreement if scored else "na"
+    if agreement == "robust" and _is_deterministic_categorical(result, MID_CENTURY_HORIZON_ID):
+        agreement = "robust (deterministic)"
+    gm = (
+        governing_metric(result, thresholds, MID_CENTURY_HORIZON_ID)
+        if thresholds is not None and scored
+        else _NO_METRIC
+    )
+    return {
+        "mid_century": hs.p50,
+        "mid_century_range": (
+            _format_ensemble_range(hs.p17, hs.p50, hs.p83) if scored else NO_METRIC
+        ),
+        "mid_century_agreement": agreement,
+        "mid_century_governing_metric": gm.metric,
+        "mid_century_governing_value": gm.value,
+        "mid_century_governing_likely_range": gm.likely_range,
+    }
 
 
 def ensemble_gcms_summary(

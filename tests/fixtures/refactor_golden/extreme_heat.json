@@ -14,6 +14,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "low",
+    "p5": "low",
+    "p50": "low",
+    "p83": "low",
+    "p95": "low"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "low",
+    "p5": "low",
+    "p50": "low",
+    "p83": "low",
+    "p95": "low"
+   },
+   "mid_century": {
+    "agreement": "robust",
+    "p17": "low",
+    "p5": "low",
+    "p50": "low",
+    "p83": "low",
+    "p95": "low"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": null,
@@ -784,6 +810,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "low",
+    "p5": "low",
+    "p50": "low",
+    "p83": "low",
+    "p95": "medium"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "medium",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "agreement": "likely",
+    "p17": "low",
+    "p5": "low",
+    "p50": "medium",
+    "p83": "medium",
+    "p95": "high"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": [
@@ -2014,6 +2066,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": [
@@ -3244,6 +3322,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "medium",
+    "p83": "medium",
+    "p95": "medium"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": [
@@ -4454,6 +4558,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "medium",
+    "p83": "medium",
+    "p95": "medium"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": [
@@ -5684,6 +5814,32 @@
   },
   "facility_bldg_id": "GOLDEN-001",
   "hazard_id": "extreme_heat",
+  "horizon_scores": {
+   "baseline": {
+    "agreement": "robust",
+    "p17": "low",
+    "p5": "low",
+    "p50": "low",
+    "p83": "low",
+    "p95": "low"
+   },
+   "end_century": {
+    "agreement": "robust",
+    "p17": "high",
+    "p5": "high",
+    "p50": "high",
+    "p83": "high",
+    "p95": "high"
+   },
+   "mid_century": {
+    "agreement": "likely",
+    "p17": "medium",
+    "p5": "medium",
+    "p50": "medium",
+    "p83": "high",
+    "p95": "high"
+   }
+  },
   "indicator_results": [
    {
     "ensemble": [

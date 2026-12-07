@@ -67,7 +67,7 @@ from cal_resilience.hazards._penman_monteith import (
     daily_eto_penman_monteith,
     w_per_m2_to_mj_per_m2_day,
 )
-from cal_resilience.hazards._scoring import score_horizon, simulation_labels
+from cal_resilience.hazards._scoring import HorizonScore, score_horizon, simulation_labels
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -217,6 +217,7 @@ class DroughtHazard(HazardAssessor):
         horizon_scores_p5: dict[str, ScoreLevel] = {}
         horizon_scores_p95: dict[str, ScoreLevel] = {}
         horizon_agreement: dict[str, str] = {}
+        horizon_scored: dict[str, HorizonScore] = {}
 
         overlay_pair: tuple[int, int] = (
             self.config.ensemble.overlay_percentiles.low,
@@ -431,6 +432,7 @@ class DroughtHazard(HazardAssessor):
             horizon_scores_p5[horizon.id] = scored.p5
             horizon_scores_p95[horizon.id] = scored.p95
             horizon_agreement[horizon.id] = scored.agreement
+            horizon_scored[horizon.id] = scored
 
         current_id = horizons[0].id
         service_id = horizons[-1].id
@@ -458,6 +460,7 @@ class DroughtHazard(HazardAssessor):
             service_life_score_p5=horizon_scores_p5[service_id],
             service_life_score_p95=horizon_scores_p95[service_id],
             ensemble_agreement={h.id: horizon_agreement[h.id] for h in horizons},  # type: ignore[arg-type]
+            horizon_scores=horizon_scored,
         )
 
     # ------------------------------------------------------------------ #

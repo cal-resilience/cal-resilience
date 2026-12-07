@@ -35,7 +35,7 @@ from cal_resilience.config import AppConfig, HorizonDefinition
 from cal_resilience.data_sources import get_source
 from cal_resilience.hazards._climate_utils import per_member_indicator
 from cal_resilience.hazards._kernels import wind_per_run
-from cal_resilience.hazards._scoring import score_horizon, simulation_labels
+from cal_resilience.hazards._scoring import HorizonScore, score_horizon, simulation_labels
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
@@ -108,6 +108,7 @@ class HighWindHazard(HazardAssessor):
         horizon_scores_p5: dict[str, ScoreLevel] = {}
         horizon_scores_p95: dict[str, ScoreLevel] = {}
         horizon_agreement: dict[str, str] = {}
+        horizon_scored: dict[str, HorizonScore] = {}
 
         overlay_pair: tuple[int, int] = (
             self.config.ensemble.overlay_percentiles.low,
@@ -175,6 +176,7 @@ class HighWindHazard(HazardAssessor):
             horizon_scores_p5[horizon.id] = scored.p5
             horizon_scores_p95[horizon.id] = scored.p95
             horizon_agreement[horizon.id] = scored.agreement
+            horizon_scored[horizon.id] = scored
 
             log.info(
                 "facility=%s horizon=%s annual_max_wind p50=%.2f m/s score=%s",
@@ -207,6 +209,7 @@ class HighWindHazard(HazardAssessor):
             service_life_score_p5=horizon_scores_p5[service_id],
             service_life_score_p95=horizon_scores_p95[service_id],
             ensemble_agreement={h.id: horizon_agreement[h.id] for h in horizons},  # type: ignore[arg-type]
+            horizon_scores=horizon_scored,
         )
 
     # ------------------------------------------------------------------ #

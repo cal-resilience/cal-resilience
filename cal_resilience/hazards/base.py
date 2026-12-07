@@ -217,6 +217,39 @@ class IndicatorResult:
 
 
 @dataclass(frozen=True)
+class HorizonScore:
+    """One horizon's category at each percentile, and the ensemble agreement.
+
+    ``p50`` is the headline category. The likely-range brackets (``p17`` /
+    ``p83``) and the overlay brackets (``p5`` / ``p95``) are ``None`` where a
+    hazard has none to give (``ensemble_handling.md`` decision 1): a
+    deterministic overlay repeats its one category in ``p17`` / ``p83`` and
+    leaves the overlay empty.
+    """
+
+    p17: ScoreLevel | None
+    p50: ScoreLevel
+    p83: ScoreLevel | None
+    p5: ScoreLevel | None = None
+    p95: ScoreLevel | None = None
+    agreement: str = "na"
+
+
+#: The score a horizon the hazard did not score reads as.
+NOT_SCORED = HorizonScore(p17=None, p50="NA", p83=None)
+
+
+def invariant_horizon_scores(
+    horizons: list[HorizonDefinition], score: ScoreLevel, agreement: str = "robust"
+) -> dict[str, HorizonScore]:
+    """The same category at every horizon: a deterministic, horizon-invariant
+    lookup (a hazard zone, a design ground motion). Carried at mid-century as
+    at 2070-2099, so every horizon of every hazard has a category."""
+    one = HorizonScore(p17=score, p50=score, p83=score, agreement=agreement)
+    return {h.id: one for h in horizons}
+
+
+@dataclass(frozen=True)
 class HazardResult:
     """A hazard's scored, per-facility result across all horizons.
 
@@ -252,6 +285,12 @@ class HazardResult:
         ``docs/methods/ensemble_handling.md`` decision 1.
     ensemble_agreement
         Horizon id -> ``"robust" | "likely" | "contested" | "na"``.
+    horizon_scores
+        Horizon id -> :class:`HorizonScore`, for EVERY horizon assessed
+        (baseline, mid-century, end-century by default). ``current_score`` /
+        ``service_life_score`` and their bracket fields are the first and last
+        of these; the horizons between (mid-century) are read here, through
+        :meth:`score_at`. Empty for a result that scored nothing (NA).
     """
 
     hazard_id: str
@@ -270,6 +309,7 @@ class HazardResult:
     service_life_score_p5: ScoreLevel | None = None
     service_life_score_p95: ScoreLevel | None = None
     ensemble_agreement: dict[str, AgreementFlag] = field(default_factory=dict)
+    horizon_scores: dict[str, HorizonScore] = field(default_factory=dict)
     # Tier 2 / Class 2 columns (LEED v5 columns 5-7), populated from a
     # FacilityDetail when one is available (see docs/architecture/
     # tier_2_schema.md). The generic §2 Sensitivity is derived uniformly by
@@ -314,6 +354,12 @@ class HazardResult:
     def service_life_score_p50(self) -> ScoreLevel:
         """Alias for :attr:`service_life_score`."""
         return self.service_life_score
+
+    def score_at(self, horizon_id: str) -> HorizonScore:
+        """The categories at ``horizon_id``; :data:`NOT_SCORED` when the
+        hazard did not score that horizon (an NA result, or a run that did not
+        ask for it)."""
+        return self.horizon_scores.get(horizon_id, NOT_SCORED)
 
 
 class HazardAssessor(ABC):

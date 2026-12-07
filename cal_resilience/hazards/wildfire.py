@@ -107,8 +107,10 @@ from cal_resilience.hazards._scoring import (
 from cal_resilience.hazards.base import (
     HazardAssessor,
     HazardResult,
+    HorizonScore,
     IndicatorResult,
     ScoreLevel,
+    invariant_horizon_scores,
 )
 from cal_resilience.hazards.registry import register
 from cal_resilience.portfolio.detail import FacilityDetail
@@ -389,6 +391,7 @@ class WildfireHazard(HazardAssessor):
                 service_life_score_p17=static_score,
                 service_life_score_p83=static_score,
                 ensemble_agreement=ensemble_agreement,  # type: ignore[arg-type]
+                horizon_scores=invariant_horizon_scores(horizons, static_score),
             )
 
         # Hybrid: fold the projecting compound ensemble into the static score at
@@ -411,6 +414,18 @@ class WildfireHazard(HazardAssessor):
                 combined(hid, "p17"), combined(hid, "p50"), combined(hid, "p83")
             )
 
+        # Every horizon's combined category; mid-century is read from here.
+        horizon_scores = {
+            hid: HorizonScore(
+                p17=combined(hid, "p17"),
+                p50=combined(hid, "p50"),
+                p83=combined(hid, "p83"),
+                p5=combined(hid, "p5"),
+                p95=combined(hid, "p95"),
+                agreement=ensemble_agreement[hid],
+            )
+            for hid in compound["categories"]
+        }
         current_id = horizons[0].id
         service_id = horizons[-1].id
         return HazardResult(
@@ -430,6 +445,7 @@ class WildfireHazard(HazardAssessor):
             service_life_score_p5=combined(service_id, "p5"),
             service_life_score_p95=combined(service_id, "p95"),
             ensemble_agreement=ensemble_agreement,  # type: ignore[arg-type]
+            horizon_scores=horizon_scores,
         )
 
     # ------------------------------------------------------------------ #

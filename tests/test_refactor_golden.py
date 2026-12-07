@@ -11,7 +11,9 @@ gate (proposal 0012, decision D8).
 The heat file was regenerated once on purpose, for a decided behaviour change:
 cooling degree days moved from the daily maximum to the daily mean
 (``docs/methods/degree_days.md``, "Correction"). The script's docstring says
-what the regenerated file may differ in.
+what the regenerated file may differ in. All four hazard files gained the
+``horizon_scores`` key on 2026-12-04 and are otherwise unchanged (the script's
+docstring again).
 
 On the numeric stack that generated the files (``environment.json``) the
 comparison is strict. On another one -- CI installs the newest libraries on

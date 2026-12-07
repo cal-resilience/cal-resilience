@@ -46,6 +46,13 @@ regenerated file differs from the previous one only in ``cdd_65f`` (values and
 the ``variable`` it records) and in the categories and agreement that
 ``cdd_65f`` had set.
 
+All four hazard files (heat, cold, wind, drought) were regenerated once more,
+on 2026-12-04, when ``HazardResult`` gained ``horizon_scores`` (every horizon's
+categories, mid-century included; ``docs/methods/ensemble_handling.md``,
+"Horizons"). With that one key removed, each regenerated file is identical to
+the one before; the compound fire-weather file records indicators, not a
+``HazardResult``, and did not change.
+
 **The numeric stack.** Float32 results can move by a rounding unit with the
 numpy / xarray / bottleneck versions and the CPU (x86 and ARM evaluate float32
 ``exp`` differently). ``environment.json`` records the stack the golden files
