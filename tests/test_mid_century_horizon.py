@@ -195,7 +195,7 @@ def test_sea_level_rise_scores_mid_century_on_the_2050_value(cfg) -> None:
         latitude=37.77,
         longitude=-122.28,
     )
-    hazard = _build_slr_hazard(cfg, _MockOpc(elevation_ft=4.0))
+    hazard = _build_slr_hazard(cfg, _MockOpc(elevation_ft=7.0))
     result = hazard.assess(coastal, cfg.default_horizon_specs())
     by_2050 = next(
         ir
@@ -206,3 +206,9 @@ def test_sea_level_rise_scores_mid_century_on_the_2050_value(cfg) -> None:
     assert result.score_at("mid_century").p50 == hazard.classify("exposure_at_2050", by_2050.value)
     assert result.score_at("end_century").p50 == result.service_life_score == "high"
     assert result.score_at("baseline").p50 == result.current_score
+    # Low at mid-century although 2100 is exposed: the 2050 value is named as
+    # what set it, not "no metric" because the 2100 value sits above it.
+    assert result.score_at("mid_century").p50 == "low"
+    row = assess_to_leed_row(coastal, [result], thresholds=cfg.thresholds)["sea_level_rise"]
+    assert row["mid_century_governing_metric"] == "exposure_at_2050"
+    assert row["mid_century_governing_value"] == "not_exposed"
