@@ -237,8 +237,8 @@ def load_dgs_spi_portfolio(
     agency
         Case-insensitive substring filter on the SPI ``Agency`` field.
         e.g. ``"PARKS"`` returns Department of Parks & Recreation
-        structures; ``"JUDICIAL COUNCIL"`` returns the judicial-branch
-        subset. ``None`` returns every structure. **Mutually exclusive with
+        structures; ``"HIGHWAY PATROL"`` returns the California Highway
+        Patrol subset. ``None`` returns every structure. **Mutually exclusive with
         ``agency_or_group``** — pass at most one.
     agency_or_group
         Banner-aware variant of ``agency``. The string is first looked

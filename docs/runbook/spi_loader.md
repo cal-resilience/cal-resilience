@@ -16,9 +16,8 @@ public FeatureServer. As of 2026-04-28 the live snapshot has:
 * `Yr_Built` populated 67% of structures (range 52-2026, median 1980)
 * `Qty_of_Unit` (always SQUARE FEET) populated 100%
 * Lat/lon and address populated 100%
-* `JUDICIAL COUNCIL OF CALIFORNIA` agency: 118 structures (see
-  `notebooks/17_dgs_spi_reconnaissance.ipynb` for the SPI agency
-  cross-reference)
+* `notebooks/17_dgs_spi_reconnaissance.ipynb` has the SPI agency
+  cross-reference
 
 ## Quickstart
 
@@ -37,8 +36,8 @@ print(f"Parks & Rec: {len(parks)} structures")
 sac = load_dgs_spi_portfolio(county="sacramento")
 
 # Combined filter
-judicial_la = load_dgs_spi_portfolio(
-    agency="JUDICIAL COUNCIL", county="LOS ANGELES",
+chp_la = load_dgs_spi_portfolio(
+    agency="HIGHWAY PATROL", county="LOS ANGELES",
 )
 ```
 

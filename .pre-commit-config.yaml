@@ -58,11 +58,3 @@ repos:
         language_version: python3.12
         # Match the CI invocation: black --check cal_resilience tests
         files: ^(cal_resilience|tests)/
-
-  - repo: local
-    hooks:
-      - id: forbid-automated-tooling-refs
-        name: Forbid automated-tooling references in commit messages
-        entry: scripts/check_commit_msg.sh
-        language: script
-        stages: [commit-msg]

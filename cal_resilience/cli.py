@@ -288,7 +288,7 @@ def _print_no_scope_prompt() -> None:
     typer.echo('  --agency "CDCR"     (25+ institutions, ~40 minutes)')
     typer.echo('  --agency "CSU"      (23 campuses, ~2 hours)')
     typer.echo('  --agency "UC"       (~71 cells, ~2 hours)')
-    typer.echo('  --agency "JUDICIAL COUNCIL OF CALIFORNIA"  (~118 facilities, ~2.3 hours)')
+    typer.echo('  --agency "HIGHWAY PATROL"  (~183 facilities, ~2.5 hours)')
     typer.echo("  --portfolio spi --agency <NAME>  (explicit form)")
     typer.echo(
         "  --portfolio /path/to/portfolio.csv  (your own locations file: csv/geojson/xlsx/parquet)"
