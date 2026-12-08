@@ -315,7 +315,8 @@ what they change for a user. The entries after them predate dev#176.
   statewide-run-017, the first with a correct drought column (run 020 memo);
   statewide-run-018, the first with building-scale wildfire exposure and pinned
   input layers (run 022 memo); statewide-run-019, the first with the six
-  corrections of 2026-12-03 above (run 023 memo). Private
+  corrections of 2026-12-03 above (run 023 memo); statewide-run-020, the first
+  with the mid-century horizon (run 024 memo). Private
   GitHub releases `statewide-run-011`, `statewide-run-014` and
   `statewide-run-015`.
 - **Tract-surface geography (dev#377; proposal 0012).** 2020 census tracts and

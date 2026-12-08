@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft (2026-10-05) |
 | Date | 2026-10-05 |
-| Target release | After M2 (public source release) and the current statewide run's dataset DOI (statewide-run-019) |
+| Target release | After M2 (public source release) and the current statewide run's dataset DOI (statewide-run-020) |
 | Target effort | 3-5 contributor-weeks, plus a three-week DGS notice period |
 | Prerequisites | the current statewide run published with a Zenodo DOI (proposal 0010 Phase 3); **notice to DGS (gate, below)** |
 | Author | cal-resilience contributors |
