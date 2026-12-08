@@ -140,7 +140,7 @@ waited on the drought work in **M1**: the drought column had to rank correctly b
 the framework went public, so the first published statewide assessment carries a
 working drought index rather than a saturated one. That work is done
 (since statewide-run-017). M2 publishes the code, the methods and county-level aggregates of
-the current statewide run, statewide-run-019; the per-building results follow three weeks after notice to the SPI
+the current statewide run, statewide-run-020; the per-building results follow three weeks after notice to the SPI
 publisher (proposal 0011). Remaining milestones are prioritized by
 value to the core product and by what unblocks external accountability. Versions are
 used loosely; the package is v0.1.0 and the source release coincides with M2.
@@ -166,8 +166,11 @@ precipitation entered SPEI 86,400× too small. Fixed in dev#384; re-swept on cor
 values ([run 019](prototype_runs/019_drought_resweep.md)): **cutoff −1.5, bands
 0.13 / 0.27**, Hargreaves still primary on ensemble grounds (15 GCMs against
 Penman-Monteith's 8–9). Ensemble weighting (dev#355) and the coordinate check (dev#353)
-are fixed. **statewide-run-019 is the current statewide run**
-([run 023 memo](prototype_runs/023_statewide_run_019.md)). It keeps run-018's
+are fixed. **statewide-run-020 is the current statewide run**
+([run 024 memo](prototype_runs/024_statewide_run_020.md)). It adds the mid-century
+horizon (2031–2060) to statewide-run-019
+([run 023 memo](prototype_runs/023_statewide_run_019.md)), whose results it repeats
+unchanged. Run-019 keeps run-018's
 building-scale (0–500 m) wildfire exposure and pinned input layers
 ([run 022 memo](prototype_runs/022_statewide_run_018.md)) and corrects six method defects
 found before the public release: cooling degree days on the daily mean, Hargreaves PET on
@@ -183,7 +186,7 @@ flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** 
 ### M2 — Public source release
 
 Flip the repository to public and cut the v0.1.0 source release, with a release of
-**county-level aggregates** of statewide-run-019: counts of buildings per category, by
+**county-level aggregates** of statewide-run-020: counts of buildings per category, by
 county and hazard, and no per-building rows. Repository hygiene is complete (secret
 scan clean across history, no private working-dir references, SECURITY.md +
 CITATION.cff present, stale branches removed). On the same day, notice goes to the SPI

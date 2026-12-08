@@ -9,6 +9,9 @@
 **Wall clock:** 37 minutes (22:42:05 to 23:19:05 UTC)
 **Outputs:** `statewide_results_20261204_231839.tar.gz` (226 MB), 289,135 summary rows and 594,085 hazard-metric rows; log `statewide_run019_20261204T224205Z_7552d0a.log`
 
+> **Superseded by statewide-run-020** ([run 024 memo](024_statewide_run_020.md)), which repeats
+> these results unchanged and adds the mid-century horizon (2031–2060).
+
 This run **supersedes statewide-run-018** as the statewide artifact. A review of the methods
 against the code before the public release found six defects that change results. Run-019 is the
 first statewide run with all six corrected:
