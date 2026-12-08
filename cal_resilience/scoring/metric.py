@@ -181,6 +181,10 @@ def _top(
     for ir in result.indicator_results:
         if ir.horizon_id != horizon or not _scored(ir):
             continue
+        # Sea-level rise carries every evaluation year at every horizon; at
+        # mid-century only the 2050 value sets the category (sea_level_rise.md).
+        if horizon_id and ir.source_metadata.get("applicable_for_horizon") is False:
+            continue
         cat = _category(ir, result.hazard_id, thresholds)
         if cat is None:
             continue
