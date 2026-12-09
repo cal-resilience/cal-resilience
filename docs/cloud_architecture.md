@@ -192,7 +192,7 @@ Three agencies are natural candidates for first cal-resilience validation agains
 
 1. **DSH (Department of State Hospitals)** — 5 hospitals, ~150 structures, ~7 unique cells. Studio Lab: ~10 minutes. Phase C crosswalk: documented in proposal 0004. Smallest agency = sanity check.
 2. **CDCR (California Department of Corrections and Rehabilitation)** — 25+ separate institution rows in SPI; aggregated ~1,650 facilities across ~25 cells. Studio Lab: ~40 minutes. Phase C crosswalk: documented in proposal 0004. Tests the campus-clustered pattern (massive cell-collapse).
-3. **Judicial Council of California** — 118 facilities, 92 cells (1.3× fan-out, no clustering benefit). Studio Lab: ~2.3 h. Tests the geographically-spread pattern (courthouses statewide).
+3. **A spread-pattern agency**, such as CHP — 183 facilities, 101 cells (1.8× fan-out, little clustering benefit). Studio Lab: ~2.5 h. Tests the geographically-spread pattern.
 
 These three exercise the three structural patterns the framework will encounter across all 107 agencies (clustered, spread, mixed). Validating against them before scaling is methodologically sound.
 

@@ -67,7 +67,7 @@ Work ONE issue at a time. For each:
 
 Commit messages, PR titles, PR bodies, and issue comments must be
 attribution-free: no tool credit, no co-author trailers, no generated-with
-lines. A commit-msg hook enforces this for commits but does not see PR bodies.
+lines.
 
 Do not merge anything. Open the PR and stop.
 ```

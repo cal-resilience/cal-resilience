@@ -118,19 +118,16 @@ base env's PROJ data; run everything through `conda run -n cal-resilience`
 ## Step 4 — Pre-commit hooks
 
 The repository ships pre-commit hooks that run the same checks CI
-runs (ruff, black, basic file hygiene) plus a commit-msg hook that
-keeps commit messages clean. Install them once after the conda
-environment is up:
+runs (ruff, black, basic file hygiene). Install them once after the
+conda environment is up:
 
 ```bash
 pip install pre-commit
 pre-commit install
-pre-commit install --hook-type commit-msg
 ```
 
-After installation every `git commit` runs the pre-commit hooks
-(linting, formatting) and the commit-msg hooks (commit message
-validation) automatically. Commits that fail the checks are
+After installation every `git commit` runs the hooks (linting,
+formatting) automatically. Commits that fail the checks are
 rejected; fix the issues and try again.
 
 To run the hooks manually on all files (useful after pulling

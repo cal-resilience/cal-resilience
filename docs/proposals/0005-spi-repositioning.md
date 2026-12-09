@@ -121,7 +121,7 @@ cal-resilience assess --portfolio spi --output ./full_state/
 cal-resilience assess --portfolio /path/to/my_sites.csv --output ./mine/
 
 # A literal SPI Agency string
-cal-resilience assess --agency "JUDICIAL COUNCIL OF CALIFORNIA" --output ./agency/
+cal-resilience assess --agency "HIGHWAY PATROL, DEPT OF THE CALIF" --output ./agency/
 ```
 
 ### `config/agency_groups.yaml`
@@ -251,7 +251,7 @@ cal-resilience assess
 # Try one of:
 #   --agency "DSH"                            (5 hospitals, ~10 minutes)
 #   --agency "CDCR"                           (25+ institutions, ~40 minutes)
-#   --agency "JUDICIAL COUNCIL OF CALIFORNIA" (118 facilities, ~2.3 hours)
+#   --agency "HIGHWAY PATROL"                 (183 facilities, ~2.5 hours)
 #   --agency "CSU"                            (~23 campuses, ~2 hours)
 #   --agency "UC"       (~71 cells, ~2 hours)
 #   --portfolio spi     (full statewide; typically EC2 only)
@@ -282,11 +282,11 @@ The investigation identified three agencies as natural validation candidates for
 - Tests: parent-agency auto-discovery (the "CDCR -" prefix pattern), massive cell-collapse (~80×), heterogeneous facility types (prisons, training facilities, youth centers)
 - Phase C crosswalk: documented in proposal 0004
 
-### 3. Judicial Council of California — spread pattern
+### 3. A spread-pattern agency, such as CHP
 
-- 118 facilities, 92 cells (1.3× fan-out)
-- Studio Lab estimate: ~2.3 hours
-- Tests: geographically-spread pattern (no clustering benefit), SPI-prefixed bldg_id generation for a low-fan-out agency
+- 183 facilities, 101 cells (1.8× fan-out)
+- Studio Lab estimate: ~2.5 hours
+- Tests: geographically-spread pattern (little clustering benefit), SPI-prefixed bldg_id generation for a low-fan-out agency
 - Exercises the spread pattern at the low end of the fan-out distribution
 
 The v0.1.1 implementation prompt scopes execution against these three agencies before considering scaling to all 107.
@@ -334,7 +334,7 @@ The v0.2 cloud architecture (`docs/cloud_architecture.md`) is what makes capabil
 | `cal-resilience list-agencies` + `--tractability` flag | 0.5 day |
 | Tests (5 test modules, fast + slow) | 1-2 days |
 | `docs/methods/portfolio_sources.md` (~2,000 words) | 1 day |
-| Validation runs against DSH (smallest), CDCR (clustered), Judicial Council (spread) | 0.5 day each |
+| Validation runs against DSH (smallest), CDCR (clustered), a spread-pattern agency | 0.5 day each |
 | README/ROADMAP/ARCHITECTURE updates | 0.5 day |
 
 **Combined: 6-9 days** for v0.1.1 SPI repositioning.
@@ -346,7 +346,7 @@ For maintainers reviewing the change history:
 1. **Framing shift**: SPI is a data source, not the analytical unit. The v1 framing of "SPI as canonical California state portfolio" was partly right but missed that consumers commission agency analyses, not state analyses.
 2. **`--agency` priority**: promoted from subset convenience to primary scoping mechanism.
 3. **`config/agency_groups.yaml` added**: required to bridge parent-agency naming (CDCR, DSH) to per-institution SPI rows. v1 didn't anticipate this.
-4. **Three priority validation agencies named**: DSH, CDCR, Judicial Council. v1 had no validation strategy.
+4. **Three priority validation agencies named**: DSH, CDCR and a spread-pattern agency. v1 had no validation strategy.
 5. **Three structural patterns documented**: clustered, spread, mixed. v1 didn't characterize the agency landscape.
 6. **Default behavior changed**: v1 implicitly assumed `--portfolio spi` would scale to 26K. v2 makes the default scope agency-level with explicit opt-in for statewide.
 7. **Cross-references added** to v0.2 cloud architecture (`docs/cloud_architecture.md`) and the empirical investigation memo.

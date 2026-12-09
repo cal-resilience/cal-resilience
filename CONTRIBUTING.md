@@ -38,7 +38,6 @@ pip install -e ".[dev]"
 
 # 3. Install pre-commit hooks (one-time per clone)
 pre-commit install
-pre-commit install --hook-type commit-msg
 
 # 4. Verify the suite passes (use the environment interpreter — see note below)
 pytest -m "not slow"
@@ -155,16 +154,6 @@ running the geocoder, the Cal-Adapt prefetch).
 * **Regression fixtures**: when a hazard's scoring logic is
   finalised, dump output for a fixed mini-portfolio into
   `tests/fixtures/` and assert byte-equality on future runs.
-
-## Commit message hygiene
-
-The repo runs a local `commit-msg` hook (`scripts/check_commit_msg.sh`,
-wired in via `.pre-commit-config.yaml`) that rejects messages
-referencing automated coding assistants. The aim is to keep the
-commit history reading as human-authored work; any maintainer or
-contributor can disable the hook in their local clone with
-`git config core.hooksPath /dev/null` if they prefer, but
-upstream commits land through this filter.
 
 ## PR review expectations
 
