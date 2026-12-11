@@ -1,5 +1,11 @@
 # Contributors
 
+## Maintainer
+
+Cal Resilience project: calresilience@gmail.com
+
+## Contributors
+
 People who have contributed to Cal Resilience beyond commits to this repository.
 Each entry is listed with the contributor's agreement.
 
