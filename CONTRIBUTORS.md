@@ -15,8 +15,7 @@ Each entry is listed with the contributor's agreement.
 - **Andrew Saah**, Yale University
   ([GitHub](https://github.com/asdsaah), [ORCID](https://orcid.org/0009-0001-7896-1173)).
   Data QA, prototyping, user acceptance testing (UAT) and visualization prototyping.
-- **Dan Bordenave**, independent contributor
-  ([GitHub](https://github.com/DantheLad)).
+- **Dan Bordenave**, independent contributor.
   Data QA, prototyping, user acceptance testing (UAT) and visualization prototyping.
 
 Affiliations identify contributors; they do not imply endorsement by their institutions.
