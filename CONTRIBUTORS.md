@@ -1,7 +1,7 @@
 # Contributors
 
 People who have contributed to Cal Resilience beyond commits to this repository.
-Each entry is listed with the contributor's agreement and in their own wording.
+Each entry is listed with the contributor's agreement.
 
 - **Gabriel Baruzzi**, University of San Francisco
   ([ORCID](https://orcid.org/0009-0006-2266-5064)).
