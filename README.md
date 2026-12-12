@@ -13,8 +13,26 @@ State Property Inventory (SPI) — California's ~26,000-structure state inventor
 to exercise every code path and varied enough to surface methodology gaps. The
 architecture is portfolio-agnostic: any schema-matching input works.
 
-Built for pro-bono research collaboration between the University of San Francisco
-Geospatial Lab (undergraduate) and Yale (postgraduate) teams.
+Results are a portfolio-scale screening (Arup Risk Class 1): useful for triage and for
+comparing buildings, **not** a substitute for a site-specific assessment before a
+capital decision. See [Data sources, models, and caveats](#data-sources-models-and-caveats).
+
+Student and independent contributors are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Statewide results
+
+The current statewide assessment is **run 020** (2026-12-08): 26,285 California
+state-owned buildings from the State Property Inventory, 11 hazards, SSP3-7.0, three
+horizons (1961–1990, 2031–2060, 2070–2099). Each category names the indicator that set
+it, with its value and likely range. "High" does not mean the same thing across
+hazards, and there is no combined score.
+
+- **Aggregated counts** by hazard, horizon, county and building type:
+  the [`statewide-run-020-aggregates`](https://github.com/cal-resilience/cal-resilience/releases/tag/statewide-run-020-aggregates)
+  release. Per-building results will follow in a later release.
+- **How the run was made and what changed:** run memo
+  [`docs/prototype_runs/024_statewide_run_020.md`](docs/prototype_runs/024_statewide_run_020.md).
+- **Methods:** [`docs/methods/`](docs/methods/README.md).
 
 ## Why this exists
 
@@ -22,8 +40,8 @@ California's CDCR (2023) and DSH (2024–25) Sustainability Roadmaps established
 reporting pattern executive-branch audiences now recognise: 1961–1990 baselines
 compared against 2031–2060 and 2070–2099 projections for temperature, precipitation,
 heat-days, sea-level rise, wildfire hazard severity, and hectares burned. Most
-California building portfolios — judicial, educational, healthcare, university
-housing, commercial office — have no equivalent public assessment. This framework
+California building portfolios — educational, healthcare, university housing,
+commercial office — have no equivalent public assessment. This framework
 fills that gap while staying modular enough to feed a LEED v5 Climate Resilience
 Assessment for any individual facility.
 
@@ -52,8 +70,8 @@ Excel / Parquet) through `--portfolio`, with no code changes.
   Class 1 ("Basic Risk Screening") — appropriate for portfolio-wide triage. Class 2/3
   require site-specific engineering studies.
 - **Reproducibility first.** Every cell in the output workbook traces back to a
-  specific data source, model, scenario, and time window. Results can be regenerated
-  byte-for-byte from the same inputs.
+  specific data source, model, scenario, and time window. Each statewide run records
+  the code commit it ran on and the versioned input layers it used.
 
 ## Hazards covered
 
@@ -130,48 +148,25 @@ Raw GCMs at ~100 km cannot resolve California's coastal range, Sierra crest, or 
 
 ### Why California is uniquely well-served
 
-LOCA2-Hybrid is, candidly, the best regional climate projection dataset in the United States and arguably in the world. It exists because California has institutionalized climate science: **EO S-3-05 (2005)**, **AB 32 (2006)**, **AB 2800 (2016)**, and **SB 1320 (2020)** built a recurring State Climate Change Assessment funded by CEC EPIC and CNRA. Three University of California groups produce the underlying science: **Scripps (Pierce, Cayan, Kalansky)** for LOCA2 statistical downscaling, **UCLA (Alex Hall group)** for the **WUS-D3** WRF dynamical runs at 3 km that supply LOCA2-Hybrid's analog library, and **UCSD CW3E (Ralph)** for atmospheric-river science. Cal-Adapt's **Analytics Engine** (Eagle Rock Analytics, with UC Berkeley GIF) hosts the data in **Pangeo-style Zarr stores on AWS**, accessed via the `climakitae` Python library and `xarray.open_zarr` from S3 — which is exactly the access pattern cal-resilience uses.
+LOCA2-Hybrid is one of the most detailed state-scale climate projection datasets available. It exists because California has institutionalized climate science: **EO S-3-05 (2005)**, **AB 32 (2006)**, **AB 2800 (2016)**, and **SB 1320 (2020)** built a recurring State Climate Change Assessment funded by CEC EPIC and CNRA. Three University of California groups produce the underlying science: **Scripps (Pierce, Cayan, Kalansky)** for LOCA2 statistical downscaling, **UCLA (Alex Hall group)** for the **WUS-D3** WRF dynamical runs at 3 km that supply LOCA2-Hybrid's analog library, and **UCSD CW3E (Ralph)** for atmospheric-river science. Cal-Adapt's **Analytics Engine** (Eagle Rock Analytics, with UC Berkeley GIF) hosts the data in **Pangeo-style Zarr stores on AWS**, accessed via the `climakitae` Python library and `xarray.open_zarr` from S3 — which is exactly the access pattern cal-resilience uses.
 
-### Why you can trust the data
+### The work behind the data
 
-Trust scales with the institutional stack behind it. Each CMIP6 GCM realization costs **1–10 million CPU-hours** on national supercomputers (NCAR Derecho, DOE Perlmutter, ECMWF Atos, JAMSTEC Earth Simulator). The CMIP6 archive (~20–40 PB) is federated across ~25 ESGF data nodes. WUS-D3 consumed on the order of **10⁷ core-hours**. The statistical bias-correction methods have been peer-reviewed across two decades in *J. Climate*, *J. Hydrometeorology*, *Climate Dynamics*, *Geosci. Model Dev.*, and *Scientific Data*. LOCA was the workhorse of the **U.S. Fourth National Climate Assessment (2018)**; LOCA2 is the workhorse of **NCA5 (2023)**. LOCA2-Hybrid is the workhorse of California's 5th Assessment.
+Each CMIP6 GCM realization costs **1–10 million CPU-hours** on national supercomputers (NCAR Derecho, DOE Perlmutter, ECMWF Atos, JAMSTEC Earth Simulator). The CMIP6 archive (~20–40 PB) is federated across ~25 ESGF data nodes. WUS-D3 consumed on the order of **10⁷ core-hours**. The statistical bias-correction methods have been peer-reviewed across two decades in *J. Climate*, *J. Hydrometeorology*, *Climate Dynamics*, *Geosci. Model Dev.*, and *Scientific Data*. LOCA was the workhorse of the **U.S. Fourth National Climate Assessment (2018)**; LOCA2 is the workhorse of **NCA5 (2023)**. LOCA2-Hybrid is the workhorse of California's 5th Assessment.
 
-**This data is what high-quality climate intelligence looks like in 2026.** It is not perfect — known limitations include snowpack physics in transition-elevation zones, marine-layer fog representation, and the irreducible "hot model" uncertainty in CMIP6's high-ECS members (CanESM5, UKESM1, CESM2). See [`docs/CLIMATE_SCIENCE.md`](docs/CLIMATE_SCIENCE.md) for a methodological overview and [`docs/CLIMATE_SCIENCE_DEEP.md`](docs/CLIMATE_SCIENCE_DEEP.md) for a peer-review-quality treatment.
+Known limitations include snowpack physics in transition-elevation zones, marine-layer fog representation, and the irreducible "hot model" uncertainty in CMIP6's high-ECS members (CanESM5, UKESM1, CESM2). See [`docs/CLIMATE_SCIENCE.md`](docs/CLIMATE_SCIENCE.md) for a methodological overview and [`docs/CLIMATE_SCIENCE_DEEP.md`](docs/CLIMATE_SCIENCE_DEEP.md) for a peer-review-quality treatment.
 
 ## Current state and trajectory
 
-cal-resilience is at v0.1.0 release state with active development toward v0.1.x
-patches and v0.2 cloud-native foundation. Current methodology and forward-looking
-work are documented in:
+Published so far: the statewide run 020 aggregates, the California Future Weather
+Library (`weather-library-v0.1.2`) and the projected reference-ETo library
+(`eto-library-v0.2.0`); see [Releases](https://github.com/cal-resilience/cal-resilience/releases).
+Planned work is in:
 
-- **[ROADMAP.md](docs/ROADMAP.md)** — release sequencing v0.1.0 → v0.4+ with
-  concrete deliverables per release.
-- **[Cloud architecture](docs/cloud_architecture.md)** — v0.2 dual-path trajectory.
-  SageMaker Studio Lab (free, no AWS account, 4-hour CPU sessions, 16 GB RAM,
-  15 GB persistent storage) is the primary path for ~99 % of California state
-  agencies. EC2 us-west-2 (~\$5-15 per rebuild on m6i.4xlarge) is reserved for
-  full-state rebuilds and Caltrans (the one agency at 482 cells / ~12 h that
-  exceeds Studio Lab's 8-hour daily limit).
-- **[Methodology proposals](docs/proposals/)**:
-  - **0003 v2** — California Future Weather Library (v0.1.x Capability B, ~200-220
-    EPWs covering 64 California cities × 3 horizons × SSP3-7.0 + methodology bridges)
-    + Capability A polygon-aware site screening (v0.4)
-  - **0004** — Phase C publication plan (external accountability framework)
-  - **0005 v2** — SPI portfolio repositioning (DGS State Property Inventory becomes
-    primary; agency is the natural analytical unit per the 107-agency / 26 152-facility
-    investigation)
-  - **0006** — SPI portfolio extensions (v0.2+ capabilities)
-  - **0007** — Water supply attribution (v0.3 parallel hazard built on Cal-Adapt
-    Noah-MP/VIC hybrid + SWRCB SABL service-area boundaries)
-
-Active v0.1.x development sequence:
-
-- **v0.1.1** — SPI repositioning per proposal 0005 v2 with `--agency` as primary
-  scoping mechanism
-- **v0.1.2** — California Future Weather Library generation per proposal 0003 v2
-  (module rename `weather_files` → `weather_library` landed 2026-05-22)
-- **v0.1.5** — Site selection prototype (point-based site screening for candidate
-  ranking; precursor to v0.4 Capability A)
+- **[ROADMAP.md](docs/ROADMAP.md)** — release sequencing and deliverables.
+- **[Cloud architecture](docs/cloud_architecture.md)** — Studio Lab and EC2 paths.
+- **[Methodology proposals](docs/proposals/)** — numbered proposals, each with its
+  open questions.
 
 Contributors interested in cal-resilience methodology should start with
 [`docs/ROADMAP.md`](docs/ROADMAP.md). Contributors planning cloud setup should

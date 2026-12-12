@@ -9,17 +9,15 @@ via `--portfolio <path>` (CSV / GeoJSON / XLSX / Parquet). Pull
 requests that broaden coverage, refine methodology, or add hazards
 are welcome.
 
-This guide is aimed at student collaborators from the University
-of San Francisco Geospatial Lab (undergraduate) and Yale
-(postgraduate), plus anyone else who wants to pick up a hazard
-stub or a methodology research issue. Two companion docs cover
+This guide is for anyone who wants to pick up a hazard stub or a
+methodology research issue, including student contributors.
+Contributors are credited in [`CONTRIBUTORS.md`](CONTRIBUTORS.md). Two companion docs cover
 specifics in more depth:
 
 * [`SETUP.md`](SETUP.md) — full development environment setup
   (conda, pre-commit, external data, geocoding, prefetch).
 * [`docs/methods/contributor_research_workflow.md`](docs/methods/contributor_research_workflow.md)
-  — the issue-driven methodology research workflow used by the
-  USF + Yale collaboration.
+  — the issue-driven methodology research workflow.
 
 By participating, you agree to abide by the
 [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
@@ -69,8 +67,8 @@ running the geocoder, the Cal-Adapt prefetch).
 * **Methodology research.** Six bounded research issues are live
   with the `methods-review` label. Each issue's template
   documents the exact deliverable, the maintainer's downstream
-  action, and a level (`level-ugrad` / `level-grad`) so each side
-  of the USF + Yale collaboration can pick fitting work. See
+  action, and a level (`level-ugrad` / `level-grad`) so
+  undergraduate and graduate contributors can pick fitting work. See
   [`docs/methods/contributor_research_workflow.md`](docs/methods/contributor_research_workflow.md)
   for the full lifecycle.
 * **Bug reports + feature requests.** GitHub Issues for either.
