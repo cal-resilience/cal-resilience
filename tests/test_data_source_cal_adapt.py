@@ -304,7 +304,7 @@ class TestFetchBackendSelection:
             got = src.fetch_point(
                 variable="tasmax",
                 lat=37.7793,
-                lon=-122.4193,
+                lon=-122.42,
                 scenario="historical",
                 start_year=1990,
                 end_year=1990,
@@ -329,7 +329,7 @@ class TestFetchBackendSelection:
             src.fetch_point(
                 variable="tasmax",
                 lat=37.7793,
-                lon=-122.4193,
+                lon=-122.42,
                 scenario="historical",
                 start_year=1990,
                 end_year=1990,
@@ -344,7 +344,7 @@ class TestFetchBackendSelection:
             src.fetch_point(
                 variable="tasmax",
                 lat=37.7793,
-                lon=-122.4193,
+                lon=-122.42,
                 scenario="historical",
                 start_year=1990,
                 end_year=1990,
@@ -432,7 +432,7 @@ def test_backend_parity_for_one_cell_one_year() -> None:
         a = src_a.fetch_point(
             variable="tasmax",
             lat=37.7793,
-            lon=-122.4193,
+            lon=-122.42,
             scenario="historical",
             start_year=1990,
             end_year=1990,
@@ -440,7 +440,7 @@ def test_backend_parity_for_one_cell_one_year() -> None:
         d = src_d.fetch_point(
             variable="tasmax",
             lat=37.7793,
-            lon=-122.4193,
+            lon=-122.42,
             scenario="historical",
             start_year=1990,
             end_year=1990,

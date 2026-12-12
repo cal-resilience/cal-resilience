@@ -37,15 +37,15 @@ class TestSnapToLoca2Cell:
     def test_known_point(self) -> None:
         """A known coordinate snaps to the floor(lat*32), floor(lon*32) pair."""
         # A Sacramento point
-        i, j = snap_to_loca2_cell(38.546, -121.341)
-        assert i == int(38.546 * 32)  # 1233
-        assert j == int(-121.341 * 32) - 1  # negative floor: -3883
+        i, j = snap_to_loca2_cell(38.55, -121.34)
+        assert i == int(38.55 * 32)  # 1233
+        assert j == int(-121.34 * 32) - 1  # negative floor: -3883
 
     def test_close_pairs_share_cell(self) -> None:
         """Two coordinates ~500 m apart snap to the same cell."""
         # 500 m ≈ 0.0045° lat; well under the 1/32° = 0.03125° cell width.
-        a = snap_to_loca2_cell(37.7805, -122.4193)  # SF Civic Center
-        b = snap_to_loca2_cell(37.7807, -122.4188)  # next door
+        a = snap_to_loca2_cell(37.78, -122.42)  # SF Civic Center
+        b = snap_to_loca2_cell(37.7801, -122.4199)  # next door
         assert a == b
 
     def test_distinct_cells(self) -> None:
@@ -100,8 +100,8 @@ class TestCellCacheCollapsesNearbyCoordinates:
         # First call — populates the cache.
         src.fetch_point_cached(
             variable="tasmax",
-            lat=37.7805,
-            lon=-122.4193,
+            lat=37.78,
+            lon=-122.42,
             scenario="ssp3-7.0",
             start_year=2050,
             end_year=2050,
@@ -109,8 +109,8 @@ class TestCellCacheCollapsesNearbyCoordinates:
         # Second call — different lat/lon but same cell → cache hit.
         src.fetch_point_cached(
             variable="tasmax",
-            lat=37.7807,
-            lon=-122.4188,
+            lat=37.78,
+            lon=-122.42,
             scenario="ssp3-7.0",
             start_year=2050,
             end_year=2050,

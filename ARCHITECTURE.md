@@ -535,8 +535,8 @@ scope position. *What to do:* point reviewers at
 answer at Class 1.
 
 **Geocoding ambiguity.** Nominatim returns a single point for addresses
-shared by multiple buildings. A complex with a courthouse plus a
-jail plus parking at one address inherits a single set of coordinates.
+shared by multiple buildings. A complex with an office building plus a
+warehouse plus parking at one address inherits a single set of coordinates.
 *Most affected:* contributors working on site-specific hazards.
 *What to do:* swap Nominatim for a commercial geocoder
 or a rooftop-centroid dataset; the `Geocoder` protocol is ready.

@@ -626,7 +626,7 @@ def test_acquire_calfire_fhsz_real_network(tmp_path: Path, monkeypatch: pytest.M
 
     src = CalFireFhszSource()
     # A Sacramento point — should resolve to one of the four classes.
-    cls = src.classify(38.546, -121.341)
+    cls = src.classify(38.55, -121.34)
     assert cls in {"non_classified", "moderate", "high", "very_high"}
 
 

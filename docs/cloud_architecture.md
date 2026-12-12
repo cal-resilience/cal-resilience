@@ -11,7 +11,7 @@
 
 ## Summary
 
-The active D-prefetch including drought data is wall-clock estimated at **~18 days** with 8 parallel S3 workers on a fast residential fiber connection (Ethernet) for a 423-facility reference portfolio. Extrapolated to SPI's 26K facilities, the local-fiber prefetch becomes infeasible at any portfolio scale beyond a few hundred facilities.
+The active D-prefetch including drought data is wall-clock estimated at **~18 days** with 8 parallel S3 workers on a fast residential fiber connection (Ethernet) for the early prototype portfolio (a few hundred facilities). Extrapolated to SPI's 26K facilities, the local-fiber prefetch becomes infeasible at any portfolio scale beyond a few hundred facilities.
 
 The empirical investigation materially clarifies the v0.2 architecture trajectory. Three findings reshape what was previously framed as "urgent EC2 work":
 
@@ -40,12 +40,12 @@ Cal-resilience v0.1.0 runs as a Python package on a single machine. Cache requir
 
 | Portfolio | Cache size | Prefetch wall-clock (current) |
 |---|---|---|
-| Reference portfolio 423 (current) | ~7-15 GB | 18 days @ 8 workers fiber |
+| Early prototype portfolio (a few hundred) | ~7-15 GB | 18 days @ 8 workers fiber |
 | Single SPI agency (median, ~50-100 cells) | ~0.5-1 GB | ~30-60 hours @ 8 workers fiber |
 | SPI 26K (full state) | ~100-200 GB | infeasible at residential fiber |
 | LA County 56 (Phase C pilot) | ~1-2 GB | ~2-3 days |
 
-The 18-day 423-facility timeline is the canary: it's already operationally annoying for a single rebuild, and any methodology change requiring fresh prefetch becomes prohibitive. Anything larger is impossible at residential fiber.
+The 18-day prototype-portfolio timeline is the canary: it's already operationally annoying for a single rebuild, and any methodology change requiring fresh prefetch becomes prohibitive. Anything larger is impossible at residential fiber.
 
 ### Why local doesn't scale
 
@@ -218,7 +218,7 @@ For a maintainer running occasional methodology-consolidation rebuilds (e.g., 1-
 
 ### Implicit opportunity cost (current local fiber)
 
-Current 18-day 423-facility prefetch wall-clock × ~8 hours/day attention × ~$50/hr opportunity cost ≈ $7,200 implicit per rebuild. Even at full on-demand EC2 pricing, cloud is 3-4 orders of magnitude cheaper than the current implicit cost.
+Current 18-day prototype-portfolio prefetch wall-clock × ~8 hours/day attention × ~$50/hr opportunity cost ≈ $7,200 implicit per rebuild. Even at full on-demand EC2 pricing, cloud is 3-4 orders of magnitude cheaper than the current implicit cost.
 
 ### Free tier viability (verified not viable)
 
@@ -299,7 +299,7 @@ This is fundamentally different from v0.1.x-v0.3 because cal-resilience contribu
 - Legal review: terms of service, privacy policy, data handling agreements
 - Compliance: SOC2 or equivalent if institutional users require
 
-These cannot be met by an academic project without explicit sponsorship. A university, state agency, or other institutional sponsor backing an operational team would make this feasible. Without sponsorship, v0.4+ should not happen — operational debt would crater the rest of cal-resilience.
+These cannot be met by a volunteer open-source project without explicit sponsorship. A university, state agency, or other institutional sponsor backing an operational team would make this feasible. Without sponsorship, v0.4+ should not happen — operational debt would crater the rest of cal-resilience.
 
 ### Why Studio Lab partially obviates v0.4+
 
@@ -336,7 +336,7 @@ If any are unmet, v0.4+ stays in scoping. This is a hard constraint, not a soft 
 
 ## What's intentionally NOT in this trajectory
 
-1. **No commercial offering.** Cal-resilience is open-source academic infrastructure. If a commercial offering makes sense, separate project with separate org structure.
+1. **No commercial offering.** Cal-resilience is volunteer open-source infrastructure. If a commercial offering makes sense, separate project with separate org structure.
 2. **No managed methodology updates.** v0.4+ service runs the same code as the published Docker image. No "service version" of methodology.
 3. **No multi-tenant cross-portfolio analytics on user data.** Pooling user portfolios for cross-analytics requires explicit consent or public data only.
 4. **No pre-warmed shared cache before institutional sponsorship.** A "pre-warmed cache via EBS snapshot" feature would help users but adds maintenance burden. Defer to v0.4+.
@@ -359,7 +359,7 @@ If any are unmet, v0.4+ stays in scoping. This is a hard constraint, not a soft 
 
 2. **Studio Lab account onboarding latency.** Manual approval gate at AWS. Worth measuring time-to-access for the first cal-resilience contributor — affects Phase C reviewer onboarding planning.
 
-3. **Cal-Adapt sponsorship cap.** Cross-region S3 reads from Studio Lab are on Cal-Adapt's tab under AWS Open Data Sponsorship. Sustained heavy usage could approach the cap. Worth a brief outreach to Eagle Rock Analytics (`analytics@cal-adapt.org`) sharing cal-resilience's existence and the agency-segmentation finding (most agencies fit in <1 hour Studio Lab cost) — they may have access pattern recommendations or want to track cal-resilience as a downstream consumer. Low-cost, high-upside.
+3. **Cal-Adapt sponsorship cap.** Cross-region S3 reads from Studio Lab are on Cal-Adapt's tab under AWS Open Data Sponsorship. Sustained heavy usage could approach the cap. Most agencies fit in under an hour of Studio Lab time; statewide rebuilds should run in us-west-2, next to the data, and follow Cal-Adapt's documented access patterns.
 
 4. **Caltrans regional split** — D1-D12 each fits Studio Lab. v0.2.x could ship `--agency Caltrans --region D7` ergonomic refinement that lets even the largest agency stay in Studio Lab.
 

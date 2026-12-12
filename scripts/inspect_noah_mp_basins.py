@@ -17,7 +17,7 @@ an fsspec S3 file object — it does NOT download the ~940 MB payload.
 Run under the project env so PROJ / xarray resolve correctly::
 
     conda run -n cal-resilience python scripts/inspect_noah_mp_basins.py \
-        --out ../working/noah_mp_summarized_basins_inspection.md
+        --out drafts/noah_mp_summarized_basins_inspection.md
 
 Output is written to the maintainer working directory (gitignored), not the
 public repo.

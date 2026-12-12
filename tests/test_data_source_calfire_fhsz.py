@@ -57,9 +57,9 @@ pytestmark = pytest.mark.skipif(
 
 
 # Avalon (Catalina) — the canonical coastal/island case from prototype run 003.
-CATALINA_LAT, CATALINA_LON = 33.344, -118.326
+CATALINA_LAT, CATALINA_LON = 33.34, -118.33
 # Sacramento — the inland regression case.
-SACRAMENTO_LAT, SACRAMENTO_LON = 38.546, -121.341
+SACRAMENTO_LAT, SACRAMENTO_LON = 38.55, -121.34
 
 
 @pytest.mark.slow

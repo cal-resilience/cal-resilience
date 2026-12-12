@@ -179,7 +179,7 @@ class TestPipelineGuard:
 
         class _F:
             bldg_id = "SITE-02"
-            latitude, longitude = 33.3439, -118.3263  # off Catalina
+            latitude, longitude = 33.34, -118.33  # off Catalina
 
         h = [
             HorizonDefinition(

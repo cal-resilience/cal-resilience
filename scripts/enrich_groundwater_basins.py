@@ -9,9 +9,9 @@ resolving each utility's SABL service-area **centroid** (an interior point, by
 PWSID identity -> memo-safe) and looking up the DWR SGMA basin at that point.
 
     conda run -n cal-resilience python scripts/enrich_groundwater_basins.py \
-        --in  working/statewide_draft.yaml \
-        --out working/statewide_draft.enriched.yaml \
-        --report working/groundwater_enrichment_report.csv
+        --in  drafts/statewide_draft.yaml \
+        --out drafts/statewide_draft.enriched.yaml \
+        --report drafts/groundwater_enrichment_report.csv
 
 A groundwater source whose centroid falls outside all B118 basins (a surface /
 hard-rock utility mis-aggregated as groundwater, or a genuinely un-delineated

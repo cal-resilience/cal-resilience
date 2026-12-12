@@ -218,7 +218,7 @@ Makes statewide runs reproducible for external reviewers — a Phase C enabler. 
 [`cloud_architecture.md`](cloud_architecture.md).
 
 **Measured since the architecture was written.** The cloud-architecture case rests on
-two pre-measurement figures: the 18-day 423-facility residential-fiber prefetch and a
+two pre-measurement figures: the 18-day residential-fiber prefetch of the early prototype portfolio and a
 ~12 h Caltrans projection. Both predate the store-major prefetch transpose (dev#189,
 a measured 13.5× speedup). On EC2 (m6i.4xlarge, 8 workers;
 [run 008](prototype_runs/008_statewide.md)):

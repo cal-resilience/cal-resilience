@@ -61,12 +61,12 @@ portfolio change (below). Nothing moved because a live layer moved underneath th
   (1,178 pairs, about 65 km²), and the ring routine counted that land twice. Fixed in dev#397. The fix
   changes 168 near-field scores by more than 0.001 and **no category**.
 - **Second attempt** (2026-10-20, `fe367df`): the wildfire values matched the prediction for the fix
-  exactly. One facility, SPI-137-3484 (Vallejo), lost its earthquake assessment to a single HTTP 502
+  exactly. One facility in Solano County lost its earthquake assessment to a single HTTP 502
   from the USGS designmaps service. Nothing retried it. The NSHM cache was also dropping entries,
   because each assessment worker wrote its own copy over the file, so every run sent some facilities
   back to the service. Fixed in dev#398.
 
-Neither attempt was published. This run, the third, differs from the second only at SPI-137-3484,
+Neither attempt was published. This run, the third, differs from the second only at that facility,
 now earthquake `high` at 0.82 g as in run-017, and in the service address recorded in the
 earthquake provenance (dev#399).
 
@@ -110,7 +110,7 @@ The portfolio on the run host was pulled for the dev#389 verification run, after
 DGS gave 15 buildings at two state camps their own coordinates instead of a shared camp point:
 9 in Humboldt (`SPI-467-*`) and 6 in Solano (`SPI-459-*`), moved 20–344 m. As a result:
 
-- 2 Humboldt facilities change landslide category: SPI-467-33914 low → medium, SPI-467-33917 low → high;
+- 2 Humboldt facilities change landslide category: one low → medium, one low → high;
 - 2 Humboldt facilities' earthquake PGA moves from 0.84 to 0.85 g, still `high`;
 - all 9 Humboldt facilities' wildfire governing metric changes, as it does statewide, with no
   category change.

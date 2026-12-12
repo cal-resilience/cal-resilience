@@ -57,14 +57,14 @@ def _toy_spi_gdf() -> gpd.GeoDataFrame:
             "OBJECTID": 2,
             "County": "ALAMEDA",
             "Real_Property_Number": 100,
-            "Real_Property_Name": "WILEY MANUEL COURTHOUSE",
-            "Agency": "JUDICIAL COUNCIL OF CALIFORNIA",
+            "Real_Property_Name": "OAKLAND STATE OFFICE BUILDING",
+            "Agency": "DEPARTMENT OF MOTOR VEHICLES",
             "Structure_Number": 12345,
-            "Structure_Name": "WILEY W. MANUEL COURTHOUSE",
-            "Address": "661 WASHINGTON STREET",
+            "Structure_Name": "OAKLAND STATE OFFICE BUILDING",
+            "Address": "100 EXAMPLE STREET",
             "City": "OAKLAND",
             "Zip_Code": 94607,
-            "Structure_Type": "COURTHOUSE",
+            "Structure_Type": "OFFICE",
             "Unit_Type": "SQUARE FEET",
             "Qty_of_Unit": 196277,
             "Yr_Built": 1982,
@@ -110,14 +110,14 @@ def cached_spi_source(tmp_path: Path) -> SpiSource:
 class TestResolvePortfolio:
     def test_spi_with_agency_loads_via_spi_loader(self, cached_spi_source: SpiSource) -> None:
         """A literal agency string resolves via the substring filter to the
-        JUDICIAL COUNCIL OF CALIFORNIA row in the toy fixture."""
+        DEPARTMENT OF MOTOR VEHICLES row in the toy fixture."""
         # Patch the spi_loader's default-source constructor to return the
         # fixture-cached SpiSource so we don't hit live SPI.
         with patch(
             "cal_resilience.portfolio.spi_loader.SpiSource",
             return_value=cached_spi_source,
         ):
-            pf = _resolve_portfolio("spi", agency="JUDICIAL COUNCIL OF CALIFORNIA")
+            pf = _resolve_portfolio("spi", agency="DEPARTMENT OF MOTOR VEHICLES")
         assert len(pf) == 1
         assert pf.facilities[0].bldg_id == "SPI-100-12345"
 
@@ -146,7 +146,7 @@ class TestResolvePortfolio:
             "cal_resilience.portfolio.spi_loader.SpiSource",
             return_value=cached_spi_source,
         ):
-            pf = _resolve_portfolio("SPI", agency="JUDICIAL COUNCIL OF CALIFORNIA")
+            pf = _resolve_portfolio("SPI", agency="DEPARTMENT OF MOTOR VEHICLES")
         assert len(pf) == 1
 
     def test_filesystem_path_loads_via_from_parquet(self, tmp_path: Path) -> None:
@@ -175,7 +175,7 @@ class TestListAgenciesFlat:
         # The toy fixture has 3 distinct agencies
         lines = [ln for ln in result.stdout.splitlines() if ln.strip()]
         assert "LEGISLATURE" in lines
-        assert "JUDICIAL COUNCIL OF CALIFORNIA" in lines
+        assert "DEPARTMENT OF MOTOR VEHICLES" in lines
         assert "CDCR - CSP, SAN QUENTIN" in lines
 
     def test_lists_are_sorted(self, cached_spi_source: SpiSource) -> None:
