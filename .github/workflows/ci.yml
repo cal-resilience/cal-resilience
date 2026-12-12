@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 # One live run per branch. Without this, every push starts a fresh run and the
 # superseded one continues to completion -- at ~53 minutes a run, two obsolete
 # runs were observed burning ~106 minutes of runner time for results nobody

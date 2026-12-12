@@ -124,16 +124,15 @@ template expects narrative justification for any score. Our output
 workbook fills the template mechanically where possible and leaves the
 narrative fields for a human reviewer.
 
-In v0.1 the framework populates **four of the seven columns** —
-Current, Service Life, Exposure, and Risk — from public hazard data
-evaluated at facility coordinates. The remaining three columns
-(Sensitivity, Adaptive Capacity, Potential Impact) require building-
-level information not present in a portfolio property list and are
-populated with the placeholder string `requires_site_assessment` until
-v0.2 introduces a Tier 2 building-detail schema (see
-[`docs/scope.md`](docs/scope.md) for the boundary statement and
+The framework populates **four of the seven columns** — Current,
+Service Life, Exposure, and Risk — from public hazard data evaluated
+at facility coordinates. The remaining three (Sensitivity, Adaptive
+Capacity, Potential Impact) need building-level information a
+portfolio property list does not carry: they are derived from a Tier 2
+`FacilityDetail` record when one exists, and otherwise carry the
+placeholder `requires_site_assessment` (see [`docs/scope.md`](docs/scope.md),
 [`docs/architecture/tier_2_schema.md`](docs/architecture/tier_2_schema.md)
-for the v0.2 plan). Placeholder cells render with italic-grey font in
+and [`docs/methods/tier2_leed_columns.md`](docs/methods/tier2_leed_columns.md)). Placeholder cells render with italic-grey font in
 the workbook so a reader visually distinguishes Class 1 evidence from
 Class 2 placeholders.
 
@@ -336,7 +335,9 @@ data integration:
   the same deterministic class; `IndicatorResult.source_metadata`
   carries `deterministic_categorical=True`; the LEED writer renders
   the agreement column as `robust (deterministic)`. References:
-  `wildfire.py` (FHSZ + multi-ring exposure), `landslides.py` (CGS
+  `wildfire.py` (FHSZ at-point + 0–500 m near-field exposure; its
+  compound fire-weather indicator is ensemble-driven, see
+  `docs/methods/wildfire_methodology.md`), `landslides.py` (CGS
   Map Sheet 58), `flooding.py` (FEMA NFHL coastal V/VE +
   riverine A/AE), and `earthquake.py` (USGS NSHM 2018 PGA via ASCE 7-22 at
   2%/50yr — a Pattern B variant where the indicator is a
@@ -541,31 +542,26 @@ warehouse plus parking at one address inherits a single set of coordinates.
 *What to do:* swap Nominatim for a commercial geocoder
 or a rooftop-centroid dataset; the `Geocoder` protocol is ready.
 
-**Wildfire indicator structural limits.** The wildfire hazard
-combines an at-point FHSZ classification with a multi-ring
-exposure indicator. Both rest on CAL FIRE's current FHSZ map, with
-all the structural limitations that map inherits: no terrain-aware
-(slope-aware) weighting, no wind directionality (Diablo / Santa
-Ana), and no urban-fabric discounting (paved buffers and non-
-combustible surfaces don't reduce the score). Ocean exclusion was
-**added 2026-04-25** as a v1.5 fix — multi-ring rings are now
-clipped to the Census 2023 California land polygon before area
-fractions are computed, so coastal facilities no longer have ocean
-inflating their ring denominators. The connected-component
-land-mask refinement remains a documented future enhancement (it
-matters only for island facilities whose rings would reach
-mainland California; the Catalina-to-mainland distance of ~35 km
-sits just outside the current 20 km largest ring, so this isn't
-triggered for the Round 1 prototype set). The 20 km search radius
-for the multi-ring indicator misses smoke-only exposure at 20–50
-km — Riverside-style cases where the nearest very_high SRA is 30
-km out in the San Bernardino mountains. The future
-`wildfire_smoke` hazard is the right architectural answer to that
-gap (smoke and flame operate on fundamentally different physical
-scales). *Most affected:* LRA-city buildings with mid-range
-smoke exposure. *What to do:* review the
-`multi_ring_exposure` calibration during Phase B;
-implement `wildfire_smoke.py` and `hectares_burned` in Phase C.
+**Wildfire indicator structural limits.** The wildfire category is
+the worst of three indicators: the CAL FIRE FHSZ class at the
+building, a near-field exposure score over 0–500 m (FHSZ land in
+three tiers, 0–30 / 30–100 / 100–500 m, weighted 0.5 / 0.3 / 0.2),
+and a compound fire-weather indicator scored on a reduced 8-model
+ensemble. The first two inherit the FHSZ map's limits: no terrain
+or wind directionality (Diablo / Santa Ana), no urban-fabric
+discounting (paved or irrigated land inside a polygon counts at
+the polygon's class), and FHSZ's federal-land gap. At 30 m,
+coordinate precision matters: a point on the wrong side of a street
+changes the radiant tier. The score measures fire-prone land near
+the building, not fuel load, defensible space or building
+hardening. The 0–20 km multi-ring score used through
+statewide-run-017 is retired (no published research supports
+building-scale exposure at those distances). Smoke exposure at
+tens of kilometres is a separate hazard, `wildfire_smoke`, not yet
+assessed. *Most affected:* buildings at the edge of FHSZ polygons
+and buildings with smoke-only exposure. *What to do:* see
+[`docs/methods/wildfire_methodology.md`](docs/methods/wildfire_methodology.md)
+for the method and the open Commitment 2 work.
 
 **4th vs 5th Assessment mismatch.** CDCR Roadmap numbers were computed
 against 4th Assessment LOCA projections; this framework uses the 5th
@@ -699,8 +695,8 @@ backlog, and external engagement — is documented in
 
 The roadmap aligns with the framework's original four-phase
 development plan: Phase A → pre-v0.1.0 (foundation, complete);
-Phase B → v0.1.0 (hazard library scaffold, closed 2026-04-28
-by run 007a); Phase C → v0.3 (peer review and pilot publication,
+Phase B → v0.1.0 (hazard library scaffold; the phase closed
+2026-04-28 with run 007a, and the source release is not yet tagged); Phase C → v0.3 (peer review and pilot publication,
 per [`docs/proposals/0004-phase-c-publication-plan.md`](docs/proposals/0004-phase-c-publication-plan.md));
 Phase D → v0.4+ (generalisation to other California state
 portfolios). Status indicators in `docs/ROADMAP.md` reflect the

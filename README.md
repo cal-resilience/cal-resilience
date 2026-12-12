@@ -110,7 +110,7 @@ run it and read its output.
 
 Two portfolio input paths ship built-in:
 
-- **DGS State Property Inventory (SPI)** is the v0.1.1+ default source: ~26,000
+- **DGS State Property Inventory (SPI)** is the default source: ~26,000
   California state structures across 107 agencies, DGS-curated coordinates,
   public ArcGIS REST endpoint. The framework operates at agency scale by default
   via `--agency CDCR` (or DSH, CSU, UC, Caltrans, or any other SPI Agency string),

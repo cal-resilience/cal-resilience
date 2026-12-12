@@ -248,7 +248,7 @@ if fac:
 ```
 
 If the facility consistently fails on a known-bad spec, capture the
-finding in `BUILD_LOG.md` and either skip the spec via `--variables`
+finding in a GitHub issue and either skip the spec via `--variables`
 or fall back to a different downscaling method.
 
 ## What lives on disk afterwards

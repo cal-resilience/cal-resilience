@@ -280,8 +280,7 @@ project-wide branching model. The two documents cross-link.
   a null result as a finding.
 * Open issues tagged `methods-review` —
   <https://github.com/cal-resilience/cal-resilience/labels/methods-review>.
-  The current queue is six issues; check the label page for the
-  live list.
+  Check the label page for the live list.
 * Issue dev#2 (CMIP5 RCP vs CMIP6 SSP weather file comparison) and
   issue dev#5 (cal-resilience as a LEED v5 implementation case
   study) — the two `publication-candidate` issues, primary

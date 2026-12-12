@@ -165,8 +165,6 @@ implementation path.
   https://www.airnow.gov/
 * NOAA HYSPLIT —
   https://www.ready.noaa.gov/HYSPLIT.php
-* `BUILD_LOG.md` § "Round 4 — wildfire_smoke deferred" —
-  the contemporaneous reconnaissance log entry.
 * `docs/methods/wildfire_methodology.md` — Indicator 2, the
   near-field exposure score that replaced the 0–20 km rings (not a
   smoke proxy).

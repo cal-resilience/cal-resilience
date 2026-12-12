@@ -9,8 +9,8 @@ pull request numbers start again from `#1`.
 
 ## [Unreleased]
 
-Entries from dev#176 through dev#361 (2026-08-13 to 2026-10-05) come first, grouped by
-what they change for a user. The entries after them predate dev#176.
+Entries from 2026-08-13 onward (dev#176 and later, then this repository's own pull
+requests) come first, grouped by what they change for a user. The entries after them predate dev#176.
 
 ### Changed (December 2026, before the public flip)
 
@@ -150,7 +150,8 @@ what they change for a user. The entries after them predate dev#176.
   drought hazard treated it as mm/day, so precipitation entered the water
   balance 86,400× too small and the scored index was effectively a
   standardised −PET index. The drought columns of statewide runs 012–016,
-  including the `statewide-run-015` and `statewide-run-016` releases, and the
+  including the internal `statewide-run-015` and `statewide-run-016` releases
+  (never public), and the
   evidence behind the −2.0 cutoff, the 0.50 / 0.85 bands and the M1 PET
   decision, describe that index. Precipitation with missing, unknown or
   implausible units is now refused. Hargreaves (and the Penman-Monteith

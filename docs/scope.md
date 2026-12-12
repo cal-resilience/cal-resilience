@@ -31,9 +31,10 @@ The framework's outputs map to two external standards:
   * **Class 1** (basic risk screening using public data): **what
     this framework produces.**
   * **Class 2** (enhanced risk assessment incorporating site-
-    specific data): out of scope for v0.1; v0.2 will support this
-    when the Tier 2 building-detail schema is implemented and
-    populated for individual facilities.
+    specific data): supported for facilities that have a Tier 2
+    `FacilityDetail` record (LEED columns 5–7; see
+    `docs/methods/tier2_leed_columns.md`); every other facility
+    stays at Class 1.
   * **Class 3** (advanced site-specific modeling — fragility curves,
     structural simulation, physics-based inundation analysis):
     always out of scope for this framework.

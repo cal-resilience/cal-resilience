@@ -254,8 +254,8 @@ under `data/processed/` (gitignored).
 ## If something goes wrong
 
 * **Tests fail repeatedly**: run `pytest -m "not slow" --tb=long`
-  for verbose tracebacks; check `BUILD_LOG.md` for past
-  blockers and resolutions.
+  for verbose tracebacks; search the GitHub issues and `CHANGELOG.md`
+  for past blockers and resolutions.
 * **`climakitae` errors** in a JupyterHub or cloud environment:
   the climakitae team hosts a JupyterHub at
   analytics.cal-adapt.org where the data is co-located with
