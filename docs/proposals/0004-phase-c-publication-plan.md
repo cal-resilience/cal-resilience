@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Draft for roadmap inclusion |
-| Author | (to be assigned — likely the maintainer with the Yale methods reviewer as methods lead) |
+| Author | (to be assigned — the maintainer, with an external methods reviewer as methods lead if one is recruited) |
 | Target window | Months 2–4 from Phase B close |
 | Affects | `docs/methods/`, `docs/pilot_la_county/`, `papers/preprint_v0/`, the Phase D handoff checklist |
 | Estimated effort | 10–14 contributor-weeks, splittable across four parallel tracks |
@@ -13,7 +13,7 @@
 
 Phase C is the project's first external accountability gate. Up to this point everything has been internal: code review, threshold defaults, README quality. In Phase C the work goes to a climate scientist for methods sign-off, gets compared against published California state numbers, runs end-to-end on a real region, and gets written up as a public preprint. If anything in Phase A or Phase B was wrong in a way the team hasn't caught yet, this is where it surfaces.
 
-`ARCHITECTURE.md §6.C` describes Phase C in one paragraph plus a deliverables list. That's enough to orient a new reader but not enough to actually run the phase. This proposal breaks it into four tracks that can run mostly in parallel: a methods review by the Yale collaborator, a crosswalk validation against the CDCR 2023 and DSH 2024-25 roadmaps, an LA County pilot study, and a preprint draft. It also defines what "done" looks like for each track and what has to be true for Phase D to begin.
+`ARCHITECTURE.md §6.C` describes Phase C in one paragraph plus a deliverables list. That's enough to orient a new reader but not enough to actually run the phase. This proposal breaks it into four tracks that can run mostly in parallel: an external methods review, a crosswalk validation against the CDCR 2023 and DSH 2024-25 roadmaps, an LA County pilot study, and a preprint draft. It also defines what "done" looks like for each track and what has to be true for Phase D to begin.
 
 The proposal also reflects the scope expansion since `ARCHITECTURE.md` was written. With proposal 0003 v2 in scope, the LA County pilot now has two outputs the original plan didn't anticipate: a site-screening exercise (using the v0.1.5 site selection prototype) for any leasing candidates in the LA County pipeline, and EPW files (drawn from the California Future Weather Library produced under v0.1.x Capability B) for representative facilities that pair with the climate risk assessment to support energy modeling. Both strengthen the publication and both need a small amount of explicit Phase C scoping. Note that the polygon-aware substantive Capability A site screening is v0.4 work per proposal 0003 v2 — the v0.3 LA County pilot uses the v0.1.5 prototype, not the full v0.4 Capability A.
 
@@ -36,7 +36,7 @@ A one-page methods memo per item, written by the reviewer, with one of three ver
 
 ### Reviewer assignment and effort
 
-The Yale methods reviewer is the natural lead for items 1, 2, 3, and 6. Items 4 and 5 are practitioner-facing and can be reviewed by any of the contributors with building-energy or hazard-screening experience. Total effort: about 3 contributor-weeks, mostly the methods reviewer's time, asynchronous. Realistically a 4–6 week wall clock.
+An external methods reviewer, if one is recruited, would lead items 1, 2, 3, and 6; otherwise the maintainer does them. Items 4 and 5 are practitioner-facing and can be reviewed by any of the contributors with building-energy or hazard-screening experience. Total effort: about 3 contributor-weeks, mostly the methods reviewer's time, asynchronous. Realistically a 4–6 week wall clock.
 
 ## Track 2 — Crosswalk validation
 
@@ -70,7 +70,7 @@ Anything else is documented in the `docs/methods/crosswalk.md` memo and reported
 
 ### Effort
 
-About 2 contributor-weeks. Best assigned to a contributor comfortable with both the Cal-Adapt fetch layer and pandas. The Yale methods reviewer should sign off on the failure-handling document before the LA County pilot draws conclusions from any of the affected hazards.
+About 2 contributor-weeks. Best assigned to a contributor comfortable with both the Cal-Adapt fetch layer and pandas. The failure-handling document should be reviewed (by an external methods reviewer, if one is recruited) before the LA County pilot draws conclusions from any of the affected hazards.
 
 ## Track 3 — LA County pilot
 
@@ -113,7 +113,7 @@ The preprint should land on EarthArXiv, with a target journal submission immedia
 This is a sponsor decision. Suggested convention based on contribution patterns in similar open-source-plus-pilot papers:
 
 - First author: project maintainer (the person doing the most code and writing)
-- Second author: the Yale methods reviewer — for the GCM ensemble, threshold calibration, and crosswalk methodology contributions
+- Second author: an external methods reviewer, if one makes substantive GCM ensemble, threshold calibration, or crosswalk methodology contributions
 - Middle authors: contributors with substantive code and analysis contributions, ordered by contribution
 - Last author: sponsor or senior advisor
 
@@ -135,14 +135,14 @@ A roughly 6,000–8,000 word paper, organized as:
 
 ### Effort and timing
 
-Drafting takes about 4 contributor-weeks of concentrated effort, mostly the maintainer's time with the Yale methods reviewer on the methods sections. Realistically 6–8 weeks wall clock with normal academic interruptions. Should not start until the LA County pilot results are in `findings.md`; nothing kills a paper draft faster than substantial pivots in the pilot mid-draft.
+Drafting takes about 4 contributor-weeks of concentrated effort, mostly the maintainer's time, with any external methods reviewer on the methods sections. Realistically 6–8 weeks wall clock with normal academic interruptions. Should not start until the LA County pilot results are in `findings.md`; nothing kills a paper draft faster than substantial pivots in the pilot mid-draft.
 
 ## Phase C → Phase D handoff checklist
 
 Phase D ("generalization": DGS, CDCR refresh, R port, web dashboard, XMY integration) cannot start until all of the following are true:
 
 1. All six methods-review memos in `docs/methods/` have an explicit verdict — no items in "open" state
-2. The crosswalk validation matrix is committed and the Yale methods reviewer has signed off on the failure-handling memo
+2. The crosswalk validation matrix is committed and the failure-handling memo has been reviewed
 3. The LA County pilot has a complete `findings.md` and all the results files are in the repo
 4. The preprint is at EarthArXiv with a DOI assigned (does not need to be published in a journal yet)
 5. Proposal 0003 capabilities are merged and exercised in the pilot (this validates that the new sub-packages aren't tied to any single agency or portfolio and will generalize cleanly)

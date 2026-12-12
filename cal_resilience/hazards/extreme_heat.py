@@ -39,7 +39,7 @@ separately, so that a Tahoe facility (``high`` on local-relative
 indicators, ``low`` on absolute) is not scored the same as a
 Riverside facility (``high`` on both). The current implementation
 stays on worst-of-all for simplicity and because it is
-LEED-compatible; a Yale methods reviewer can flip to two-axis by
+LEED-compatible; a methods reviewer can flip to two-axis by
 changing this single aggregation step without moving the indicator
 set. See the Post-v1 section of
 ``docs/prototype_runs/001_five_facility_extreme_heat.md`` for the

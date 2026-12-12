@@ -124,8 +124,8 @@ All Round 2 hazards use ascending direction, matching Round 1.
     Sacramento and Riverside are expected to drift toward
     medium / high; Tahoe baseline-low, end-century medium-high
     on snow-blind SPEI.
-* Calibration of 20% / 30% bands flagged as Phase B Yale methods
-  review item.
+* Calibration of 20% / 30% bands flagged as Phase B external
+  methods review item.
 
 ### Extreme cold (`days_below_32f`, `hdd_65f`)
 

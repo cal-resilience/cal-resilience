@@ -5,7 +5,7 @@ been implemented yet. It registers itself with the hazard registry so the
 pipeline can enumerate it, but :meth:`HazardAssessor.assess` raises
 ``NotImplementedError`` to make the unfinished state loud and obvious.
 
-Student collaborators should pick a stub, rename the class, copy the
+Contributors should pick a stub, rename the class, copy the
 extreme-heat reference pattern, and delete the ``StubHazard`` import line.
 
 **Ensemble propagation (v0.1).** Every new climate-driven hazard must
