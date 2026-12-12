@@ -94,7 +94,7 @@ the correct day of year, in none.
 - **Not** the cutoff or the bands. The bands are twice and four times the
   share of months a standardised index puts below −1.5, not fitted values.
 
-The statewide run after statewide-run-018 is the first with the corrected PET.
+statewide-run-019 is the first statewide run with the corrected PET.
 Statewide the effect is larger than the 45 cells suggest: in statewide-run-019,
 20.5% of the 26,285 buildings change service-life drought category (4,548 up,
 847 down), up in the interior valleys and the North Bay and down along the

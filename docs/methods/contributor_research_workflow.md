@@ -159,8 +159,8 @@ reviewer reads the notebook on GitHub without re-running it.
 
 Some questions are large enough that the deliverable is a
 peer-reviewed paper. The two issues currently tagged
-`publication-candidate` are dev#2 (California CMIP5 RCP vs CMIP6 SSP
-weather file comparison) and dev#5 (cal-resilience as a LEED v5
+`publication-candidate` are #2 (California CMIP5 RCP vs CMIP6 SSP
+weather file comparison) and #5 (cal-resilience as a LEED v5
 implementation case study). These are co-authored efforts: the
 contributor (typically a postgraduate) and the maintainer share
 authorship; the cal-resilience repository is the methods-and-code
@@ -211,15 +211,15 @@ fits each issue.
   with a low programming bar. The deliverable is a memo that
   summarises a focused literature, identifies what's been
   established, and flags what's still open. The currently open
-  example is issue dev#6 (optional SPI alongside SPEI in v0.2).
+  example is issue #6 (optional SPI alongside SPEI in v0.2).
   Suitable for undergraduate contributors.
 * **`level-grad`** issues combine analysis with cal-resilience
   code. The contributor reads a methods doc, runs a reproducible
   analysis (often a notebook against Cal-Adapt), and produces a
   recommendation grounded in both literature and code-based
-  evidence. Issues dev#1, dev#3, and dev#4 are at this level.
+  evidence. Issues #1, #3, and dev#4 are at this level.
 * **`publication-candidate`** issues are graduate or postgraduate
-  with maintainer co-authorship. Issues dev#2 and dev#5 are the current
+  with maintainer co-authorship. Issues #2 and #5 are the current
   examples. Postgraduate contributors are the primary
   audience; a strong graduate student is also a fit.
 
@@ -281,7 +281,7 @@ project-wide branching model. The two documents cross-link.
 * Open issues tagged `methods-review` —
   <https://github.com/cal-resilience/cal-resilience/labels/methods-review>.
   Check the label page for the live list.
-* Issue dev#2 (CMIP5 RCP vs CMIP6 SSP weather file comparison) and
-  issue dev#5 (cal-resilience as a LEED v5 implementation case
+* Issue #2 (CMIP5 RCP vs CMIP6 SSP weather file comparison) and
+  issue #5 (cal-resilience as a LEED v5 implementation case
   study) — the two `publication-candidate` issues, primary
   targets for postgraduate contributors.

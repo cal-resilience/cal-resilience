@@ -125,8 +125,8 @@ wildfire's compound fire weather, a climate indicator, moves to the substitute.
 > which reads both climate and the fire hazard zones, received the substituted
 > coordinate whole. For the 1,121 substituted buildings in that run (4.3%,
 > mostly Marin, Sonoma, Monterey and Santa Cruz) the fire hazard zone and the
-> 0–500 m measure were read 2.6–4.5 km from the building. The statewide run
-> after statewide-run-018 is the first with the overlays at the building.
+> 0–500 m measure were read 2.6–4.5 km from the building. statewide-run-019
+> is the first statewide run with the overlays at the building.
 
 This distinction matters as much as the cap. A ~3 km displacement is inside
 LOCA2's resolution; it is nowhere near inside the resolution of a FEMA flood

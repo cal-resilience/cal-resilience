@@ -7,9 +7,9 @@ message: >-
   the metadata below.
 type: software
 authors:
-  - name: cal-resilience
+  - name: Cal Resilience contributors
 contact:
-  - name: cal-resilience
+  - name: Cal Resilience contributors
     email: calresilience@gmail.com
 repository-code: "https://github.com/cal-resilience/cal-resilience"
 license: BSD-3-Clause
@@ -25,8 +25,9 @@ keywords:
 references:
   - type: dataset
     title: "California Future Weather Library v0.1.2 (207 EPW files)"
+    version: "0.1.2"
     authors:
-      - name: cal-resilience
+      - name: Cal Resilience contributors
     doi: "10.5281/zenodo.24637942"
     license: CC-BY-4.0
     year: 2026
@@ -35,7 +36,7 @@ references:
       Projected reference evapotranspiration at CIMIS station locations
       (California, LOCA2-Hybrid, ASCE-EWRI 2005)
     authors:
-      - name: cal-resilience
+      - name: Cal Resilience contributors
     doi: "10.5281/zenodo.22906386"
     license: CC-BY-4.0
     year: 2026
