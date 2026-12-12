@@ -13,7 +13,7 @@ path (intake-esm catalog resolution + per-simulation serialized reads)
 remains available for hourly / monthly / WRF cases not yet covered by
 the direct path.
 
-This runbook is for analysts and student collaborators kicking off a
+This runbook is for analysts and contributors kicking off a
 full-portfolio prefetch for the first time. Once done, everyone else on
 the project reads from the same disk cache.
 

@@ -174,7 +174,7 @@ imply a framework release.
 2. Confirm the Related Works entry points at the repository.
 3. If the DOI was reserved but the bundle was built before it (§0), either
    rebuild or state the omission in the release notes.
-4. Tell whoever is waiting — for the ETo library, the student dashboard team.
+4. Tell whoever is waiting — for example, anyone building on the ETo library.
 
 ---
 

@@ -275,7 +275,7 @@ the `get_data` concat layer.
    cell in each facility sheet so reviewers can see what threshold each
    rating is anchored to. Currently the EHT is in the hazard notes but
    not visible to an Excel reader.
-5. **Calibration memo.** Yale methods review — threshold calibration
+5. **Calibration memo.** External methods review — threshold calibration
    against CHAT / CDCR / DSH — is already flagged in `ARCHITECTURE.md`
    §7. This prototype provides five real data points to argue against.
 
@@ -326,7 +326,7 @@ SSP 3-7.0, while Riverside has 116. Both still score `high` on
 the rolled-up service-life rating because aggregation stays on
 worst-of-all, but the indicator table itself tells a reviewer
 immediately that "Tahoe high" and "Riverside high" are two very
-different operational exposures. A Yale methods reviewer can switch
+different operational exposures. A methods reviewer can switch
 to a two-axis aggregation (worst of location-relative OR worst of
 absolute, reported separately) by changing a single step in
 `extreme_heat.py`; the module docstring documents the trade-off.

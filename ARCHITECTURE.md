@@ -512,7 +512,7 @@ DSH roadmap ranges, OPC 2024 SLR scenarios, ASCE 7 wind categories,
 and US Drought Monitor SPEI cut-offs. No climate scientist has signed
 them off. *Most affected:* climate-science reviewers, who are
 asked to validate these before Phase C. *What to do:* an external
-methods reviewer reviews and sign off on `thresholds.yaml` during Phase B (see §6).
+methods reviewer reviews and signs off on `thresholds.yaml` during Phase B (see §6).
 
 **Class 1 / Class 2 boundary explicit in v0.1.** The framework
 populates four LEED columns (Current, Service Life, Exposure, Risk)

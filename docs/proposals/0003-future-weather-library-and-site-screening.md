@@ -27,7 +27,7 @@ Three properties make the library framing methodologically appropriate:
 
 1. **Aligns with established conventions.** TMY3 (NREL), ASHRAE 169 climate zones, Title 24 reference cities, CBECC compliance reference weather — all distribute reference EPWs by climate zone, not per-facility. cal-resilience's library inherits the convention and is immediately usable in those workflows without translation.
 
-2. **Externalizes the methodology.** A published library is reviewable in a way per-facility orchestration is not. External methodology reviewers (Yale, Arup, USF per proposal 0004) can examine the published EPWs, compare to WeatherShift outputs, validate against published Title 24 HDD/CDD values, and engage with cal-resilience's methodology on its merits.
+2. **Externalizes the methodology.** A published library is reviewable in a way per-facility orchestration is not. External methodology reviewers (proposal 0004) can examine the published EPWs, compare to WeatherShift outputs, validate against published Title 24 HDD/CDD values, and engage with cal-resilience's methodology on its merits.
 
 3. **Decouples deliverable from infrastructure.** The library can be downloaded and used without running cal-resilience. A user who wants Future Weather Files for Sacramento mid-century doesn't need Python, AWS, or any cal-resilience installation — they just download the EPW. This makes the framework's headline output accessible to the broadest audience.
 

@@ -262,7 +262,7 @@ for both portfolio input paths and when each is appropriate.
 
 Or follow `notebooks/00_quickstart.ipynb` for a guided walkthrough.
 
-## For student collaborators
+## For new contributors
 
 If you're new to the project, start here:
 

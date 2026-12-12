@@ -370,7 +370,7 @@ The estimate is bounded by:
 ### Soft dependencies (informative but not blocking)
 
 1. **v0.4 polygon-aware site screening Capability A** (per proposal 0003 v2). Methodology adjacency for portfolio-vs-site evaluation. Not blocking — Capability A ships after v0.3. The v0.1.5 site selection prototype handles point-based site screening for v0.3 users.
-2. **External methodology review** (per proposal 0004 Phase C). Yale, Arup, USF engagement informs Phase C publication framing of the layered drought methodology.
+2. **External methodology review** (per proposal 0004 Phase C). External review informs Phase C publication framing of the layered drought methodology.
 
 ### Independent work (parallel-safe)
 
