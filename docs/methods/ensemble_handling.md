@@ -79,8 +79,8 @@ LEED workbook surfaces only the median and the 17/83 likely range;
 the 5/95 overlay is available via configuration and in machine-readable
 outputs (CSV, GeoJSON, the IndicatorResult Python object).
 
-**Why both, not one**: external reviewers (Yale, Arup per proposal
-0004) have asked for both conventions in different contexts. IPCC's
+**Why both, not one**: external reviewers (proposal 0004) have
+asked for both conventions in different contexts. IPCC's
 "very likely" is the conservative-risk anchor; OPC + AR6 "likely" is
 the planning anchor. Surfacing both at the same indicator-level
 makes cal-resilience's output legible to both audiences without
@@ -143,7 +143,7 @@ above the IPCC-assessed likely range (roughly ECS > 4.0 K). Planning
 applications have a legitimate case for including these models,
 because they represent physically plausible futures consistent with
 some paleoclimate evidence. The v0.1 decision is to include all 15
-and hand the hot-model exclusion question to the Phase B Yale methods
+and hand the hot-model exclusion question to the Phase B external methods
 review.
 
 **Alternatives considered**

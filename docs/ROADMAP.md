@@ -358,10 +358,8 @@ Engagement is documented at the institutional level.
   ground-truth validation.
 - **Arup** — the Universal Taxonomy the scoring maps to; review sought for LEED v5
   threshold calibration in Phase C.
-- **Yale** — climate-science methodology review for Phase C (the six methods-review
-  items).
-- **USF** — opportunistic, item-specific regional methodology review (coastal/urban
-  microclimate).
+- **Academic methods review** — climate-science review sought for Phase C (the six
+  methods-review items), plus item-specific regional review (coastal/urban microclimate).
 - **LEED v5 / USGBC** — standards alignment for the resilience credit category.
 
 ## Cross-reference index

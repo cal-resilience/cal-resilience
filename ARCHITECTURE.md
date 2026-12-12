@@ -12,10 +12,10 @@ Three audiences share this file:
   §6, and §7. That covers the problem, the scientific framework, the
   roadmap to a publishable assessment, and the decisions that need your
   sign-off.
-- **USF undergraduate collaborators (GIS / Python)**: read §2 and §3 to
+- **GIS / Python contributors**: read §2 and §3 to
   orient, then §4 for the worked example of adding a new hazard. §5 tells
   you which limitations affect your work.
-- **Yale postgraduate collaborators (climate science)**: read §2 first
+- **Climate-science contributors**: read §2 first
   for the framework vocabulary as we use it, then §5 and §7 — the
   limitations and open design decisions are where your research
   background is most needed.
@@ -510,9 +510,9 @@ capital action.
 `config/thresholds.yaml` are first-order defaults seeded from CDCR and
 DSH roadmap ranges, OPC 2024 SLR scenarios, ASCE 7 wind categories,
 and US Drought Monitor SPEI cut-offs. No climate scientist has signed
-them off. *Most affected:* Yale postgraduate collaborators, who are
-asked to validate these before Phase C. *What to do:* Yale postgrads
-review and sign off on `thresholds.yaml` during Phase B (see §6).
+them off. *Most affected:* climate-science reviewers, who are
+asked to validate these before Phase C. *What to do:* an external
+methods reviewer reviews and sign off on `thresholds.yaml` during Phase B (see §6).
 
 **Class 1 / Class 2 boundary explicit in v0.1.** The framework
 populates four LEED columns (Current, Service Life, Exposure, Risk)
@@ -537,8 +537,8 @@ answer at Class 1.
 **Geocoding ambiguity.** Nominatim returns a single point for addresses
 shared by multiple buildings. A complex with a courthouse plus a
 jail plus parking at one address inherits a single set of coordinates.
-*Most affected:* USF collaborators working on site-specific hazards.
-*What to do:* USF undergrads swap Nominatim for a commercial geocoder
+*Most affected:* contributors working on site-specific hazards.
+*What to do:* swap Nominatim for a commercial geocoder
 or a rooftop-centroid dataset; the `Geocoder` protocol is ready.
 
 **Wildfire indicator structural limits.** The wildfire hazard
@@ -563,22 +563,22 @@ km out in the San Bernardino mountains. The future
 `wildfire_smoke` hazard is the right architectural answer to that
 gap (smoke and flame operate on fundamentally different physical
 scales). *Most affected:* LRA-city buildings with mid-range
-smoke exposure. *What to do:* Yale postgrads review the
-`multi_ring_exposure` calibration during Phase B; USF undergrads
+smoke exposure. *What to do:* review the
+`multi_ring_exposure` calibration during Phase B;
 implement `wildfire_smoke.py` and `hectares_burned` in Phase C.
 
 **4th vs 5th Assessment mismatch.** CDCR Roadmap numbers were computed
 against 4th Assessment LOCA projections; this framework uses the 5th
 Assessment via climakitae. Numeric comparisons are valid in trend terms
 only. *Most affected:* the sponsor, when comparing our output to CDCR's.
-*What to do:* Yale postgrads implement the `cal_adapt_legacy` adapter
+*What to do:* implement the `cal_adapt_legacy` adapter
 in Phase C (see §6).
 
 **Tipping-point and tail-risk treatment.** The J.P. Morgan *Tipping
 Points* framing (J.P. Morgan 2026) is acknowledged and SSP5-8.5 is
 selectable, but no dedicated tipping-point indicator surfaces in the
 output. *Most affected:* the sponsor, for tail-risk communication with
-executive audiences. *What to do:* Yale postgrads add a tipping-point
+executive audiences. *What to do:* add a tipping-point
 column in Phase D.
 
 **GCM ensemble handling — decided 2026-04-22.** The original
@@ -591,7 +591,7 @@ the decision record and
 for full rationale. *Most affected:* anyone reading earlier drafts
 of this document where this was an open question. *What to do:*
 nothing further at v0.1; the decision is amendable via
-`config/ensemble.yaml` if Yale methods review surfaces refinements
+`config/ensemble.yaml` if an external methods review surfaces refinements
 during Phase B.
 
 **SPEI methodology choices for the drought hazard.** Round 2's
@@ -607,7 +607,7 @@ treated as immediately available); the 12-month aggregation masks
 intra-monthly precipitation patterns. Distribution choice: the
 upstream `climate-indices` package as of 2.4 ships Pearson Type III
 and Gamma but not log-logistic (Vicente-Serrano's original
-recommendation); the Phase B Yale methods review can revisit if a
+recommendation); the Phase B external methods review can revisit if a
 log-logistic implementation is preferred, either by contributing
 back to upstream or vendoring a fit. *Most affected:* Sierra-
 adjacent facilities and any reviewer who reads the Round 2 drought
@@ -716,7 +716,7 @@ contributor-weeks of focused work rather than calendar dates.
    `likely` / `contested`) surfaced on the workbook. The methods memo
    at [`docs/methods/ensemble_handling.md`](docs/methods/ensemble_handling.md)
    records the rationale, alternatives, and the six secondary questions
-   (including the hot-model subset) that remain open for Phase B Yale
+   (including the hot-model subset) that remain open for Phase B external
    methods review. All four knobs live in `config/ensemble.yaml`, so
    amending the decision is a YAML edit.
 2. **Scenario publication.** Current default: SSP3-7.0 only. Tradeoff:

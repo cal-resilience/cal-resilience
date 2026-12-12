@@ -1,7 +1,7 @@
 ---
 title: Contributor research workflow
 date: 2026-04-29
-audience: methodology contributors, USF Geospatial Lab, Yale postgrads, maintainers
+audience: methodology contributors and maintainers
 ---
 
 # Contributor research workflow
@@ -90,8 +90,8 @@ landed framework change:
 3. **Assignment.** A contributor self-assigns from the open queue
    (filtered by `level` and `area` to find a fit) or the maintainer
    assigns directly when an institutional collaboration is in
-   flight. Typical first contact for a USF undergraduate is a
-   `level-ugrad` issue; a Yale postgrad is more likely to engage
+   flight. Typical first contact for an undergraduate is a
+   `level-ugrad` issue; a postgraduate is more likely to engage
    with a `level-grad` or `publication-candidate` issue.
 4. **Work.** The contributor produces the deliverables specified
    in the issue's `Specific deliverables` section. The
@@ -162,7 +162,7 @@ peer-reviewed paper. The two issues currently tagged
 `publication-candidate` are dev#2 (California CMIP5 RCP vs CMIP6 SSP
 weather file comparison) and dev#5 (cal-resilience as a LEED v5
 implementation case study). These are co-authored efforts: the
-contributor (typically a Yale postgrad) and the maintainer share
+contributor (typically a postgraduate) and the maintainer share
 authorship; the cal-resilience repository is the methods-and-code
 reference cited from the paper.
 
@@ -212,7 +212,7 @@ fits each issue.
   summarises a focused literature, identifies what's been
   established, and flags what's still open. The currently open
   example is issue dev#6 (optional SPI alongside SPEI in v0.2).
-  Suitable for USF Geospatial Lab undergraduate collaborators.
+  Suitable for undergraduate contributors.
 * **`level-grad`** issues combine analysis with cal-resilience
   code. The contributor reads a methods doc, runs a reproducible
   analysis (often a notebook against Cal-Adapt), and produces a
@@ -220,8 +220,8 @@ fits each issue.
   evidence. Issues dev#1, dev#3, and dev#4 are at this level.
 * **`publication-candidate`** issues are graduate or postgraduate
   with maintainer co-authorship. Issues dev#2 and dev#5 are the current
-  examples. Yale postgraduate collaborators are the primary
-  audience; a strong USF graduate student is also a fit.
+  examples. Postgraduate contributors are the primary
+  audience; a strong graduate student is also a fit.
 
 A contributor unsure about level fit should ask on the issue
 itself before self-assigning. The maintainer would rather
@@ -285,4 +285,4 @@ project-wide branching model. The two documents cross-link.
 * Issue dev#2 (CMIP5 RCP vs CMIP6 SSP weather file comparison) and
   issue dev#5 (cal-resilience as a LEED v5 implementation case
   study) — the two `publication-candidate` issues, primary
-  targets for the Yale postgraduate track.
+  targets for postgraduate contributors.

@@ -52,7 +52,7 @@ The 18-day 423-facility timeline is the canary: it's already operationally annoy
 Three real reasons:
 
 1. **Wall-clock unsustainability.** SPI agency-scale analyses (proposal 0005) take 30-60+ hours each at residential fiber. Statewide rebuild is impossible.
-2. **Phase C reproducibility friction.** External methodology reviewers (Yale, Arup, USF per proposal 0004) cannot reasonably reproduce cal-resilience methodology if "set up the environment, run the prefetch" is a multi-day operation.
+2. **Phase C reproducibility friction.** External methodology reviewers (proposal 0004) cannot reasonably reproduce cal-resilience methodology if "set up the environment, run the prefetch" is a multi-day operation.
 3. **Methodology iteration is paced by prefetch.** Each consolidation cycle (e.g., the recent wipe-and-rebuild) waits on the cache to fill. At 18 days, methodology changes propagate at S3 speed, not at decision speed.
 
 ## What the investigation settled

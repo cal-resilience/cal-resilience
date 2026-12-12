@@ -410,7 +410,7 @@ is independent confirmation the calibration behaves correctly at
 every bar and was never the source of the saturation.
 
 The values are first-order; **threshold calibration is an
-explicit Phase B Yale methods-review deliverable** and the
+explicit Phase B external methods-review deliverable** and the
 walkthrough notebook flags this prominently.
 
 ## The SPI companion — added 2026-09-04
