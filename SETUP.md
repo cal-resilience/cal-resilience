@@ -225,7 +225,7 @@ standard horizons + ~22 hours for drought-extended ranges. The
 script is resume-safe; rerun the same command if interrupted.
 
 See [`docs/runbook/full_portfolio_prefetch.md`](docs/runbook/full_portfolio_prefetch.md)
-for the full-portfolio 423-facility wall-clock estimates.
+for the full-portfolio wall-clock estimates.
 
 ---
 

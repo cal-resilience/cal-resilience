@@ -875,7 +875,7 @@ def test_fetch_point_via_zarr_live_s3_integration() -> None:
         cat,
         variable="tasmax",
         lat=37.7793,
-        lon=-122.4193,
+        lon=-122.42,
         scenario="historical",
         start_year=1990,
         end_year=1990,

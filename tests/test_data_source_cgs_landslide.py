@@ -174,4 +174,4 @@ class TestLiveIdentify:
 
     def test_sacramento_is_low(self, tmp_path: Path) -> None:
         src = CgsLandslideSource(raster_path=None, identify_cache_path=tmp_path / "c.json")
-        assert src.classify(38.5460, -121.3406) == "low"
+        assert src.classify(38.55, -121.34) == "low"

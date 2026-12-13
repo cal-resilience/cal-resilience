@@ -47,14 +47,14 @@ def _toy_structures_gdf() -> gpd.GeoDataFrame:
             "SPI_Type": "Structure - State Owned",
             "County": "ALAMEDA",
             "Real_Property_Number": 100,
-            "Real_Property_Name": "WILEY MANUEL COURTHOUSE",
-            "Agency": "JUDICIAL COUNCIL OF CALIFORNIA",
+            "Real_Property_Name": "OAKLAND STATE OFFICE BUILDING",
+            "Agency": "DEPARTMENT OF MOTOR VEHICLES",
             "Structure_Number": 12345,
-            "Structure_Name": "WILEY W. MANUEL COURTHOUSE",
-            "Address": "661 WASHINGTON STREET",
+            "Structure_Name": "OAKLAND STATE OFFICE BUILDING",
+            "Address": "100 EXAMPLE STREET",
             "City": "OAKLAND",
             "Zip_Code": 94607,
-            "Structure_Type": "COURTHOUSE",
+            "Structure_Type": "OFFICE",
             "Unit_Type": "SQUARE FEET",
             "Qty_of_Unit": 196277,
             "Yr_Built": 1982,
@@ -328,7 +328,7 @@ def test_list_agencies_returns_sorted_distinct_names(tmp_path: Path) -> None:
     agencies = src.list_agencies()
     assert agencies == sorted(set(agencies))
     assert "LEGISLATURE" in agencies
-    assert "JUDICIAL COUNCIL OF CALIFORNIA" in agencies
+    assert "DEPARTMENT OF MOTOR VEHICLES" in agencies
     # No None / empty entries
     assert all(a for a in agencies)
 

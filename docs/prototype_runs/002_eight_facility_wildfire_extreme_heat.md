@@ -27,16 +27,16 @@ exercise wildfire variation. Selection logic now lives in
 `scripts/select_prototype_facilities.py` (replaces the run-001 file
 `scripts/select_five_facilities.py`).
 
-| Profile | Bldg ID | Name | County | Lat, Lon | Built | Why |
-|---|---|---|---|---|---|---|
-| cool_coastal_bay | `SITE-07` | SF Civic Center | San Francisco | 37.780, -122.419 | 1998 | (run 001) |
-| central_valley_hot | `SITE-05` | Sacramento | Sacramento | 38.546, -121.341 | 2005 | (run 001) |
-| socal_coastal_urban | `SITE-02` | Avalon (Catalina) | Los Angeles | 33.344, -118.326 | 1961 | (run 001) |
-| inland_desert | `SITE-04` | Riverside (downtown) | Riverside | 33.979, -117.377 | 1997 | (run 001) |
-| sierra_or_north_coast | `SITE-03` | Tahoe City | Placer | 39.183, -120.126 | 1959 | (run 001) |
-| **north_bay_wildfire** | `SITE-08` | Santa Rosa | Sonoma | 38.466, -122.727 | 1965 | Sonoma's reputation for severe wildfire seasons; expected `very_high` |
-| **sierra_foothill_wildfire** | `SITE-01` | Placerville | El Dorado | 38.730, -120.800 | 1913 | Placerville WUI; expected `very_high`. 1913 construction (pre-1950 → adaptive_capacity downgrade) |
-| **socal_high_fhsz** | `SITE-06` | San Diego (Linda Vista) | San Diego | 32.794, -117.154 | 1968 | Linda Vista canyon edge; expected `very_high` |
+| Profile | Bldg ID | Name | County | Lat, Lon (rounded) | Why |
+|---|---|---|---|---|---|
+| cool_coastal_bay | `SITE-07` | SF Civic Center | San Francisco | 37.78, -122.42 | (run 001) |
+| central_valley_hot | `SITE-05` | Sacramento | Sacramento | 38.55, -121.34 | (run 001) |
+| socal_coastal_urban | `SITE-02` | Avalon (Catalina) | Los Angeles | 33.34, -118.33 | (run 001) |
+| inland_desert | `SITE-04` | Riverside (downtown) | Riverside | 33.98, -117.38 | (run 001) |
+| sierra_or_north_coast | `SITE-03` | Tahoe City | Placer | 39.18, -120.13 | (run 001) |
+| **north_bay_wildfire** | `SITE-08` | Santa Rosa | Sonoma | 38.47, -122.73 | Sonoma's reputation for severe wildfire seasons; expected `very_high` |
+| **sierra_foothill_wildfire** | `SITE-01` | Placerville | El Dorado | 38.73, -120.80 | Placerville WUI; expected `very_high`; pre-1950 construction (adaptive_capacity downgrade) |
+| **socal_high_fhsz** | `SITE-06` | San Diego (Linda Vista) | San Diego | 32.79, -117.15 | Linda Vista canyon edge; expected `very_high` |
 
 The CAL FIRE FHSZ layer was acquired via the new acquisition
 framework (commit `5d4194c`):

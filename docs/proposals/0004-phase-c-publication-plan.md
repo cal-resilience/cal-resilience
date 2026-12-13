@@ -81,7 +81,7 @@ LA County has the largest concentration of state facilities in any single county
 Specifically:
 
 - **Facility-level assessment** — all 56 facilities × all ten hazards × three horizons (baseline, 2031–2060, 2070–2099) under SSP3-7.0 as the default scenario. SSP5-8.5 as a stress test in supplementary material.
-- **Site-screening exercise** — if there are any active leasing candidates in LA County (the sponsoring agency's real estate team should be asked), run them through the v0.1.5 site selection prototype (the v0.4 Capability A polygon-aware site screening per proposal 0003 v2 is post-pilot work; the prototype handles the practical case for the v0.3 LA County pilot scoping) and include as a worked example. If there are none, screen three hypothetical candidates chosen for geographic and elevation spread (one coastal, one inland flat, one foothill) to demonstrate the capability.
+- **Site-screening exercise** — if there are any active leasing candidates in LA County (the owning agency's real estate team would know), run them through the v0.1.5 site selection prototype (the v0.4 Capability A polygon-aware site screening per proposal 0003 v2 is post-pilot work; the prototype handles the practical case for the v0.3 LA County pilot scoping) and include as a worked example. If there are none, screen three hypothetical candidates chosen for geographic and elevation spread (one coastal, one inland flat, one foothill) to demonstrate the capability.
 - **EPW outputs** — generate Future TMY EPW files for three representative facilities: one coastal (Long Beach), one inland flat (Pomona), one foothill (Pasadena). These pair with the climate risk assessment to support a section on energy modeling under future climate.
 - **Aggregate views** — county-level summary of high-risk facilities by hazard, a heat exposure map, a wildfire exposure map, and a flood exposure map.
 
@@ -110,12 +110,12 @@ The preprint should land on EarthArXiv, with a target journal submission immedia
 
 ### Authorship
 
-This is a sponsor decision. Suggested convention based on contribution patterns in similar open-source-plus-pilot papers:
+This is a maintainer decision. Suggested convention based on contribution patterns in similar open-source-plus-pilot papers:
 
 - First author: project maintainer (the person doing the most code and writing)
 - Second author: an external methods reviewer, if one makes substantive GCM ensemble, threshold calibration, or crosswalk methodology contributions
 - Middle authors: contributors with substantive code and analysis contributions, ordered by contribution
-- Last author: sponsor or senior advisor
+- Last author: senior advisor, if any
 
 A `CONTRIBUTORS.md` already exists in the repo and should be referenced as the canonical contribution log. The CRediT taxonomy (Conceptualization, Data curation, Software, etc.) should be filled in for each author in the preprint metadata.
 
@@ -150,12 +150,12 @@ Phase D ("generalization": DGS, CDCR refresh, R port, web dashboard, XMY integra
 
 If item 4 slips past the four-month target, that's acceptable. Items 1, 2, 3, and 6 are the gating ones for Phase D content work.
 
-## Open questions for sponsor input
+## Open questions
 
 Three questions that should be answered before Track 4 starts:
 
 1. **Authorship convention** — is the suggested ordering acceptable, and who occupies the senior-author slot? This affects the early conversations with the journal more than it affects the writing itself.
-2. **Disclosure of facility-level results** — the LA County pilot will identify specific state facilities by name and rank them by climate risk. Is the sponsoring agency comfortable with this in a public preprint? If not, the pilot uses anonymized facility codes and the de-anonymization key stays internal. This is a non-trivial decision; recommend resolving in writing before any draft circulates.
+2. **Disclosure of facility-level results** — the LA County pilot will identify specific state facilities by name and rank them by climate risk. Facility-level results follow the publication gate in proposal 0011: any facility withheld there is shown in the preprint only under an anonymized code.
 3. **Funding acknowledgment** — current default is to acknowledge the contributors' affiliated institutions and note "no external funding." If any contributor receives partial funding from a grant or fellowship that should be acknowledged, that needs to be surfaced now, not at submission.
 
 ## References

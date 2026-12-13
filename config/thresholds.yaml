@@ -4,7 +4,8 @@
 # low / medium / high scoring categories. The defaults here are calibrated
 # against the CDCR and DSH sustainability roadmaps and commonly-cited
 # California climate planning guidance, but they are **first-order** values
-# and should be reviewed by a domain expert before any public release.
+# and each hazard's methods memo in docs/methods/ records how its values were set
+# and what review is still open.
 #
 # Convention: a threshold range is specified as
 #   [lower_bound, upper_bound]   inclusive on the left, exclusive on the right

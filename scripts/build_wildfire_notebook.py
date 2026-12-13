@@ -93,7 +93,7 @@ def main() -> None:
             from cal_resilience.data_sources.calfire_fhsz import CalFireFhszSource
 
             src = CalFireFhszSource()
-            sacramento_lat, sacramento_lon = 38.546, -121.341
+            sacramento_lat, sacramento_lon = 38.55, -121.34
             fhsz = src.classify(sacramento_lat, sacramento_lon)
             print(f"FHSZ class for Sacramento: {fhsz}")
             """))

@@ -23,13 +23,13 @@ worked, what had to be fixed, and what needs more work.
 One facility from each of five California climate regimes. All geocoded
 automatically from the input property-list workbook.
 
-| Profile | Bldg ID | Name | County | Lat, Lon | Built |
-|---|---|---|---|---|---|
-| Cool coastal Bay Area | `SITE-07` | SF Civic Center | San Francisco | 37.780, -122.419 | 1998 |
-| Central Valley inland hot | `SITE-05` | Sacramento | Sacramento | 38.546, -121.341 | 2005 |
-| SoCal coastal | `SITE-02` | Avalon (Catalina) | Los Angeles | 33.344, -118.326 | 1961 |
-| Inland desert | `SITE-04` | Riverside (downtown) | Riverside | 33.979, -117.377 | 1997 |
-| Sierra / mountain | `SITE-03` | Tahoe City | Placer | 39.183, -120.126 | 1959 |
+| Profile | Bldg ID | Name | County | Lat, Lon (rounded) |
+|---|---|---|---|---|
+| Cool coastal Bay Area | `SITE-07` | SF Civic Center | San Francisco | 37.78, -122.42 |
+| Central Valley inland hot | `SITE-05` | Sacramento | Sacramento | 38.55, -121.34 |
+| SoCal coastal | `SITE-02` | Avalon (Catalina) | Los Angeles | 33.34, -118.33 |
+| Inland desert | `SITE-04` | Riverside (downtown) | Riverside | 33.98, -117.38 |
+| Sierra / mountain | `SITE-03` | Tahoe City | Placer | 39.18, -120.13 |
 
 Two mild caveats on the sample:
 
@@ -230,7 +230,7 @@ will smooth adjacent ridge/valley temperature contrasts. Sacramento
 returned a `(lat=1, lon=2)` grid subset (only one row of cells in the
 lat window) whereas the other sites got `(lat=2, lon=2)` — a minor but
 worth-noting asymmetry from the ±0.03° bounding box centred on
-`38.546 N` falling just outside one grid row.
+`38.55 N` falling just outside one grid row.
 
 **EHT location-relative framing.** The Tahoe result (`service_life = high`)
 is scientifically correct under the LEED v5 conceptual model — a 50+

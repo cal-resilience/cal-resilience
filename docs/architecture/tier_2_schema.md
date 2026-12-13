@@ -68,8 +68,8 @@ $CAL_RESILIENCE_DETAILS_DIR/
   ...
 ```
 
-For a 423-facility reference portfolio, this directory would contain
-up to 423 files. A facility with no file is treated as having an empty
+For a portfolio of N facilities, this directory would contain
+up to N files. A facility with no file is treated as having an empty
 Tier 2 record; the LEED row falls back to `requires_site_assessment`
 for columns 5-7.
 

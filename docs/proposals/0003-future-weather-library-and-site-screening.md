@@ -142,7 +142,7 @@ cal-resilience weather-library generate \
 
 # Per-location lookup (the v0.4 Capability A precursor)
 cal-resilience weather-library generate-for-location \
-  --lat 37.7793 --lon -122.4193 \
+  --lat 37.7793 --lon -122.42 \
   --scenario ssp370 --horizon mid-century \
   --output ./custom_location.epw
 ```

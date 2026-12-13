@@ -359,4 +359,4 @@ For maintainers reviewing the change history:
 
 3. **How does Caltrans regional split work in v0.1.1 vs v0.2.x?** v0.1.1 ships `--agency Caltrans` (full agency, ~12 hours, EC2-only). v0.2.x adds `--agency Caltrans --region D7` to bring Caltrans back into Studio Lab via per-district analyses. The methodology is identical; the v0.2.x work is ergonomic.
 
-4. **Cal-Adapt outreach.** Worth a brief email to Eagle Rock Analytics (`analytics@cal-adapt.org`) sharing cal-resilience's existence and the agency-segmentation finding. Most California state agencies fit comfortably in Cal-Adapt's documented data-access patterns at sub-1-hour cost. They may have access pattern recommendations or want to track cal-resilience as a downstream consumer. Low-cost, high-upside.
+4. **Cal-Adapt access patterns.** Most California state agencies fit comfortably in Cal-Adapt's documented data-access patterns at sub-1-hour cost.

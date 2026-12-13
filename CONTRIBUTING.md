@@ -159,7 +159,7 @@ running the geocoder, the Cal-Adapt prefetch).
   California guidance (CDCR + DSH sustainability roadmaps,
   CAL FIRE FHSZ, OPC SLR guidance, USGS NSHM). Cite the source
   in the PR body when changing thresholds or methodology.
-* Reviews land within 3-5 days during the academic semester.
+* Reviews usually land within a week; the project is maintained by volunteers.
 * For changes to calibrated configuration
   (`config/thresholds.yaml`, `config/hazards.yaml`,
   `config/scenarios.yaml`), include the rationale and the source

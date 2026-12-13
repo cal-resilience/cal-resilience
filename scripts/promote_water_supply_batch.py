@@ -12,7 +12,7 @@ groundwater as the largest single supply component (the plurality guard the
 hazard also enforces at runtime). These are the groundwater-primary batch.
 
     conda run -n cal-resilience python scripts/promote_water_supply_batch.py \
-        --draft working/statewide_draft.enriched.yaml \
+        --draft drafts/statewide_draft.enriched.yaml \
         --config config/water_supply_sources.yaml --apply
 
 Without --apply it prints the count + a sample and writes nothing (dry run).
