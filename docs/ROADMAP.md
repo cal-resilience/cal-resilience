@@ -182,7 +182,7 @@ superseded throughout. The drought gate for M2 is met.
 Remaining: publish the per-building results (GitHub Release, then the Zenodo DOI) when
 the three-week notice period of proposal 0011 closes; the notice goes out with the M2
 flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
-**Research:** dev#1 (SPEI goodness-of-fit), dev#3 (SSP3-7.0 threshold cross-validation).
+**Research:** #1 (SPEI goodness-of-fit), #3 (SSP3-7.0 threshold cross-validation).
 
 ### M2 — Public source release
 

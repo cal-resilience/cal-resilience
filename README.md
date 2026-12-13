@@ -346,8 +346,11 @@ pull request numbers start again from `#1`.
 
 If you use this framework in academic work, please cite:
 
-> Cal Resilience Framework. California building portfolio climate
-> resilience assessment (open-source). 2026. https://github.com/cal-resilience/cal-resilience
+> Cal Resilience contributors (2026). cal-resilience: climate and natural-hazard
+> resilience screening for California building portfolios.
+> https://github.com/cal-resilience/cal-resilience
+
+GitHub's "Cite this repository" button gives the same reference from `CITATION.cff`.
 
 If you use the **California Future Weather Library** (the 207-EPW dataset),
 please also cite the data release — the versioned artifact is on the

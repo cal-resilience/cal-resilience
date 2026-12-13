@@ -354,8 +354,9 @@ data integration:
   ground elevation against an OPC-projected mean sea level + surge
   buffer that *does* differ by year). The same
   `deterministic_categorical=True` flag and `robust (deterministic)`
-  rendering apply. The planned liquefaction sub-indicator on
-  `earthquake` (Round 4) is expected to follow this shape.
+  rendering apply. Liquefaction is not sampled (a documented limitation in
+  `docs/methods/earthquake_indicator_choice.md`); if a statewide
+  liquefaction layer is added later, it would follow this shape.
 
 Patterns B and C share the same machinery (categorical lookup, no
 ensemble, `deterministic_categorical=True`); we name them separately
