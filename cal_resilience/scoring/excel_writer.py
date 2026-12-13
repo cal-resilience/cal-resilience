@@ -582,6 +582,10 @@ STATUS_EXCLUDED = "excluded — not material in California"
 #: through would let it say which; until then the honest statement is the
 #: weaker one.
 STATUS_NOT_SCORED = "declared material, not scored in this run"
+#: The hazard ran, but every facility came back NA (for example water-supply
+#: drought when no facility's utility is mapped). "assessed" alone read as if
+#: categories existed (#84); the per-facility NA reasons say why.
+STATUS_ASSESSED_ALL_NA = "assessed — no facility has a result (see NA reasons)"
 
 
 def _hazard_status(hazards_config, hazard_id: str, hazard_results: list) -> str:
@@ -597,6 +601,12 @@ def _hazard_status(hazards_config, hazard_id: str, hazard_results: list) -> str:
     this run" rather than "not implemented".
     """
     if hazard_results:
+        if all(
+            getattr(r, "current_score", None) == "NA"
+            and getattr(r, "service_life_score", None) == "NA"
+            for r in hazard_results
+        ):
+            return STATUS_ASSESSED_ALL_NA
         return STATUS_ASSESSED
     definition = hazards_config.hazards.get(hazard_id)
     if definition is not None and not definition.ca_material:
@@ -724,7 +734,8 @@ def _write_ensemble_brackets_sheet(
         "IPCC AR6 'likely range' bracket [p17, p50, p83]. overlay_range is "
         "the AR6 'very likely range' overlay [p5, p50, p95] -- '—' when the "
         "hazard has no ensemble (deterministic-categorical hazards like "
-        "wildfire, tsunami, landslides). ensemble_agreement is the cross-"
+        "tsunami and landslides; wildfire's compound fire-weather part has "
+        "an ensemble, its fire-zone parts do not). ensemble_agreement is the cross-"
         "GCM consensus flag for Pattern A hazards; deterministic-"
         "categorical hazards show 'robust (deterministic)'. ensemble_gcms is "
         "the number of climate models behind the score, one vote per model: "

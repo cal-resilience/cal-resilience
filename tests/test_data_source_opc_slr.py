@@ -125,6 +125,27 @@ class TestDemPathResolution:
         assert OpcSlrSource()._dem_path == DEFAULT_DEM_PATH
 
 
+class TestDescribeElevationSource:
+    """Provenance names the elevation source actually used (#83)."""
+
+    def test_missing_dem_reports_epqs(self, tmp_path: Path) -> None:
+        src = OpcSlrSource(dem_path=tmp_path / "absent.tif")
+        d = src.describe()
+        assert d["elevation_source"] == "usgs_epqs"
+        assert d["dem_path"] is None
+
+    def test_no_dem_reports_epqs(self) -> None:
+        d = OpcSlrSource(dem_path=None).describe()
+        assert d["elevation_source"] == "usgs_epqs"
+        assert d["dem_path"] is None
+
+    def test_present_dem_is_named(self, tmp_path: Path) -> None:
+        dem = _make_synthetic_dem(tmp_path / "dem.tif")
+        d = OpcSlrSource(dem_path=dem).describe()
+        assert d["elevation_source"] == "dem"
+        assert d["dem_path"] == str(dem)
+
+
 class TestExposure:
     def test_sacramento_not_exposed_at_2100(self, tmp_path: Path) -> None:
         # Synthetic DEM at 50 meters (~164 ft) for all pixels
