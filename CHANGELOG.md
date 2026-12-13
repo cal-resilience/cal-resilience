@@ -22,6 +22,18 @@ requests) come first, grouped by what they change for a user. The entries after 
   use a synthetic office row. Run memo 022 no longer names individual SPI
   buildings.
 
+### Fixed (December 2026)
+
+- **Sea-level-rise provenance names the elevation source used** (#83). It
+  recorded the default DEM path even when no DEM was there and the elevation
+  came from USGS EPQS. Provenance now carries `elevation_source` (`dem` or
+  `usgs_epqs`) and gives `dem_path` only when the DEM was read. Scores are
+  unchanged.
+- **Workbook wording** (#84). The Ensemble Brackets note no longer lists
+  wildfire as a hazard without an ensemble, and the Portfolio Summary shows
+  "assessed — no facility has a result" for a hazard that ran but came back
+  NA everywhere. Scores are unchanged.
+
 ### Methodology (these change results)
 
 - **Extreme heat: cooling degree days on the daily mean.** `cdd_65f` was

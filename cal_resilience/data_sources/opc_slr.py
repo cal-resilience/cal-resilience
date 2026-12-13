@@ -38,6 +38,10 @@ log = logging.getLogger(__name__)
 ScenarioName = Literal["low", "intermediate_low", "intermediate", "intermediate_high", "high"]
 
 DEFAULT_PROJECTIONS_PATH = DEFAULT_CONFIG_DIR / "opc_slr_projections.yaml"
+# Not where scripts/build_portfolio_dem.py writes (portfolio_dem.vrt): the
+# builder prints the CAL_RESILIENCE_DEM_PATH line to export. The default is left
+# as is so existing runs keep reading the same file; describe() records the
+# source actually used either way (#83).
 DEFAULT_DEM_PATH = Path("data/interim/dem/portfolio_dem.tif")
 DEFAULT_EPQS_CACHE_PATH = Path("data/interim/elevations/epqs_cache.json")
 
@@ -205,11 +209,23 @@ class OpcSlrSource(DataSource):
     def is_available(self) -> bool:
         return self._projections_path.exists()
 
+    def _uses_dem(self) -> bool:
+        """True when elevations come from the local DEM, False for EPQS.
+
+        The single test both ``elevation_feet`` and ``describe`` use, so the
+        provenance names the source that actually supplied the elevation (#83).
+        """
+        return self._dem_path is not None and self._dem_path.exists()
+
     def describe(self) -> dict:
+        uses_dem = self._uses_dem()
         return {
             "source_metadata_key": self.source_metadata_key,
             "projections_path": str(self._projections_path),
-            "dem_path": str(self._dem_path) if self._dem_path else None,
+            # Only a DEM that was read is named; a configured-but-missing path
+            # falls through to EPQS and must not appear as the source (#83).
+            "dem_path": str(self._dem_path) if uses_dem else None,
+            "elevation_source": "dem" if uses_dem else "usgs_epqs",
             "vintage": "OPC 2024",
         }
 
@@ -256,7 +272,7 @@ class OpcSlrSource(DataSource):
            bounding-box DEM via USGS 3DEP and pointing ``dem_path`` at
            it.
         """
-        if self._dem_path is None or not self._dem_path.exists():
+        if not self._uses_dem():
             return self._elevation_via_epqs(lat, lon)
         import rioxarray  # noqa: F401  (registers .rio accessor)
         import xarray as xr

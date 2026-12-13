@@ -241,6 +241,9 @@ minutes, with nothing printed in between:
   was stopped after an hour, still inside the first cell. Warm the cache
   first, following
   [`docs/runbook/full_portfolio_prefetch.md`](docs/runbook/full_portfolio_prefetch.md).
+- The same holds for your own locations file: every grid cell not yet in the
+  cache is fetched on first use, so even three new sites in different parts
+  of the state can take an hour or more, with no progress output yet (#82).
 
 **What a fresh clone scores.** A run that leaves out `--hazard` scores seven
 hazards (drought, earthquake, extreme cold, extreme heat, high wind,

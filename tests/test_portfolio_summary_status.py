@@ -22,6 +22,7 @@ from cal_resilience.config import load_config
 from cal_resilience.portfolio.schema import Facility
 from cal_resilience.scoring.excel_writer import (
     STATUS_ASSESSED,
+    STATUS_ASSESSED_ALL_NA,
     STATUS_EXCLUDED,
     STATUS_NOT_SCORED,
     _hazard_status,
@@ -96,7 +97,7 @@ class TestSheetLayout:
 
     def test_every_hazard_row_carries_a_status(self, hazards_config) -> None:
         ws = self._summary(hazards_config)
-        valid = {STATUS_ASSESSED, STATUS_EXCLUDED, STATUS_NOT_SCORED}
+        valid = {STATUS_ASSESSED, STATUS_ASSESSED_ALL_NA, STATUS_EXCLUDED, STATUS_NOT_SCORED}
         rows = 0
         for row in range(5, 5 + len(hazards_config.hazards)):
             if ws.cell(row=row, column=1).value is None:
@@ -104,3 +105,21 @@ class TestSheetLayout:
             rows += 1
             assert ws.cell(row=row, column=2).value in valid
         assert rows == len(hazards_config.hazards)
+
+
+class TestAllNaStatus:
+    """A hazard whose every result is NA is not shown as plainly assessed (#84)."""
+
+    def test_all_na_results(self, hazards_config) -> None:
+        from types import SimpleNamespace
+
+        na = SimpleNamespace(current_score="NA", service_life_score="NA")
+        got = _hazard_status(hazards_config, "water_supply_drought", [na, na])
+        assert got == STATUS_ASSESSED_ALL_NA
+
+    def test_one_scored_result_is_assessed(self, hazards_config) -> None:
+        from types import SimpleNamespace
+
+        na = SimpleNamespace(current_score="NA", service_life_score="NA")
+        ok = SimpleNamespace(current_score="low", service_life_score="medium")
+        assert _hazard_status(hazards_config, "water_supply_drought", [na, ok]) == STATUS_ASSESSED
