@@ -57,6 +57,6 @@ class StubHazard(HazardAssessor):
             f"{type(self).__name__} has not been implemented yet. "
             f"See cal_resilience/hazards/extreme_heat.py for the reference "
             f"pattern (including ensemble propagation per "
-            f"docs/methods/ensemble_handling.md) and docs/contributing.md "
+            f"docs/methods/ensemble_handling.md) and CONTRIBUTING.md "
             f"for the PR checklist."
         )

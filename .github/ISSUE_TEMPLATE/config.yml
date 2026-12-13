@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and design discussion
+    url: https://github.com/cal-resilience/cal-resilience/discussions
+    about: Ask a question or discuss a design choice.
+  - name: Report a security vulnerability
+    url: https://github.com/cal-resilience/cal-resilience/security/policy
+    about: Please report security issues privately, as SECURITY.md describes.

@@ -64,8 +64,8 @@ running the geocoder, the Cal-Adapt prefetch).
   [`docs/adding_a_hazard.md`](docs/adding_a_hazard.md) for the
   end-to-end walkthrough (class + registration + config + test).
   Open a `[Implement]` issue first so two contributors don't race.
-* **Methodology research.** Six bounded research issues are live
-  with the `methods-review` label. Each issue's template
+* **Methodology research.** Bounded research issues are open
+  under the `methods-review` label. Each issue's template
   documents the exact deliverable, the maintainer's downstream
   action, and a level (`level-ugrad` / `level-grad`) so
   undergraduate and graduate contributors can pick fitting work. See

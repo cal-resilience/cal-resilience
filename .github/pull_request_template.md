@@ -12,7 +12,7 @@
 
 ## Checklist
 
-- [ ] I read `docs/contributing.md`
+- [ ] I read `CONTRIBUTING.md`
 - [ ] `pytest -m "not slow"` is green locally
 - [ ] `ruff check cal_resilience tests` is clean
 - [ ] `black --check cal_resilience tests` is clean
@@ -20,7 +20,7 @@
 - [ ] I updated `config/thresholds.yaml` / `config/hazards.yaml` only with
       prior approval, or I flagged TODOs for the reviewer to calibrate
 - [ ] I did **not** add new runtime dependencies (or I justified them in
-      `BUILD_LOG.md` and a maintainer signed off)
+      the PR description and a maintainer signed off)
 - [ ] Commit messages follow Conventional Commits
 - [ ] Output cells still carry full source provenance (`source_metadata`)
 

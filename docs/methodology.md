@@ -49,16 +49,22 @@ The seven LEED columns that appear in every output workbook are:
 | Current            | Baseline-horizon hazard score                                                  |
 | Service Life       | End-of-design-life (usually end-century) hazard score                          |
 | Exposure           | Same as Current — "is the facility exposed to this hazard today?"              |
-| Sensitivity        | Per-property-type default from `config/sensitivity_defaults.yaml`              |
-| Adaptive Capacity  | Output of the `adaptive_capacity_heuristic` in `config/thresholds.yaml`        |
-| Risk Rating        | `min(service_life, sensitivity)`; downgraded one step if adaptive capacity=high|
-| Potential Impact   | `max(risk, sensitivity)`                                                       |
+| Sensitivity        | From a Tier 2 `FacilityDetail` record; otherwise `requires_site_assessment`    |
+| Adaptive Capacity  | From a Tier 2 `FacilityDetail` record; otherwise `requires_site_assessment`    |
+| Risk Rating        | Same as Service Life (no sensitivity or adaptive-capacity modification)        |
+| Potential Impact   | From a Tier 2 `FacilityDetail` record; otherwise `requires_site_assessment`    |
+
+Columns 5–7 are never inferred from era or property type; see
+[`docs/methods/tier2_leed_columns.md`](methods/tier2_leed_columns.md).
 
 ## 3. Climate data: Cal-Adapt Analytics Engine (5th Assessment)
 
-Climate indicators are pulled from the [Cal-Adapt Analytics
-Engine](https://analytics.cal-adapt.org) via the
-[`climakitae`](https://github.com/cal-adapt/climakitae) Python client. The
+Climate indicators are read from the [Cal-Adapt Analytics
+Engine](https://analytics.cal-adapt.org) data on AWS, directly from its public S3
+Zarr stores (`xr.open_zarr` on `s3://cadcat/`; see
+[`docs/methods/cal_adapt_data_acquisition.md`](methods/cal_adapt_data_acquisition.md)),
+with the [`climakitae`](https://github.com/cal-adapt/climakitae) Python client kept
+as a fallback for cases the direct path does not cover. The
 engine hosts California's 5th Climate Change Assessment downscaled outputs:
 
 * **LOCA2-Hybrid** — statistical downscaling of 15 GCMs at 3 km daily

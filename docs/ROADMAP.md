@@ -65,15 +65,16 @@ point-based `screen-sites` prototype handles the practical case meanwhile.
 
 ## Released
 
-The framework package is at **v0.1.0** and is feature-complete in `main`. Releases to
-date are the published data libraries and the pinned input layers; the public
-source release is the next code milestone (see M2 below).
+The framework is pre-release: the package version is 0.1.0, and no source release has
+been tagged yet. Releases to date are the published data libraries and the pinned input
+layers; the public source release is the next code milestone (see M2 below).
 
-**Hazard library + scoring (v0.1.0 scope).** Ten assessors across Patterns A/B/C:
+**Hazard library + scoring (v0.1.0 scope).** Eleven scored hazards across Patterns A/B/C:
 extreme_heat, extreme_cold, drought, high_wind (A); wildfire, landslides, flooding,
-earthquake (B); sea_level_rise, tsunami (C). LEED v5 workbook with low/medium/high
-scoring. Three horizons under SSP3-7.0. *(wildfire_smoke, the 11th hazard, remains a
-stub — see M6.)*
+earthquake (B); sea_level_rise, tsunami (C); plus water-supply drought, scored in
+parallel to drought. LEED v5 workbook with low/medium/high scoring. Three horizons
+(1961–1990, 2031–2060, 2070–2099) under SSP3-7.0. *(wildfire_smoke remains a stub —
+see M6.)*
 
 **Tier 2 framework + LEED columns 5-7.** Schema, storage, registry, inference, and the
 detail-driven Sensitivity / Adaptive Capacity / Potential Impact columns derived from
@@ -264,7 +265,7 @@ contributor-weeks after the research decision.
 ### M7 — Excluded hazards scored (hurricanes, hail, tornadoes, winter storms)
 
 Four hazards are declared `ca_material: false` in `config/hazards.yaml` with no
-indicators, and the statewide run reports them as `NA` for all 26,206 facilities. LEED
+indicators, and the statewide run reports them as `NA` for all 26,285 facilities. LEED
 v5 names all four, so a prose exclusion is not evidence.
 
 **Decision 2026-09-04: implement them as scored hazards, not as exclusion validation.**
