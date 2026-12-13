@@ -112,7 +112,8 @@ ETo at CIMIS station locations from LOCA2-Hybrid, GitHub Release + **Zenodo DOI
 
 **Statewide runs.** Full-state assessment runs (run memos in
 [`prototype_runs/`](prototype_runs/)) serve as empirical baselines and validation
-gates. Their per-building files are not published yet (see M1 and M2 below).
+gates. Run 020 is published as county, building-type and statewide aggregates
+(`statewide-run-020-aggregates`); its per-building files are not published yet (see M2 below).
 
 **ETo driver-validation program.** A cross-check track validating the LOCA2 inputs to
 the projected-ETo chain against independent references: NASA POWER (temperature,
@@ -197,7 +198,10 @@ to withhold or aggregate. Post-flip: add the now-public repository URL as a rela
 identifier to the Zenodo records of the two data libraries (metadata edit, DOIs
 unchanged).
 
-**Status:** ready; the M1 drought gate is met. **Effort:** <1 week.
+**Status:** repository public and county-level aggregates published on 2026-12-13
+([`statewide-run-020-aggregates`](https://github.com/cal-resilience/cal-resilience/releases/tag/statewide-run-020-aggregates)).
+Still to do: the per-building results and their Zenodo record after the notice window
+(January 2027), the v0.1.0 source tag, and the Zenodo related-identifier edit.
 
 ### M3 — Water-supply refinement (largest active workstream)
 
