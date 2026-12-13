@@ -22,6 +22,16 @@ requests) come first, grouped by what they change for a user. The entries after 
   use a synthetic office row. Run memo 022 no longer names individual SPI
   buildings.
 
+### Changed (December 2026, before the public flip)
+
+- **Sample sites made non-identifying.** The prototype sites (`SITE-01` to
+  `SITE-08`) are given at 0.01° (about 1 km) in docs, notebooks and tests,
+  and their build years are dropped from the run 001/002 tables. Stored
+  notebook outputs were edited in place, not re-run; no result changed. The
+  Tier 2 notebook uses a synthetic `DEMO-01` record, and the SPI test fixtures
+  use a synthetic office row. Run memo 022 no longer names individual SPI
+  buildings.
+
 ### Methodology (these change results)
 
 - **Extreme heat: cooling degree days on the daily mean.** `cdd_65f` was
