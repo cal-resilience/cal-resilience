@@ -175,11 +175,11 @@ The wildfire hazard methodology in two deliberately separated
 parts. **What v0.1 ships**: a CAL FIRE FHSZ at-point classification
 plus a 0–500 m near-field exposure score in three Beverly tiers
 (deterministic, horizon-invariant; it replaced the 0–20 km multi-ring
-score, dev#375), with compound fire-weather days combined worst-of. **What v0.2 targets**: compound-triggering
-(multi-variable concurrent exceedance per the compound climate-
-extremes literature), building-scale 0–500 m exposure framing, and
-a Pattern A continuous-ensemble `hectares_burned` indicator on a
-Cal-Adapt fire-area projection. Records cal-resilience's stated
+score, dev#375), with compound fire-weather days (multi-variable concurrent exceedance per the
+compound climate-extremes literature, 8 models) combined worst-of. **What v0.2
+targets**: a fuller building-scale 0–500 m exposure measure and a Pattern A
+continuous-ensemble `hectares_burned` indicator on a Cal-Adapt fire-area
+projection. Records cal-resilience's stated
 methodological position beyond the LEED minimum.
 
 #### [wildfire_smoke_data.md](wildfire_smoke_data.md) — ~1,050 words

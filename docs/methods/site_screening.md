@@ -60,8 +60,9 @@ that **actually project** over horizons — and half of them do not:
 
 | Projects over horizons (shown `current→service_life`) | Static current-day layer (shown as a single value) |
 |---|---|
-| extreme_heat, extreme_cold, drought, high_wind (Pattern A ensemble) | wildfire (CAL FIRE FHSZ) |
-| sea_level_rise (OPC projections, when the county is known) | flooding (FEMA NFHL), landslides (CGS), earthquake (USGS NSHM), tsunami |
+| extreme_heat, extreme_cold, drought, high_wind (Pattern A ensemble) | flooding (FEMA NFHL) |
+| wildfire (compound fire-weather days projected; FHSZ and the 0–500 m score static) | landslides (CGS), earthquake (USGS NSHM), tsunami |
+| sea_level_rise (OPC projections, when the county is known) | |
 
 The static hazards set `horizon_invariant` on their result metadata: their
 `current` and `service_life` are structurally identical, so the console shows a
@@ -71,10 +72,11 @@ one-line legend under the table states the notation, and the `--output` CSV adds
 a `<hazard>_projects` flag beside each `<hazard>_current`/`<hazard>_service_life`
 pair.
 
-Two consequences worth stating to a decision-maker: **flooding and wildfire are
-*not* climate-adjusted** here — FEMA flood zones and FHSZ are current-day maps,
-so a site that climate change will make wetter or more fire-prone still shows a
-flat present-day score (LOCA2's frontal-precipitation low bias compounds this
+Two consequences worth stating to a decision-maker: **flooding is *not*
+climate-adjusted** here, and **wildfire only partly**: FEMA flood zones and FHSZ
+are current-day maps, so a site that climate change will make wetter still shows
+a flat present-day flood score, and wildfire changes only through projected fire
+weather, never through the fire hazard zone (LOCA2's frontal-precipitation low bias compounds this
 for flooding). And **earthquake never projects by design** (no future seismic
 projection in the framework). The `current→service_life` framing is truthful
 only for the projecting hazards above.

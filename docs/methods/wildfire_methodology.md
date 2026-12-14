@@ -4,19 +4,22 @@ This memo documents the wildfire hazard methodology in two
 deliberately separated parts:
 
 * **§"What v0.1 ships"** describes the indicators actually computed
-  by `cal_resilience/hazards/wildfire.py` in the v0.1 release: a CAL
-  FIRE Fire Hazard Severity Zone (FHSZ) at-point classification plus
-  a near-field exposure score combining FHSZ polygons at 0–500 m (it
-  replaced a 0–20 km multi-ring score in October 2026; dev#375). Both
-  indicators are deterministic and horizon-invariant.
-* **§"What v0.2 targets"** records the cal-resilience methodological
-  commitment beyond v0.1: a compound-triggering indicator informed by
-  the compound climate-extremes literature, a fuller building-scale
-  (0–500 m) exposure measure than the FHSZ-based near-field score
-  (fuel loads, defensible space, building hardening), and a Pattern A continuous-ensemble `hectares_burned` indicator
-  built on a Cal-Adapt fire-area projection. The v0.2 work is
-  scoped here so that the v0.1 implementation can be reviewed
-  honestly as a screening-level placeholder rather than as
+  by `cal_resilience/hazards/wildfire.py`: a CAL FIRE Fire Hazard
+  Severity Zone (FHSZ) at-point classification and a near-field
+  exposure score combining FHSZ polygons at 0–500 m (it replaced a
+  0–20 km multi-ring score in October 2026; dev#375), both
+  deterministic and horizon-invariant; and **compound fire-weather
+  days**, projected on a disclosed 8-model ensemble (Commitment 1,
+  delivered). The rating is the worst of the three, so only the
+  third changes between horizons (see Limitations, item 1).
+* **§"What v0.2 targets"** records the methodological commitments.
+  Commitment 1 (compound triggering) is delivered and scored. Still
+  to come: a fuller building-scale (0–500 m) exposure measure than
+  the FHSZ-based near-field score (fuel loads, defensible space,
+  building hardening), and a Pattern A continuous-ensemble
+  `hectares_burned` indicator built on a Cal-Adapt fire-area
+  projection. They are scoped here so that the shipped method can be
+  reviewed honestly as screening level rather than as
   cal-resilience's final position.
 
 The split is by design. The v0.1 indicators are reviewer-defensible
@@ -35,7 +38,7 @@ concurrent exceedance, and that is what the indicator counts.
 flowchart LR
     subgraph B["Baseline 1961-1990, per cell"]
         BT["tasmax"] --> TT["t_thr = p85"]
-        BV["VPD from tasmax + hurs"] --> VT["vpd_thr = p85"]
+        BV["VPD from tasmax + hursmin"] --> VT["vpd_thr = p85"]
         BW["wspeed"] --> WT["w_thr = p85"]
         BP["antecedent pr<br/>rolling sum"] --> PT["pr_thr = p15"]
     end
@@ -115,9 +118,12 @@ framework therefore returns the same FHSZ class for baseline,
 mid-century, and end-century — this is the deliberate cost of using
 the State Fire Marshal's authoritative map rather than a less
 authoritative but horizon-resolving alternative. Service-life
-ratings here reflect today's FHSZ, which understates climate-
-driven changes in fire regime; the v0.2 `hectares_burned` indicator
-below is what brings horizon variation back in.
+ratings from this indicator reflect today's FHSZ, which understates
+climate-driven changes in fire regime. Compound fire-weather days
+(Commitment 1) bring horizon variation into the rating, and set
+`high` where they reach 45 days a year; the planned `hectares_burned`
+indicator (Commitment 3) would add a fire-area projection beside
+them.
 
 #### Honest limitations
 
@@ -303,17 +309,16 @@ high regardless of the near-field score. The compound fire-weather
 indicator (Commitment 1) is then combined worst-of at every
 percentile.
 
-Both indicators are deterministic and horizon-invariant. The
-HazardResult's per-percentile category fields (`current_score_p17`,
-`current_score_p50`, `current_score_p83`) collapse to the same
-category, and `ensemble_agreement` is set to `"robust"` for every
-horizon. The LEED writer detects the
-`deterministic_categorical=True` flag on the IndicatorResult's
-`source_metadata` and renders the agreement column as
-`robust (deterministic)` to distinguish from a
-100%-of-GCMs-agreed ensemble run. The "Ensemble Range" column
-renders as e.g. `[high, high, high]` so a downstream consumer can
-tell the classification was unambiguous.
+The at-point and near-field indicators are deterministic and
+horizon-invariant: at every percentile they give the same category,
+and on their own they carry `deterministic_categorical=True`, which
+the LEED writer renders as `robust (deterministic)`. Compound
+fire-weather days carry the 8-model ensemble, so the combined rating
+has a real p17 / p50 / p83 range and an agreement flag
+(`ensemble_handling.md` decision 1) wherever fire weather sets or
+ties the category, e.g. `[low, medium, high]`. A facility whose
+category is set by FHSZ alone keeps a flat range such as
+`[high, high, high]`.
 
 ## What v0.2 targets
 
@@ -430,17 +435,14 @@ FHSZ + near-field layers — making wildfire a hybrid whose climate signal
 *projects* while its at-point layers stay horizon-invariant. Fuel-moisture is
 not directly available in LOCA2-Hybrid; the antecedent-precipitation deficit is
 its proxy. All thresholds, `n_required`, the percentile, and category cutoffs
-live in `config/thresholds.yaml::wildfire.compound_fire_weather_days`
-(`calibratable: true`). Computation in `wildfire.py::_compound_triggering`, with
+live in `config/thresholds.yaml::wildfire.compound_fire_weather_days`. Computation in `wildfire.py::_compound_triggering`, with
 the primitives `vapor_pressure_deficit` and `annual_concurrent_exceedance_days`
 in `hazards/_climate_utils.py`. When Cal-Adapt data is unavailable the hazard
-falls back to the deterministic FHSZ-only result (never hard-fails on climate).
+falls back to the deterministic FHSZ + near-field result (never hard-fails on climate).
 
-A v0.1 single-variable threshold would be methodologically
-indefensible enough that cal-resilience deliberately ships **no
-climate-driven wildfire indicator at all** in v0.1, falling back
-on FHSZ + ring exposure. The v0.2 work brings the climate
-ensemble back in *correctly*.
+A single-variable threshold would be methodologically indefensible,
+which is why the framework shipped no climate-driven wildfire
+indicator until this compound one was delivered.
 
 #### The compound indicator rests on a reduced ensemble — added 2026-10-05
 
@@ -455,8 +457,12 @@ reads "8 (reduced: wspeed, hursmin)".
 
 Four of the six missing models are high climate-sensitivity. The projection
 therefore likely *understates* future fire weather, and that matters here:
-compound days drive most of the step from current to service-life `high` in
-the statewide runs (run 014: 13,382 → 20,543 facilities).
+compound days are the only part of the rating that changes with the horizon.
+In statewide-run-020 they set the category of 9,754 of the 11,304 `medium`
+facilities at mid-century and add 920 `high` facilities by 2070–2099
+(Limitations, item 1). (Earlier runs reported a larger step, e.g. run 014:
+13,382 → 20,543 `high`; the fuel-dryness test was decided by rounding through
+statewide-run-018, see the correction below.)
 
 #### Correction (2026-12-03): the fuel-dryness test through statewide-run-018
 
@@ -616,9 +622,9 @@ alongside `fhsz_class`, `near_field_exposure_500m` and
 `compound_fire_weather_days`, with the combined wildfire rating
 becoming the worst of all four at each percentile.
 
-This is the indicator that brings horizon variation back into the
-wildfire rating — the cost of FHSZ being current-state-only is
-balanced by hectares_burned being projection-driven.
+It would be a second projecting indicator beside compound fire-weather
+days, and the first built on modelled fire area rather than fire
+weather.
 
 ## How this maps to LEED v5
 
@@ -631,14 +637,14 @@ those columns for every facility in the portfolio, anchoring the
 exposure-side severity to the combined `worst of (fhsz_class,
 near_field_exposure_500m, compound_fire_weather_days)` rating.
 
-The two LEED columns most directly tied to this methodology:
+The LEED columns most directly tied to this methodology:
 
-* **current exposure** — `fhsz_class` at-point category
-* **service-life exposure** — same `fhsz_class` (deterministic
-  horizon-invariant; future-period climate change is *not* captured
-  here in v0.1, which is the explicit trade-off documented in
-  Indicator 1 above; v0.2 `hectares_burned` brings horizon
-  variation in)
+* **current** and **exposure** — the combined rating at 1961–1990
+* **service life** and **risk** — the combined rating at 2070–2099
+
+Climate change reaches these columns only through compound
+fire-weather days; the FHSZ and near-field parts are today's map at
+every horizon (Limitations, item 1).
 
 LEED v5 does **not** require compound-triggering or 0–500 m
 exposure at any tier; both are cal-resilience methodological
@@ -648,16 +654,37 @@ catching up to a published requirement.
 
 ## Limitations (lead with these for external review)
 
-1. **No climate-driven wildfire indicator in v0.1.** The
-   methodology deliberately omits a Tmax / RH / wind-speed
-   threshold-counting indicator because a single-variable
-   threshold would be methodologically indefensible. The Pattern A
-   `hectares_burned` indicator that *would* provide a defensible
-   climate-driven signal is deferred to v0.2 pending Cal-Adapt
-   fire-area variable wiring. This means **v0.1 wildfire scores
-   are climate-invariant**: a facility in `very_high` FHSZ in
-   Riverside in 1990 has the same score as the same facility in
-   2090 under SSP3-7.0.
+> **Correction (2026-12-14).** Until this date the overview and item 1
+> below described compound fire weather as future work and wildfire
+> scores as climate-invariant. Compound fire-weather days have been
+> scored since they were delivered (Commitment 1); the text now
+> describes the shipped method. No result changes.
+
+1. **Through mid-century, the `high` group comes only from today's
+   FHSZ map.** CAL FIRE
+   does not project FHSZ, and the near-field score is built on it,
+   so both are the same at every horizon. Climate change enters the
+   rating only through compound fire-weather days. In
+   statewide-run-020 (26,285 facilities):
+
+   | | low | medium | high |
+   |---|---|---|---|
+   | 1961–1990 | 18,073 | 1,550 | 6,662 |
+   | 2031–2060 | 8,319 | 11,304 | 6,662 |
+   | 2070–2099 | 2,129 | 16,574 | 7,582 |
+
+   The 6,662 `high` facilities are the same at mid-century, every
+   one set by `fhsz_class`. Fire weather sets the category of 9,754
+   of the mid-century `medium` facilities, and reaches its `high`
+   band (45 days a year) at 920 facilities, only by 2070–2099. So
+   the column shows climate change mainly as movement from `low` to
+   `medium`, and it likely understates it: the compound ensemble
+   lacks four of the high-sensitivity models, and the 22 / 45-day
+   bands are screening conventions. A facility with no FHSZ land at
+   the point or within 500 m cannot reach `high` until fire weather
+   does. The planned
+   `hectares_burned` indicator (Commitment 3) would add a fire-area
+   projection beside compound days.
 2. **The near-field score measures fire-prone land, not fuel or
    building vulnerability.** It uses FHSZ as its hazard surface (see
    Indicator 2 and Commitment 2). It is useful for "which facilities
@@ -745,8 +772,8 @@ Derived from the 2026-06-12 Elicit synthesis on climate-risk
 threshold calibration across 500 screened papers
 (internal Elicit synthesis, out-of-tree). The synthesis directly anchors
 each of the three design north-stars with full DOIs and
-operational threshold values; v0.2 implementation will select among
-them based on LOCA2-Hybrid variable coverage.
+operational threshold values; the delivered indicator (Commitment 1)
+follows them within LOCA2-Hybrid variable coverage.
 
 * **Khorshidi MS, Dennison P, Nikoo M, et al. (2020).** *Increasing
   concurrence of wildfire drivers tripled megafire critical danger
