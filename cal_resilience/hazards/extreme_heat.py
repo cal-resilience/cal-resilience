@@ -5,13 +5,15 @@ should follow. Read it before writing a new one.
 
 Scientific summary
 ------------------
-Six indicators are computed per horizon. Four are *location-relative*
-(anchored to the facility's own historical distribution) and two are
-*absolute* (fixed temperature thresholds that let the portfolio be
-compared across climate zones):
+Six indicators are computed per horizon; five are scored and one is
+reported for context only. Four are *location-relative* (anchored to the
+facility's own historical distribution) and two are *absolute* (fixed
+temperature thresholds that let the portfolio be compared across climate
+zones):
 
 1. **annual_mean_max_temp** — mean of daily maximum air temperature over
-   the year, in °F. *(location-relative context)*
+   the year, in °F. *(location-relative context; reported, not scored:
+   it has no bands, so it never sets the category)*
 2. **days_above_threshold** — days per year whose daily max temperature
    exceeds the local Extreme Heat Threshold (EHT). The EHT is the 98th
    percentile of tasmax over the 1961-1990 historical baseline at that
@@ -32,7 +34,7 @@ compared across climate zones):
    exceeds 100 °F absolute. *(absolute)*
 
 **Aggregation across indicators.** The hazard's per-percentile score
-is the worst of all six indicators ("worst-of-all"). A reasonable
+is the worst of the five scored indicators ("worst-of-all"). A reasonable
 alternative is "two-axis": report the worst of the four location-
 relative indicators and the worst of the two absolute indicators
 separately, so that a Tahoe facility (``high`` on local-relative
@@ -51,8 +53,9 @@ reduction), then derives p17, p50, and p83 from that per-GCM vector.
 Each percentile is classified independently; the median category is
 headlined as ``current_score`` / ``service_life_score`` and the p17 /
 p83 categories ride alongside. Ensemble agreement at each horizon is
-the fraction of members that landed in the same category as the
-median's worst-indicator classification.
+the span of the p17 / p50 / p83 categories (``robust`` / ``likely`` /
+``contested``; ``ensemble_handling.md`` decision 1, computed in
+``hazards/_scoring.py``).
 
 Categorical sources with no ensemble dimension (FHSZ, FEMA flood zone)
 should not use this pattern — they stay on the simpler ``value``
@@ -234,9 +237,8 @@ class ExtremeHeatHazard(HazardAssessor):
             ]
             indicator_results.extend(horizon_indicators)
 
-            # Per-percentile hazard score = worst indicator at that percentile;
-            # agreement = share of GCMs whose worst-indicator category matches
-            # the median's.
+            # Per-percentile hazard score = worst scored indicator at that
+            # percentile; agreement = span of the p17 / p50 / p83 categories.
             scored = score_horizon(self, horizon_indicators)
             horizon_scores_p17[horizon.id] = scored.p17
             horizon_scores_p50[horizon.id] = scored.p50

@@ -16,7 +16,10 @@ LEED v5 lists one earthquake indicator in ``config/hazards.yaml``:
   Considered Earthquake ground-motion level that ASCE 7 builds its
   seismic design values on). Reference site class Vs30 = 760 m/s
   (NEHRP B/C boundary). Source: USGS National Seismic Hazard Model
-  2023, accessed via the ASCE 7-22 designmaps web service.
+  2018 (the model behind ASCE 7-22), accessed via the ASCE 7-22
+  designmaps web service (``earthquake_indicator_choice.md``, "Model
+  vintage"). The provenance key stays ``usgs_nshm_2023`` so existing
+  outputs keep the same schema.
 
 Methodological notes
 --------------------
@@ -26,11 +29,14 @@ hazard work could incorporate fault-slip-rate models for time-varying
 hazard, but the NSHM is the published authority and uses
 time-invariant occurrence rates.
 
-**Reference site class only.** PGA values are reported for Vs30 =
-760 m/s. A facility on softer soil (NEHRP D, E) experiences higher
-PGA than the BC reference; v0.2 will apply NEHRP site-class
-amplification factors when ``site_class_asce_7`` is populated in
-Tier 2 facility detail.
+**Site amplification from Tier 2.** The NSHM value is the BC-reference
+PGA (Vs30 = 760 m/s). When Tier 2 facility detail supplies
+``building.site_class_asce_7``, the reference PGA is multiplied by the
+ASCE 7 site coefficient F_PGA before it is classified (``_fpga`` below;
+factors in ``config/nehrp_site_amplification.yaml``). Site class F needs
+a site-specific study and is flagged, not amplified. Without a site
+class the reference PGA passes through unchanged, so deep-basin sites
+on soft soil are under-screened unless Tier 2 supplies one.
 
 **No GCM ensemble.** Earthquake hazard is geological, not climate-
 driven. ``deterministic_categorical=True`` on the source metadata;
@@ -38,7 +44,7 @@ driven. ``deterministic_categorical=True`` on the source metadata;
 
 **Three known limitations** documented in ``docs/hazards/earthquake.md``:
 
-1. Site amplification (above).
+1. Site amplification only when Tier 2 supplies a site class (above).
 2. Liquefaction — adjacent California seismic hazard, facility-
    specific, not scored in v0.1.
 3. Surface fault rupture (Alquist-Priolo fault zones) — not
@@ -46,9 +52,9 @@ driven. ``deterministic_categorical=True`` on the source metadata;
 
 References
 ----------
-* Petersen, M.D., et al. (2024), *The 2023 US 50-State National
-  Seismic Hazard Model: Overview and implications*, Earthquake
-  Spectra, https://doi.org/10.1177/87552930231215428.
+* Petersen, M.D., et al. (2020), *The 2018 update of the US National
+  Seismic Hazard Model: Overview of model and implications*,
+  Earthquake Spectra 36(1), 5-41.
 * USGS Earthquake Hazard Toolbox —
   https://earthquake.usgs.gov/nshmp/.
 * ASCE 7-22, Chapter 11 — Seismic Design Criteria.
