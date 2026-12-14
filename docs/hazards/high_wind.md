@@ -69,26 +69,32 @@ years to get the per-(GCM, horizon) value. Pattern A continuous-
 ensemble: 17/50/83 percentile aggregation across GCMs, cross-GCM
 agreement classification.
 
-Three categorical bands:
+Three categorical bands (`config/thresholds.yaml::high_wind`):
 
 ```yaml
 high_wind:
   annual_max_daily_wind:
-    medium_lower_bound: 20   # m/s
-    high_lower_bound: 30     # m/s
+    medium_lower_bound: 12   # m/s, about 27 mph daily mean
+    high_lower_bound: 18     # m/s, about 40 mph daily mean
     direction: ascending
     units: m_per_s
 ```
 
-* **low** (< 20 m/s): typical California facility. Daily-mean
-  doesn't break 20 m/s in any year of the horizon.
-* **medium** (20-30 m/s): elevated sustained wind in some year(s)
-  of the horizon. Diablo / Santa Ana exposure or coastal
+The bands were lowered from 20 / 30 m/s in May 2026: those values
+suit gusts, and a daily *mean* of 20 m/s almost never occurs, so
+every facility scored `low`. Daily-mean wind is not the 3-second
+peak gust used in ASCE 7 design.
+
+* **low** (< 12 m/s): the typical California facility.
+* **medium** (12-18 m/s): elevated sustained wind in the windiest
+  day of a typical year. Diablo / Santa Ana exposure or a coastal
   high-wind microclimate.
-* **high** (≥ 30 m/s): sustained-wind extreme in at least one
-  modelled year of the horizon. Rare for most California buildings;
-  typical of exposed ridges, mountain passes, and coastal
-  promontories.
+* **high** (≥ 18 m/s): a sustained-wind extreme. Rare: in statewide
+  run 020, 1 to 20 of 26,285 buildings depending on the horizon.
+
+The indicator needs daily wind speed, which 10 of the 15 LOCA2-Hybrid
+models publish, so it is scored on that disclosed reduced ensemble
+([`ensemble_handling.md`](../methods/ensemble_handling.md) decision 3).
 
 ## California-microclimate reality
 

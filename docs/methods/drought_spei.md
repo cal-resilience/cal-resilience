@@ -301,14 +301,15 @@ and `scale=24` to make the difference visible.
 ## The chosen indicator
 
 `spei_drought_fraction_12mo` — fraction of horizon months with
-SPEI-12 < -1.0 (the threshold that delineates "moderate
-drought" or worse, matching the U.S. Drought Monitor's D2 cutoff
-on the equivalent-percentile scale).
+SPEI-12 strictly below the cutoff, **−1.5** (McKee "severe" drought;
+`config/hazards.yaml` `drought.params.spei_cutoff`). The cutoff was
+−1.0 at first; see "The drought cutoff is configurable" and
+"Threshold values" below for why it moved.
 
 For each (GCM, horizon) pair the indicator is computed as:
 
 ```
-fraction = (count of months with SPEI-12 < -1.0) / (total horizon months)
+fraction = (count of months with SPEI-12 < -1.5) / (total horizon months)
 ```
 
 The hazard module then aggregates per-GCM values into the
@@ -501,9 +502,10 @@ the only term, so the bias lands undiluted.** Tracked as issue dev#247.
 > The figures in this section were measured on the unconverted index (see the
 > errata, dev#383); the mechanism it describes is unchanged.
 
-`drought.params.spei_cutoff` in `config/hazards.yaml` sets the SPEI value at or
-below which a month counts as in drought. **The default remains −1.0**; this
-section records why it became a configuration question.
+`drought.params.spei_cutoff` in `config/hazards.yaml` sets the SPEI value a
+month must fall strictly below to count as in drought. **It is −1.5** (it was
+−1.0 when this section was written); this section records why it became a
+configuration question.
 
 Run 012 measured what −1.0 costs. It is McKee's (1993) "moderate drought" bar,
 and under SSP3-7.0 a warmed California clears it in most months — so the
@@ -788,12 +790,12 @@ against its own 1961–1990 fit, so a *stationary* bias largely cancels. Only th
 PET trend moves the drought fraction. The input bias is therefore not a reason
 to discard the PM companion, and it is not why PM was not promoted.
 
-**Open: ensemble weighting (dev#355).** These numbers, like run 014, take ensemble
-percentiles over runs rather than one vote per GCM
+**Ensemble weighting (dev#355, resolved 2026-10-05).** These numbers, like run 014,
+took ensemble percentiles over runs rather than one vote per GCM; scoring has used
+one vote per GCM since 2026-10-05
 ([`ensemble_handling.md`](ensemble_handling.md) decision 2). The decision holds
 under either weighting: per GCM, PM at −1.0 is *more* saturated (85% `high` at
-0.50 / 0.85). statewide-run-015's band counts will differ from run 014's once
-dev#355 is fixed.
+0.50 / 0.85).
 
 ## Limitations
 

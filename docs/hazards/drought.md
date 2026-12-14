@@ -42,22 +42,25 @@ operational, and it acts through several distinct mechanisms:
 
 Single indicator: `spei_drought_fraction_12mo` — the fraction of
 months in the horizon period during which 12-month SPEI is below
--1.0 (moderate-or-worse drought territory). Higher fraction =
-more time in drought = worse exposure.
+-1.5 (McKee "severe" drought). Higher fraction = more time in
+drought = worse exposure.
 
 Three categorical bands (see
 [`config/thresholds.yaml::drought`](../../config/thresholds.yaml)):
 
 | Band | Fraction of horizon months in drought |
 |---|---|
-| low | < 20% |
-| medium | 20-30% |
-| high | ≥ 30% |
+| low | < 13% |
+| medium | 13-27% |
+| high | ≥ 27% |
 
-A 30-year baseline horizon (1961-1990) has by construction roughly
-16% of months below SPEI-12 = -1.0, which is what places the
-`low` band where it is. The `medium` and `high` bands flag
-horizons that have shifted measurably drier than baseline.
+A standardised index puts about 6.7% of baseline (1961-1990) months
+below -1.5, so every building is `low` at baseline by construction.
+The bands are twice and four times that rate (the rule the extreme-heat
+bands use): `medium` and `high` flag horizons that spend markedly more
+time in severe drought than the baseline. They are screening
+conventions; see
+[`docs/methods/drought_spei.md`](../methods/drought_spei.md).
 
 ## What the framework's output means for a planner
 

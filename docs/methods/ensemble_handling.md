@@ -74,10 +74,11 @@ wider tail than the headline likely range. Adding p5 and p95 as a
 parallel overlay (rather than replacing 17/83) preserves the framework's
 headline alignment with IPCC + OPC convention while giving consumers
 who need IPCC's wider tail an exact match without forking the
-methodology. The overlay is opt-in: by default the cal-resilience
-LEED workbook surfaces only the median and the 17/83 likely range;
-the 5/95 overlay is available via configuration and in machine-readable
-outputs (CSV, GeoJSON, the IndicatorResult Python object).
+methodology. The overlay is always computed and written: it appears in
+the workbook's Ensemble Brackets sheet (`overlay_range`) and in the
+machine-readable outputs (CSV, GeoJSON, the IndicatorResult Python
+object), but never on the official LEED template sheet, which shows the
+median category with the 17/83 likely range.
 
 **Why both, not one**: external reviewers (proposal 0004) have
 asked for both conventions in different contexts. IPCC's
@@ -121,7 +122,7 @@ AR6 calls it "one-model-one-vote."
 
 **Alternatives considered**
 
-- Equal weight per run (all 199 LOCA2 members treated identically).
+- Equal weight per run (all 62–70 LOCA2 runs per variable treated identically).
   Viable for rare-event frequency statistics where the extra sample
   count is genuinely informative; expert review should flag any
   indicator where this applies.
@@ -238,7 +239,9 @@ the reduction is never hidden.
   with the Ensemble Range column; wildfire's flag is taken from its combined
   category, not from compound fire weather alone.
 - **Portfolio Summary sheet** surfaces two counts per hazard:
-  "High (robust + likely)" and "High (any member)".
+  "High (robust + likely)" and "High (any member)". The second counts
+  facilities whose p17, p50 or p83 category is `high`, not facilities
+  where any single GCM reaches `high`.
 - **The number behind the category (added 2026-10-08).** Every category
   travels with the quantity behind it and the bands that classified it.
   - **Nomenclature.** The **governing** indicator is the one that set a
@@ -341,50 +344,50 @@ stays at the service-life horizon. A run that does not assess mid-century writes
 
 Days above local Extreme Heat Threshold per year at a downtown
 Sacramento site (38.58°N, -121.49°W), 2070–2099 horizon, SSP3-7.0.
-Current thresholds: medium ≥ 10, high ≥ 20.
+Current bands (`extreme_heat_thresholds.md`): medium ≥ 15, high ≥ 30.
 
-**Synthetic demonstration — replace with real Cal-Adapt data during
-Phase B methods review.** GCM names are real LOCA2 members; numbers
-come from the synthetic generator in `tests/test_hazard_extreme_heat.py`.
+**Synthetic demonstration.** The GCM names are the 14 LOCA2-Hybrid
+models with SSP3-7.0 (HadGEM3-GC31-LL has none); the numbers are
+illustrative, not Cal-Adapt output.
 
 | GCM | Days above EHT / yr |
 |---|---|
 | ACCESS-CM2 | 38 |
-| ACCESS-ESM1-5 | 42 |
-| CanESM5 | 61 |
+| CESM2-LENS | 42 |
 | CNRM-ESM2-1 | 35 |
 | EC-Earth3 | 41 |
 | EC-Earth3-Veg | 44 |
 | FGOALS-g3 | 28 |
 | GFDL-ESM4 | 31 |
-| HadGEM3-GC31-LL | 47 |
-| INM-CM4-8 | 24 |
 | INM-CM5-0 | 26 |
 | IPSL-CM6A-LR | 52 |
+| KACE-1-0-G | 61 |
 | MIROC6 | 33 |
 | MPI-ESM1-2-HR | 37 |
 | MRI-ESM2-0 | 36 |
+| TaiESM1 | 24 |
 
-Summary statistics (15 GCMs, equal weight):
+Summary statistics (14 GCMs, one vote each; no model average is
+reported, by design):
 
 | Statistic | Value | Category |
 |---|---|---|
-| Mean | 38.3 | high |
-| Median (p50) | 37 | high |
-| p17 | 29 | high |
-| p83 | 46 | high |
-| Std dev | 9.9 | — |
-| Range | 24 – 61 | low → high |
+| p17 | 28.6 | medium |
+| Median (p50) | 36.5 | high |
+| p83 | 43.6 | high |
+| Range | 24 – 61 | medium → high |
 
-**Agreement**: p17, p50 and p83 all land in `high` (15/15 GCMs do).
-Under the decision this cell is `robust` at `high`; the sponsor can trust the headline. A
-Sierra-foothill site at the same horizon might return p17 =
-low, p50 = medium, p83 = high — a `contested` cell the sponsor should
-know about.
+**Agreement**: p17 lands in `medium`, p50 and p83 in `high`. The span
+covers two adjacent categories, so under decision 1 this cell is
+`likely` at `high`. If p17, p50 and p83 all landed in `high` it would be
+`robust`; a Sierra-foothill site at the same horizon returning p17 =
+low, p50 = medium, p83 = high would be `contested`, a cell the reader
+should know about.
 
 ### Reproducing this table
 
-The per-GCM row in the synthetic demonstration is produced by
+The table above is illustrative. The tests that exercise the same
+machinery on a synthetic ensemble are
 ``tests.test_hazard_extreme_heat.TestExtremeHeatHazard.test_ensemble_fields_populated``:
 
 ```bash
@@ -401,7 +404,7 @@ LOCA2-Hybrid once Phase B is underway.
 
 ```mermaid
 flowchart LR
-  A[climakitae fetch<br/>(time × simulation × y × x)] --> B[reduce_to_point<br/>(time × simulation)]
+  A[direct S3 Zarr fetch<br/>(time × simulation × y × x)] --> B[reduce_to_point<br/>(time × simulation)]
   B --> C[per-GCM indicator<br/>(one value per GCM)]
   C --> D[percentile_threshold<br/>p17 / p50 / p83]
   D --> E[classify each percentile<br/>into low/medium/high]
@@ -435,10 +438,12 @@ These changes land in code during Part 3 of the pivot:
   columns.
 - `scoring/excel_writer.py` extends the per-facility sheet and the
   Portfolio Summary with the new columns.
-- `config/ensemble.yaml` records percentile choices, GCM inclusion,
-  weighting rule, and agreement cutoffs.
+- `config/ensemble.yaml` records percentile choices, GCM inclusion and
+  the weighting rule. The agreement rule (decision 1) is in code: the
+  loader refuses an `agreement_thresholds` key, and only equal-per-GCM
+  weighting is accepted.
 
-Existing hazard code (`extreme_heat.py`, all ten stubs) is touched
+Existing hazard code (`extreme_heat.py` and the other hazard modules) is touched
 only to pass the preserved `simulation` dimension through — no
 scientific logic changes.
 
@@ -463,9 +468,11 @@ subset (Q3 alternative); the others are secondary.
    separately so the reader sees the tail risk is a sensitivity
    rather than a headline?
 6. **Threshold-boundary cells.** A member landing within 5% of a
-   threshold boundary (INM-CM4-8 at 24 days when the cutoff is 20)
+   threshold boundary (e.g. 29 days against the 30-day `high` band)
    could tip a cell. Round outward, keep the raw category, or surface
    a "near-boundary" flag?
 
-Each of these is a YAML-only change in `config/ensemble.yaml` plus
-(where relevant) a short update to the agreement-classifier code.
+Percentile choices and GCM inclusion are changes in
+`config/ensemble.yaml`; ECS weighting (2) and the agreement rule (4)
+are code changes, because the loader refuses anything other than
+equal-per-GCM weighting and the span rule.

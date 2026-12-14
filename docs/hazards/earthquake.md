@@ -21,8 +21,11 @@ exceeded over the typical 50-year design life of a building. Equivalent
 return period: ~2,475 years (−50 / ln 0.98); the often-quoted 475 years
 is the 10%-in-50-years level. In ASCE 7 this is the Maximum Considered
 Earthquake (MCE) ground-motion level, from which seismic design values
-for new construction are derived. Source: USGS National
-Seismic Hazard Model 2023, the current published authority.
+for new construction are derived. Source: the USGS 2018 National
+Seismic Hazard Model, the model behind ASCE 7-22, read through the
+ASCE 7-22 design-parameter service. The framework moves to the 2023
+model when California adopts ASCE 7-28
+([`earthquake_indicator_choice.md`](../methods/earthquake_indicator_choice.md)).
 
 ## Why most California facilities will score high
 
@@ -58,7 +61,8 @@ California is California.
 
 Three known limitations of the baseline (site-class-BC) earthquake
 hazard. Site amplification is now addressed when Tier 2 detail is
-available; liquefaction and fault rupture remain v0.2 Tier 2 items.
+available; liquefaction and fault rupture are not sampled (Tier 2 can
+record them, but they are not yet used in scoring).
 
 ### 1. Site amplification — addressed with Tier 2 detail
 
@@ -90,10 +94,9 @@ Christchurch CBD damage are textbook examples.
 
 CGS publishes the California Liquefaction Hazard Zones map, which
 overlays at-point liquefaction susceptibility on the seismic
-hazard. The framework's v0.1 earthquake hazard does not consult
-this map; the Tier 2 schema includes `liquefaction_zone_status`
-for v0.2 to flag facilities in mapped liquefaction zones as a
-separate indicator.
+hazard. The framework does not consult this map. The Tier 2
+schema can record `liquefaction_zone_status`, but scoring does not
+use it yet.
 
 ### 3. Surface fault rupture
 
@@ -105,9 +108,9 @@ Earthquake Fault Zoning Act (1972) maps California's mapped
 active faults into Earthquake Fault Zones with regulated setback
 requirements.
 
-The v0.1 earthquake hazard does not flag fault-rupture zones; the
-Tier 2 schema includes `surface_fault_rupture_zone_status` for
-v0.2 to flag this.
+The earthquake hazard does not flag fault-rupture zones. The Tier 2
+schema can record `surface_fault_rupture_zone_status`, but scoring
+does not use it yet.
 
 ## Building implications
 
@@ -134,25 +137,32 @@ For facilities scoring `high` on earthquake (most of California):
 
 ## Tier 2 enhancement path
 
-With Tier 2 facility detail, the v0.2 earthquake hazard can:
+With Tier 2 facility detail, the earthquake hazard already applies
+NEHRP site-class amplification: when `site_class_asce_7` is
+populated, the reference PGA is multiplied by the ASCE 7-16 Table
+11.8-1 `F_PGA` before it is classified (site class F is flagged for
+a site-specific study, not amplified). Without a site class, the
+reference-Vs30 PGA passes through unchanged.
 
-1. Apply NEHRP site-class amplification to PGA when
-   `site_class_asce_7` is populated.
-2. Score liquefaction-zone facilities with a separate indicator
+Still to come:
+
+1. Score liquefaction-zone facilities with a separate indicator
    when `liquefaction_zone_status` is populated.
-3. Flag fault-rupture-zone facilities when
+2. Flag fault-rupture-zone facilities when
    `surface_fault_rupture_zone_status` is populated.
-4. Optionally apply ASCE 7 Risk Category III/IV deterministic-
-   cap rules when the facility's importance category is known.
-
-v0.1 reports the reference-Vs30 PGA only; that's the published
-authority and the appropriate Class 1 screening output.
+3. Optionally apply ASCE 7 Risk Category III/IV rules when the
+   facility's importance category is known.
 
 ## References
 
+* Petersen, M.D., et al. (2020), *The 2018 update of the US
+  National Seismic Hazard Model: Overview of model and
+  implications*, Earthquake Spectra 36(1), 5-41. The model behind
+  ASCE 7-22 and the values used here.
 * Petersen, M.D., et al. (2024), *The 2023 US 50-State National
   Seismic Hazard Model: Overview and implications*, Earthquake
-  Spectra, https://doi.org/10.1177/87552930231215428.
+  Spectra, https://doi.org/10.1177/87552930231215428. Not yet used
+  (see above).
 * ASCE 7-22 — Minimum Design Loads for Buildings and Other
   Structures, Chapter 11 (Seismic Design Criteria).
 * California Geological Survey — Earthquake Hazard Zones
