@@ -71,8 +71,8 @@ engine hosts California's 5th Climate Change Assessment downscaled outputs:
   resolution. This is the default for long-timeseries work (heat days, CDD,
   precipitation extremes).
 * **WRF** — dynamical downscaling of 8 GCMs at 3 km hourly resolution. Used
-  for hazards that need sub-daily temporal detail (wind speeds, derived heat
-  indices).
+  by the California Future Weather Library (hourly weather files); no scored
+  hazard reads it. High wind uses LOCA2-Hybrid daily-mean `wspeed`.
 
 All fetches go through `cal_resilience.data_sources.cal_adapt.CalAdaptSource`,
 which handles CMIP6 short-name → climakitae display-name translation, scenario
@@ -96,12 +96,14 @@ override with the CLI `--scenario` flag.
 Hazards that are not climate-driven, or that need a point-in-polygon lookup
 rather than a timeseries, go through dedicated `DataSource` subclasses:
 
-* **Wildfire** — CAL FIRE 2024 Fire Hazard Severity Zones (SRA + LRA combined)
+* **Wildfire** — worst of the CAL FIRE 2024 Fire Hazard Severity Zone at the
+  point (SRA + LRA combined), a 0–500 m near-field score on the same zones, and
+  compound fire-weather days from LOCA2-Hybrid (8 GCMs)
 * **Flooding** — FEMA National Flood Hazard Layer (offline GeoParquet + live REST fallback)
 * **Tsunami** — CGS 2021 tsunami hazard areas
 * **Sea-level rise** — OPC 2024 projection table + USGS 3DEP DEM lookup
-* **Landslides** — USGS US landslide susceptibility map (stub)
-* **Earthquake** — USGS 2018 National Seismic Hazard Model, via the ASCE 7-22 design-parameter service (stub)
+* **Landslides** — CGS Map Sheet 58 (deep-seated landslide susceptibility)
+* **Earthquake** — USGS 2018 National Seismic Hazard Model, via the ASCE 7-22 design-parameter service
 
 See `docs/data_sources.md` for the full list with citations and known
 limitations.
@@ -140,7 +142,7 @@ resolve a facility to coordinates, in precedence order:
    | Provider | Class | When to use |
    |---|---|---|
    | **Nominatim** (OpenStreetMap) | `NominatimGeocoder` | The default. Free, no account required, unlimited in aggregate. Suitable for full-portfolio runs but has an elevated failure rate on workbook addresses with suite numbers, multi-address entries, or government-specific landmarks. |
-   | **Mapbox** (v5 `/geocoding/places`) | `MapboxGeocoder` | Opt-in paid fallback. Requires `MAPBOX_TOKEN` in the environment and a Mapbox account (generous free tier, paid beyond ~100k req/mo). Generally higher success rate on the hard addresses Nominatim misses. Invoke via `cal_resilience geocode --provider mapbox ...`. |
+   | **Mapbox** (v5 `/geocoding/places`) | `MapboxGeocoder` | Opt-in paid fallback. Requires `MAPBOX_TOKEN` in the environment and a Mapbox account (generous free tier, paid beyond ~100k req/mo). Generally higher success rate on the hard addresses Nominatim misses. Invoke via `cal-resilience geocode --provider mapbox ...`. |
 
 Use Nominatim by default for the full portfolio; capture what it returns in
 the Parquet cache; then promote the addresses that still failed into

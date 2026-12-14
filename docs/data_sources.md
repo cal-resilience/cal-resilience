@@ -110,13 +110,14 @@ metres (3DEP default); `OpcSlrSource` converts to feet.
 | Source                                       | Vintage | Access                                               |
 |----------------------------------------------|---------|------------------------------------------------------|
 | USGS 2018 National Seismic Hazard Model      | 2018    | ASCE 7-22 design-parameter web service              |
-| USGS US Landslide Susceptibility Map         | 2022    | ScienceBase raster download (stub)                  |
+| CGS Map Sheet 58, deep-seated landslide susceptibility | 2011 | ArcGIS REST identify per point (local raster optional) |
 | CGS California Tsunami Hazard Area maps      | 2021    | Shapefile download; GeoParquet cached               |
 
 **Caveats**
 
-* Earthquake and landslide adapters are stubs in v0.1 — the integration tests
-  fail deliberately so a contributor pays attention when picking them up.
+* Liquefaction and surface fault rupture are not sampled; see
+  [`methods/earthquake_indicator_choice.md`](methods/earthquake_indicator_choice.md).
+* Map Sheet 58 covers deep-seated landslides, not shallow or debris-flow failures.
 
 ## Geocoding
 

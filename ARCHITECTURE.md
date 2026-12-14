@@ -86,13 +86,14 @@ portfolio. A Class 1 output should point a facilities team at which
 buildings need a Class 2 study; it cannot replace one. The Class 1 /
 Class 2 boundary in this framework follows **Tier 1 / Tier 2 data
 availability** — whether building-level detail is on hand for a given
-facility — not portfolio-versus-site context. A candidate-site
-screening (planned v0.4) is also Class 1 work; what separates Class 1
-from Class 2 is data depth, not user role.
+facility — not portfolio-versus-site context. Candidate-site
+screening (the point-based `screen-sites` prototype; polygon-aware
+screening is planned for v0.4) is also Class 1 work; what separates
+Class 1 from Class 2 is data depth, not user role.
 [`docs/scope.md`](docs/scope.md) is the canonical scope statement;
 [`docs/architecture/tier_2_schema.md`](docs/architecture/tier_2_schema.md)
-is the v0.2 plan for moving facilities from Class 1 to Class 2 when
-building-detail data becomes available.
+specifies the Tier 2 building-detail record that moves a facility
+from Class 1 to Class 2 when that data is on hand.
 
 ## 2. Scientific framework
 
@@ -305,10 +306,9 @@ shapes. The plug-in system supports all three through the same
 `IndicatorResult` / `HazardResult` types. A new hazard picks the
 shape that matches its underlying data — the pipeline is shape-
 agnostic; the distinction surfaces only in the rendered output and
-in the per-percentile category fields. Ten reference modules cover
-the three patterns as of Round 4 (April 2026), with one Pattern A
-stub (`wildfire_smoke`) deferred to v0.2 pending external PM2.5
-data integration:
+in the per-percentile category fields. Eleven scored hazards cover
+the three patterns; one hazard, `wildfire_smoke`, is still a stub
+because Cal-Adapt publishes no PM2.5 projection:
 
 * **Pattern A — Continuous, ensemble-driven.** The indicator is a
   number (days per year, degree-days, max wind speed) computed per
@@ -317,10 +317,10 @@ data integration:
   `p17` / `p50` / `p83` percentiles are derived;
   `HazardResult.ensemble_agreement[horizon]` is one of `robust` /
   `likely` / `contested` based on the cross-GCM category consensus.
-  The reference is `extreme_heat.py`. Future Pattern-A hazards
-  (`drought`, `high_wind`, `extreme_cold`, `wildfire_smoke`, plus the
-  planned `hectares_burned` indicator on `wildfire`) follow the same
-  shape.
+  The reference is `extreme_heat.py`; `drought.py`, `high_wind.py`,
+  `extreme_cold.py` and wildfire's compound fire-weather indicator
+  follow the same shape, as would `wildfire_smoke` and the planned
+  `hectares_burned` indicator on `wildfire`.
 * **Pattern B — Deterministic, categorical (point-in-polygon, multi-
   class).** The indicator is a class string returned by a single
   geographic lookup against a static layer published by an
@@ -372,8 +372,8 @@ spell out the distinction at
 [`notebooks/05_landslides_hazard_walkthrough.ipynb`](notebooks/05_landslides_hazard_walkthrough.ipynb)
 (B, raster-source).
 
-The architecture is meant to keep this taxonomy stable as the
-remaining six stubs get implemented over Phase B.
+The architecture is meant to keep this taxonomy stable as further
+hazards and indicators are added.
 
 ### Scoring separation
 
@@ -404,67 +404,58 @@ operations behind `geocode`, `assess`, and `summarize` subcommands.
 Three worked examples follow the same shape: files to touch, diff
 sketch, tests to add.
 
-### 4.1 Add a new hazard — wildfire
+### 4.1 Add a new hazard — wildfire smoke
 
-Wildfire is the best starting point because its data source
-(`CalFireFhszSource`) and threshold config (`wildfire.fhsz_class` in
-`config/thresholds.yaml`) are in place.
-
-**Files to touch**
-
-- `cal_resilience/hazards/wildfire.py` (replace the stub)
-- `tests/test_hazard_wildfire.py` (new file)
-- `tests/test_hazard_stubs.py` (remove `wildfire` from `STUB_IDS`)
-
-**Diff sketch for `wildfire.py`**
-
-Start from the stub. Replace the `StubHazard` base with `HazardAssessor`.
-Set `required_sources = ["calfire_fhsz", "cal_adapt"]`. In `__init__`,
-fetch both sources via `get_source(name)`. In `assess(facility, horizons)`,
-call `calfire_source.classify(facility.latitude, facility.longitude)` to
-get the FHSZ class as a string; classify it via `self.classify("fhsz_class",
-fhsz_value)`. For the `hectares_burned` indicator, fetch modelled annual
-burn area from Cal-Adapt within a 10 km bounding box around the point and
-aggregate per year. Build one `IndicatorResult` per (indicator, horizon),
-aggregate the indicators to a single hazard score by taking the worst of
-the per-indicator classifications, and return a `HazardResult` with
-`risk_class=1`.
-
-**Tests**
-
-One unit test with a mocked `CalFireFhszSource` that returns
-`"very_high"` and asserts the hazard returns `current_score="high"`. One
-unit test with a synthetic Cal-Adapt burn-area series. One
-`@pytest.mark.slow` test that hits real data for one Sierra facility.
-
-### 4.2 Add a new data source — USGS NSHM
-
-The USGS 2023 [National Seismic Hazard
-Model](https://www.usgs.gov/programs/earthquake-hazards/national-seismic-hazard-model)
-publishes peak ground acceleration (PGA) with a 2% probability of
-exceedance in 50 years, as a raster.
+`wildfire_smoke` is the one hazard still registered as a stub
+(`cal_resilience/hazards/wildfire_smoke.py`, listed in `STUB_IDS`). It
+needs a PM2.5 source first (see 4.2); Cal-Adapt publishes none.
 
 **Files to touch**
 
-- `cal_resilience/data_sources/usgs_nshm.py` (new)
-- `config/sources.yaml` (add the `usgs_nshm` entry — already stubbed)
-- `tests/test_data_source_usgs_nshm.py` (new)
+- `cal_resilience/hazards/wildfire_smoke.py` (replace the stub)
+- `config/thresholds.yaml` (review the existing `smoke_days` bands)
+- `tests/test_hazard_wildfire_smoke.py` (new file)
+- `tests/test_hazard_stubs.py` (remove `wildfire_smoke` from `STUB_IDS`)
 
 **Diff sketch**
 
-Subclass `DataSource`. Set `source_metadata_key = "usgs_nshm"`. Take an
-optional `raster_path` in `__init__`. Implement `is_available()` as a
-file-exists check. Implement `describe()` to return the vintage and
-path. Add a `pga_at_point(lat, lon) -> float` method using `rioxarray`
-to sample the nearest pixel, converting to g. Decorate the class with
-`@register("usgs_nshm")`. Once the source exists, replace the
-`earthquake.py` stub using the same pattern as the wildfire example.
+Replace the `StubHazard` base with `HazardAssessor` and set
+`required_sources` to the new PM2.5 source. If the source is a
+climate-model ensemble, follow `extreme_heat.py`: compute the indicator
+per member, build it with `IndicatorResult.from_ensemble`, and classify
+each percentile. If it is a static layer, follow `wildfire.py`'s
+deterministic path (`deterministic_categorical=True`). Return one
+`HazardResult` with `risk_class=1`; never turn missing data into `low`.
 
 **Tests**
 
-One unit test with a synthetic GeoTIFF placed in `tmp_path` that
-asserts `pga_at_point` returns the expected value. One integration
-test (`slow`-marked) that downloads the real raster and samples one
+One unit test with a mocked source and synthetic values that asserts
+the expected categories. One `@pytest.mark.slow` test against real data
+for one facility.
+
+### 4.2 Add a new data source
+
+`cal_resilience/data_sources/usgs_nshm.py` is a compact model: a
+web-service adapter with an on-disk JSON cache, retries and a
+`describe()` block that travels into provenance.
+
+**Files to touch**
+
+- `cal_resilience/data_sources/<name>.py` (new)
+- `config/sources.yaml` (add the entry)
+- `tests/test_data_source_<name>.py` (new)
+
+**Diff sketch**
+
+Subclass `DataSource`, set `source_metadata_key`, and decorate the class
+with `@register("<name>")`. Implement `is_available()` (cache or file
+present), `describe()` (vintage, version, path or URL) and one
+point-query method that returns values in documented units.
+
+**Tests**
+
+One unit test with a synthetic file or mocked response in `tmp_path`.
+One `slow`-marked integration test that queries the real source for one
 California point.
 
 ### 4.3 Recalibrate extreme-heat thresholds
@@ -477,15 +468,13 @@ want different cutoffs.
 **Files to touch**
 
 - `config/thresholds.yaml`
-- `tests/fixtures/extreme_heat_regression.json` (new, optional)
 - `tests/test_hazard_extreme_heat.py` (adjust one assertion)
 
 **Diff sketch**
 
 Edit `thresholds.yaml` under `extreme_heat.days_above_threshold`,
 `heatwave_count`, and `cdd_65f`. Add an inline comment citing the CHAT
-source and its California-specific rationale. Add a regression fixture
-with expected scores for three reference facilities. Update the
+source and its California-specific rationale. Update the
 extreme-heat test to assert against the new thresholds. No Python code
 changes.
 
@@ -525,12 +514,12 @@ HVAC sizing and condition, retrofit history, business-continuity
 status, finish-floor elevations, fragility-mapping inputs — that
 the portfolio property list does not carry. Inferring those columns
 from era-and-property-type heuristics produces something less
-trustworthy than an honest placeholder, so v0.1 emits the literal
-string `requires_site_assessment` for all three columns. v0.2 will
-introduce a `FacilityDetail` schema (specified in
-[`docs/architecture/tier_2_schema.md`](docs/architecture/tier_2_schema.md))
-that, when populated for a facility, lets the framework answer
-columns 5-7 with proper provenance. *Most affected:* a reviewer who
+trustworthy than an honest placeholder, so without building detail
+the framework emits the literal string `requires_site_assessment` for
+all three columns. A Tier 2 `FacilityDetail` record (specified in
+[`docs/architecture/tier_2_schema.md`](docs/architecture/tier_2_schema.md)),
+when supplied for a facility, lets the framework answer columns 5-7
+with proper provenance. *Most affected:* a reviewer who
 reads the placeholder as a missing feature rather than a deliberate
 scope position. *What to do:* point reviewers at
 [`docs/scope.md`](docs/scope.md); the placeholder is the right

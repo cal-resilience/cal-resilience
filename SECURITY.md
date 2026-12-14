@@ -28,4 +28,4 @@ accuracy of the climate projections themselves (raise those as methodology issue
 
 ## Supported versions
 
-Security fixes are applied to the latest released version on the default branch.
+Security fixes are applied to the default branch (`main`). No source release has been tagged yet; the published releases are data libraries and aggregates.

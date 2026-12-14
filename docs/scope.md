@@ -40,8 +40,9 @@ The framework's outputs map to two external standards:
     always out of scope for this framework.
 
   The Class 1 / Class 2 distinction follows **Tier 1 / Tier 2 data
-  availability**, not portfolio-versus-site context. A candidate-
-  site screening (planned v0.4 work) is also Class 1.
+  availability**, not portfolio-versus-site context. Candidate-
+  site screening (the point-based `screen-sites` prototype; polygon-aware
+  screening is planned for v0.4) is also Class 1.
 
 * **LEED v5 Climate Resilience Assessment Template** (USGBC, BD+C
   Climate Resilience Assessment, 2024). The template asks each
@@ -66,8 +67,8 @@ The remaining **three columns require building-level information**
 that is not present in a portfolio property list and cannot be
 honestly inferred from address, square footage, construction year,
 or property type alone. They are populated with the placeholder
-value `requires_site_assessment` until building-level data is
-collected through the v0.2 Tier 2 schema:
+value `requires_site_assessment` unless building-level data is
+supplied through the Tier 2 schema:
 
 * **Sensitivity**
 * **Adaptive Capacity**
@@ -104,9 +105,10 @@ honest answer.
 
 ## The roadmap for filling these columns honestly
 
-v0.2 will introduce a **Tier 2 building-detail schema**, specified
-in [`docs/architecture/tier_2_schema.md`](architecture/tier_2_schema.md).
-When populated for a facility, the schema lets the framework answer
+The **Tier 2 building-detail schema**, specified in
+[`docs/architecture/tier_2_schema.md`](architecture/tier_2_schema.md)
+and implemented in `cal_resilience/tier2/` (`cal-resilience tier2`
+commands), fills them. When populated for a facility, the schema lets the framework answer
 columns 5-7 with proper provenance: each Tier 2 field carries
 metadata for `source`, `last_updated`, `last_reviewed_by`, and
 `confidence` (high / medium / low / unknown), and the LEED workbook
@@ -120,9 +122,9 @@ framework's purpose is not to substitute for site-level assessment
 but to identify which facilities warrant the more intensive Class 2
 assessment that *can* answer columns 5-7 honestly.
 
-A v0.4 candidate-site screening capability will operate at the same
-Class 1 depth on arbitrary candidate coordinates rather than a known
-portfolio. Same hazard library, same column boundaries; different
+Candidate-site screening (`cal-resilience screen-sites`, point-based
+today; polygon-aware in v0.4) operates at the same Class 1 depth on
+arbitrary candidate coordinates rather than a known portfolio. Same hazard library, same column boundaries; different
 input boundary and decision context.
 
 ## Why this honesty matters
@@ -147,8 +149,8 @@ business-continuity records that are facility-system-specific.
   / Class 3 progression underlying this document.
 * U.S. Green Building Council. *LEED v5 BD+C Climate Resilience
   Assessment Template.* The seven-column scoring grid this
-  framework populates, with columns 5-7 deferred to v0.2.
+  framework populates; columns 5-7 come from Tier 2 data where supplied.
 * [`docs/architecture/tier_2_schema.md`](architecture/tier_2_schema.md)
-  — the v0.2 plan for filling columns 5-7 honestly.
+  — the schema for filling columns 5-7 honestly.
 * [`ARCHITECTURE.md`](../ARCHITECTURE.md) §1-§2 — the framework's
   scientific framing.

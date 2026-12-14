@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft (revision v2; replaces v1 portfolio-aware EPW orchestration framing) |
+| Status | Capability B delivered: the California Future Weather Library is published (`weather-library-v0.1.1`, `-v0.1.2`); Q1, Q2, Q4, Q5 closed, Q3 open. Capability A (polygon-aware site screening) planned for v0.4; the point-based `screen-sites` prototype ships. (Revision v2; replaces v1 portfolio-aware EPW orchestration framing.) |
 | Date | 2026-05-08 |
 | Affects | v0.1.x Capability B headline deliverable; v0.4 Capability A polygon-aware site screening |
 | Prerequisites | v0.1.0 release; methodology consolidation landed; portfolio infrastructure stable |

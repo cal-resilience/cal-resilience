@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft for roadmap inclusion |
+| Status | Partly delivered: agency aliases, cross-portfolio comparison and the analytics first landing shipped; Tier 2 enrichment from SPI metadata (capability 3) and polygon-aware SPI via MBF (capability 5) remain (see `docs/ROADMAP.md`) |
 | Author | (to be assigned) |
 | Target release | v0.2 (between v0.1.x patches and proposal 0004 publication) |
 | Affects | `cal_resilience.portfolio.spi_loader`, `cal_resilience.tier2`, `cal_resilience.cli`, `docs/methods/`, new `cal_resilience.analytics.cross_portfolio` |

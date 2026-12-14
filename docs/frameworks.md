@@ -8,17 +8,18 @@ indicators whose origin is traceable through this table.
 
 | LEED v5 Hazard                  | CA Material | Arup sub-taxonomy | CDCR/DSH indicator parallel                   | This package's indicators                                              |
 |---------------------------------|-------------|-------------------|-----------------------------------------------|------------------------------------------------------------------------|
-| Drought                         | yes         | derived           | 12-month SPEI, consecutive dry days           | `spei_12mo`, `consecutive_dry_days`                                    |
+| Drought                         | yes         | derived           | 12-month SPEI                                 | `spei_drought_fraction_12mo` (SPI and Penman-Monteith SPEI reported, not scored) |
 | Earthquake                      | yes         | earthquake        | PGA(2% in 50 yr)                              | `pga_2pct_50yr`                                                        |
 | Extreme Cold                    | low         | heat              | Days below 32 °F, HDD(65 °F)                  | `days_below_32f`, `hdd_65f`                                            |
-| **Extreme Heat**                | **yes**     | heat              | Days above EHT, CDD(65 °F), heatwaves, mean daily max | `annual_mean_max_temp`, `days_above_threshold`, `heatwave_count`, `cdd_65f` |
+| **Extreme Heat**                | **yes**     | heat              | Days above EHT, CDD(65 °F), heatwaves, mean daily max | `days_above_threshold`, `heatwave_count`, `cdd_65f`, `days_above_95f`, `days_above_100f` (`annual_mean_max_temp` reported, not scored) |
 | Flooding                        | yes         | flood             | FEMA SFHA, 1-day max precipitation             | `fema_sfha_v_ve`, `fema_sfha_riverine_ae` (continuous-precipitation indicator deferred to v0.2) |
-| High-Wind Areas                 | yes         | wind              | Max daily wind speed                          | `annual_max_wind`                                                      |
-| Landslides and Unstable Soils   | medium      | derived           | USGS susceptibility class                     | `susceptibility_class`                                                 |
+| High-Wind Areas                 | yes         | wind              | Max daily wind speed                          | `annual_max_daily_wind`                                                |
+| Landslides and Unstable Soils   | medium      | derived           | CGS Map Sheet 58 susceptibility class         | `susceptibility_class`                                                 |
 | Sea Level Rise and Storm Surge  | coastal     | flood             | Projected SLR vs ground elevation             | `exposure_at_2050`, `exposure_at_2100`                                 |
 | Tsunami                         | coastal     | flood             | CGS tsunami hazard area inclusion             | `in_tsunami_hazard_area`                                               |
-| Wildfire                        | yes         | derived           | CAL FIRE FHSZ, burned hectares                | `fhsz_class`, `hectares_burned`                                        |
-| Wildfire Smoke                  | yes         | derived           | Smoke days (PM2.5 > 35 µg/m³)                 | `smoke_days` _(deferred to v0.2 — no Cal-Adapt PM2.5 product)_         |
+| Water-supply drought (framework addition) | yes | derived | Runoff deficit in source basins; groundwater basin priority | `annual_runoff_deficit`, `groundwater_sustainability` (snowpack and soil moisture reported, not scored) |
+| Wildfire                        | yes         | derived           | CAL FIRE FHSZ, compound fire weather          | `fhsz_class`, `near_field_exposure_500m`, `compound_fire_weather_days` (`hectares_burned` planned) |
+| Wildfire Smoke                  | yes         | derived           | Smoke days (PM2.5 > 35 µg/m³)                 | `smoke_days` _(not assessed: no Cal-Adapt PM2.5 product)_              |
 | Hail / Hurricanes / Tornadoes / Winter Storms | no | wind/derived    | Not material to CA portfolio                  | Enumerated but emitted as NA                                           |
 
 ## Indicators × Arup Risk Class achieved
