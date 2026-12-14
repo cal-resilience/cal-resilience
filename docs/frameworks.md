@@ -12,7 +12,7 @@ indicators whose origin is traceable through this table.
 | Earthquake                      | yes         | earthquake        | PGA(2% in 50 yr)                              | `pga_2pct_50yr`                                                        |
 | Extreme Cold                    | low         | heat              | Days below 32 °F, HDD(65 °F)                  | `days_below_32f`, `hdd_65f`                                            |
 | **Extreme Heat**                | **yes**     | heat              | Days above EHT, CDD(65 °F), heatwaves, mean daily max | `days_above_threshold`, `heatwave_count`, `cdd_65f`, `days_above_95f`, `days_above_100f` (`annual_mean_max_temp` reported, not scored) |
-| Flooding                        | yes         | flood             | FEMA SFHA, 1-day max precipitation             | `fema_sfha_v_ve`, `fema_sfha_riverine_ae` (continuous-precipitation indicator deferred to v0.2) |
+| Flooding                        | yes         | flood             | FEMA SFHA, 1-day max precipitation             | `fema_sfha_coastal_vve`, `fema_sfha_riverine_ae` (continuous-precipitation indicator deferred to v0.2) |
 | High-Wind Areas                 | yes         | wind              | Max daily wind speed                          | `annual_max_daily_wind`                                                |
 | Landslides and Unstable Soils   | medium      | derived           | CGS Map Sheet 58 susceptibility class         | `susceptibility_class`                                                 |
 | Sea Level Rise and Storm Surge  | coastal     | flood             | Projected SLR vs ground elevation             | `exposure_at_2050`, `exposure_at_2100`                                 |

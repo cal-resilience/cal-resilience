@@ -115,7 +115,7 @@ from cal_resilience.portfolio.schema import Facility
 
 log = logging.getLogger(__name__)
 
-# Indicator name strings come straight out of config/hazards.yaml so the
+# Indicator names match those declared in config/hazards.yaml, and the
 # threshold lookup `self.classify("fhsz_class", value)` resolves to the
 # categorical mapping in config/thresholds.yaml::wildfire.fhsz_class.
 FHSZ_INDICATOR_NAME = "fhsz_class"
