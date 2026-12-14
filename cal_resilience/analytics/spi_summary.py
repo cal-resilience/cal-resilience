@@ -16,10 +16,10 @@ count of ``low``/``medium``/``high`` facilities, nothing more.
 
 **Horizon.** Distributions are computed at one horizon (``service_life`` by
 default, the forward-looking end-of-design-life view; ``current`` for the
-present-day baseline). The static current-day hazards (wildfire, flooding,
-landslides, earthquake, tsunami) are horizon-invariant, so their two horizons
-are identical — the horizon choice only moves the Pattern-A ensemble hazards and
-coastal sea-level rise.
+present-day baseline). The static current-day hazards (flooding, landslides,
+earthquake, tsunami) are horizon-invariant, so their two horizons are identical
+— the horizon choice moves the Pattern-A ensemble hazards, wildfire's compound
+fire-weather part and coastal sea-level rise.
 
 It reuses the scores the pipeline already produces (``FacilityAssessment.
 leed_row``) and groups by fields already on ``Facility``; it introduces no new

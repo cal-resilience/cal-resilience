@@ -1,10 +1,10 @@
-"""Wildfire hazard — second reference implementation, **categorical** pattern.
+"""Wildfire hazard — second reference implementation, **hybrid** pattern.
 
-Read this module after ``extreme_heat.py``. It is the canonical example of
-the *other* shape a hazard module can take in this framework: a
-deterministic, point-in-polygon classification with no climate-model
-ensemble underneath. The framework is designed for both shapes, and the
-two reference modules show how each one looks.
+Read this module after ``extreme_heat.py``. It shows the *other* shape a
+hazard module can take in this framework: deterministic, point-in-polygon
+layers with no climate-model ensemble (FHSZ, the 0-500 m near-field score),
+here combined worst-of with one projecting ensemble indicator (compound
+fire-weather days).
 
 Scientific summary
 ------------------
@@ -41,21 +41,18 @@ a hazard surface based on fuel, slope, weather, and historical fire
 frequency. It is updated on a multi-year cadence (2007 SRA → 2024 SRA,
 2011 LRA → 2025 LRA) but it does *not* publish horizon-specific
 projections. The framework therefore returns the same FHSZ class for
-baseline, mid-century, and end-century — this is the central
-distinction between a categorical-no-ensemble hazard like wildfire
-(today) and a continuous-ensemble hazard like extreme_heat. Service-
-life ratings here reflect today's FHSZ, which understates climate-
-driven changes in fire regime; the future ``hectares_burned`` indicator
-is what brings horizon variation back in. This trade-off is explicit
-in the indicator design.
+baseline, mid-century, and end-century. Horizon variation in the rating
+comes from ``compound_fire_weather_days`` alone; the future
+``hectares_burned`` indicator would add a fire-area projection beside it
+(``docs/methods/wildfire_methodology.md``, Limitations item 1).
 
-**Categorical indicators do not use the ensemble propagation
-machinery.** Where extreme_heat builds an ``IndicatorResult`` with a
+**The categorical indicators (FHSZ, near-field) do not use the ensemble
+propagation machinery.** Where extreme_heat builds an ``IndicatorResult`` with a
 62-member tuple in ``ensemble`` and computes p17/p50/p83 percentiles,
 wildfire's IndicatorResult has ``ensemble=None`` and just carries the
-class string in ``value``. The HazardResult's per-percentile category
-fields are still populated — all three set to the same deterministic
-category — so the LEED writer's "Ensemble Range" column renders as
+class string in ``value``. When no compound indicator is available
+(the FHSZ / near-field fallback) the HazardResult's per-percentile category
+fields are all set to the same deterministic category, so the LEED writer's "Ensemble Range" column renders as
 e.g. ``[high, high, high]`` and a downstream consumer can tell the
 classification was unambiguous. ``ensemble_agreement`` is set to
 ``"robust"`` for every horizon; the LEED writer detects the

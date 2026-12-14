@@ -157,6 +157,41 @@ Indicator 2.
 * CAL FIRE post-2017-fire reviews: operational context for the LRA
   vs SRA jurisdictional gap.
 
+## How to read the wildfire column
+
+The rating is the worst of three parts:
+
+* the CAL FIRE fire hazard severity zone at the building;
+* the share of fire-prone land within 500 m;
+* compound fire-weather days: hot, dry, windy and fuel-dry days at
+  once, projected by 8 climate models.
+
+The first two come from today's map, which CAL FIRE does not project
+forward, so they are the same in every period. Only fire weather
+changes. In statewide run 020 (26,285 buildings):
+
+| | low | medium | high |
+|---|---|---|---|
+| 1961–1990 | 18,073 | 1,550 | 6,662 |
+| 2031–2060 | 8,319 | 11,304 | 6,662 |
+| 2070–2099 | 2,129 | 16,574 | 7,582 |
+
+* **The `high` group barely moves until late century.** Its 6,662
+  buildings are high because of the fire hazard zone, in every period.
+* **The climate signal is in `medium`.** By mid-century, fire
+  weather moves about 9,800 buildings up from `low`.
+* **Fire weather reaches `high` only late in the century**, at 920
+  buildings by 2070–2099.
+
+So a flat `high` count does not mean wildfire risk stays the same:
+it means today's map sets the top category. The fire-weather
+projection likely understates the change, because the models that
+supply all four variables leave out several of the most
+climate-sensitive ones. Details and the planned burned-area
+indicator are in
+[`docs/methods/wildfire_methodology.md`](../methods/wildfire_methodology.md),
+"Limitations".
+
 ## Future indicators we will add
 
 * **`hectares_burned`** — mean annual modelled burn area within a

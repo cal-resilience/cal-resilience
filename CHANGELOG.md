@@ -32,6 +32,14 @@ requests) come first, grouped by what they change for a user. The entries after 
   (`drought_spei.md`), the worked example, overlay and configuration text in
   `ensemble_handling.md`, and the drought and wildfire rows of
   `loca2_bias_exposure.md`. No result changes.
+- **Wildfire memo describes the shipped method** (2026-12-14). The overview,
+  the combined-rating and LEED sections, and the first limitation of
+  `docs/methods/wildfire_methodology.md` still called compound fire weather
+  future work and wildfire scores climate-invariant. They now describe the
+  rating as the worst of the fire hazard zone, the 0–500 m score and compound
+  fire-weather days, and explain why the `high` group is the same at
+  1961–1990 and mid-century. `docs/hazards/wildfire.md` gains a "How to read
+  the wildfire column" section. No result changes.
 - **Sea-level-rise provenance names the elevation source used** (#83). It
   recorded the default DEM path even when no DEM was there and the elevation
   came from USGS EPQS. Provenance now carries `elevation_source` (`dem` or
