@@ -54,11 +54,11 @@ downscaling skill.
 
 | Hazard | LOCA2 fields read | Biases inherited |
 |---|---|---|
-| **drought** (SPEI-12) | `pr` + the full Penman-Monteith set (`tasmax`, `tasmin`, `rsds`, `hursmax`, `hursmin`, `wspeed`) | (1) `pr` AR/frontal low bias in the precipitation term; (2) **ETo ~+5 % high from the FAO-56 wind-adjustment convention** (dev#328) in the PET term. Both push the SPEI water balance drier. The most LOCA2-exposed hazard. |
+| **drought** (SPEI-12) | Scored: `pr`, `tasmax`, `tasmin` (Hargreaves-Samani PET). Reported, unscored Penman-Monteith companion: also `rsds`, `hursmax`, `hursmin`, `wspeed` | Scored: the `pr` AR/frontal low bias in the precipitation term and the temperature fields in the PET term. The Penman-Monteith ETo bias (see the correction above) reaches only the unscored companion. |
 | **extreme_heat** | `tasmax` | Temperature (small). |
 | **extreme_cold** | `tasmin` (with `tasmax`) | Temperature (small). |
 | **high_wind** | `wspeed` (10 m) | The raw 10 m wind field only. **Not** exposed to the FAO-56 2 m adjustment — that is ETo-only. |
-| **wildfire** | `tasmax`, `wspeed`, `pr`, `hursmax`/`hursmin` (plus the static CAL FIRE FHSZ, a non-LOCA2 layer) | `pr` low bias (antecedent precipitation); temperature; marine-layer RH. |
+| **wildfire** | `tasmax`, `wspeed`, `pr`, `hursmin` (plus the static CAL FIRE FHSZ, a non-LOCA2 layer) | `pr` low bias (antecedent precipitation); temperature; marine-layer RH. |
 | **water_supply** (v0.3 drought) | Noah-MP basin runoff (LOCA2-forced) + `pr` | `pr` AR/frontal low bias, propagated through runoff. |
 
 `wildfire_smoke` is a stub (no LOCA2 read yet). The **static** hazards —
@@ -67,6 +67,10 @@ downscaling skill.
 and carry none of this exposure (their own source biases are out of scope here).
 
 ## The one exposure that is a convention, not a field
+
+> **Superseded** by the correction at the top of this memo: against CIMIS
+> station data the wind adjustment contributes about 0% of the ETo bias, and
+> scored SPEI uses Hargreaves PET. This section is kept as history.
 
 The single largest ETo bias is **not** a LOCA2 field bias: it is the framework's
 FAO-56 10 m→2 m wind adjustment (see the `wspeed` row). It accounts for essentially

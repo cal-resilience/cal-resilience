@@ -24,6 +24,14 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 ### Fixed (December 2026)
 
+- **Hazard pages and methods memos brought in line with the code**
+  (2026-12-14). `docs/hazards/drought.md` gave the old SPEI cutoff (−1.0) and
+  bands (20% / 30%); `high_wind.md` the pre-May bands (20 / 30 m/s);
+  `earthquake.md` the 2023 seismic model and site amplification as future
+  work. In the memos: the drought cutoff in "The chosen indicator"
+  (`drought_spei.md`), the worked example, overlay and configuration text in
+  `ensemble_handling.md`, and the drought and wildfire rows of
+  `loca2_bias_exposure.md`. No result changes.
 - **Sea-level-rise provenance names the elevation source used** (#83). It
   recorded the default DEM path even when no DEM was there and the elevation
   came from USGS EPQS. Provenance now carries `elevation_source` (`dem` or
