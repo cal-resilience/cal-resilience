@@ -87,3 +87,6 @@ statewide-run-020 is the current statewide artifact. Run-019's categories remain
 them. Publication follows proposal 0011: the aggregates (`statewide-run-020-aggregates`) with the
 public release, the per-building release after the DGS notice period, then Zenodo, where run-020
 becomes the first version of the concept record.
+
+Notice was given to DGS on 2026-12-13, when the repository went public and the aggregates were
+published; the window runs to 2027-01-15. Withheld or aggregated: none so far.
