@@ -38,7 +38,7 @@ concurrent exceedance, and that is what the indicator counts.
 flowchart LR
     subgraph B["Baseline 1961-1990, per cell"]
         BT["tasmax"] --> TT["t_thr = p85"]
-        BV["VPD from tasmax + hurs"] --> VT["vpd_thr = p85"]
+        BV["VPD from tasmax + hursmin"] --> VT["vpd_thr = p85"]
         BW["wspeed"] --> WT["w_thr = p85"]
         BP["antecedent pr<br/>rolling sum"] --> PT["pr_thr = p15"]
     end
@@ -120,9 +120,10 @@ the State Fire Marshal's authoritative map rather than a less
 authoritative but horizon-resolving alternative. Service-life
 ratings from this indicator reflect today's FHSZ, which understates
 climate-driven changes in fire regime. Compound fire-weather days
-(Commitment 1) bring horizon variation into the rating today; the
-planned `hectares_burned` indicator (Commitment 3) is what would let
-a projection, not only today's map, set a `high`.
+(Commitment 1) bring horizon variation into the rating, and set
+`high` where they reach 45 days a year; the planned `hectares_burned`
+indicator (Commitment 3) would add a fire-area projection beside
+them.
 
 #### Honest limitations
 
@@ -434,11 +435,10 @@ FHSZ + near-field layers — making wildfire a hybrid whose climate signal
 *projects* while its at-point layers stay horizon-invariant. Fuel-moisture is
 not directly available in LOCA2-Hybrid; the antecedent-precipitation deficit is
 its proxy. All thresholds, `n_required`, the percentile, and category cutoffs
-live in `config/thresholds.yaml::wildfire.compound_fire_weather_days`
-(`calibratable: true`). Computation in `wildfire.py::_compound_triggering`, with
+live in `config/thresholds.yaml::wildfire.compound_fire_weather_days`. Computation in `wildfire.py::_compound_triggering`, with
 the primitives `vapor_pressure_deficit` and `annual_concurrent_exceedance_days`
 in `hazards/_climate_utils.py`. When Cal-Adapt data is unavailable the hazard
-falls back to the deterministic FHSZ-only result (never hard-fails on climate).
+falls back to the deterministic FHSZ + near-field result (never hard-fails on climate).
 
 A single-variable threshold would be methodologically indefensible,
 which is why the framework shipped no climate-driven wildfire
@@ -622,9 +622,9 @@ alongside `fhsz_class`, `near_field_exposure_500m` and
 `compound_fire_weather_days`, with the combined wildfire rating
 becoming the worst of all four at each percentile.
 
-This is the indicator that brings horizon variation back into the
-wildfire rating — the cost of FHSZ being current-state-only is
-balanced by hectares_burned being projection-driven.
+It would be a second projecting indicator beside compound fire-weather
+days, and the first built on modelled fire area rather than fire
+weather.
 
 ## How this maps to LEED v5
 
@@ -660,7 +660,8 @@ catching up to a published requirement.
 > scored since they were delivered (Commitment 1); the text now
 > describes the shipped method. No result changes.
 
-1. **The `high` group comes only from today's FHSZ map.** CAL FIRE
+1. **Through mid-century, the `high` group comes only from today's
+   FHSZ map.** CAL FIRE
    does not project FHSZ, and the near-field score is built on it,
    so both are the same at every horizon. Climate change enters the
    rating only through compound fire-weather days. In
@@ -682,8 +683,8 @@ catching up to a published requirement.
    bands are screening conventions. A facility with no FHSZ land at
    the point or within 500 m cannot reach `high` until fire weather
    does. The planned
-   `hectares_burned` indicator (Commitment 3) is what would let the
-   `high` group change with the climate.
+   `hectares_burned` indicator (Commitment 3) would add a fire-area
+   projection beside compound days.
 2. **The near-field score measures fire-prone land, not fuel or
    building vulnerability.** It uses FHSZ as its hazard surface (see
    Indicator 2 and Commitment 2). It is useful for "which facilities
@@ -771,8 +772,8 @@ Derived from the 2026-06-12 Elicit synthesis on climate-risk
 threshold calibration across 500 screened papers
 (internal Elicit synthesis, out-of-tree). The synthesis directly anchors
 each of the three design north-stars with full DOIs and
-operational threshold values; v0.2 implementation will select among
-them based on LOCA2-Hybrid variable coverage.
+operational threshold values; the delivered indicator (Commitment 1)
+follows them within LOCA2-Hybrid variable coverage.
 
 * **Khorshidi MS, Dennison P, Nikoo M, et al. (2020).** *Increasing
   concurrence of wildfire drivers tripled megafire critical danger

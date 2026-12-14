@@ -176,8 +176,8 @@ changes. In statewide run 020 (26,285 buildings):
 | 2031–2060 | 8,319 | 11,304 | 6,662 |
 | 2070–2099 | 2,129 | 16,574 | 7,582 |
 
-* **The `high` group barely moves.** Its 6,662 buildings are high
-  because of the fire hazard zone, in every period.
+* **The `high` group barely moves until late century.** Its 6,662
+  buildings are high because of the fire hazard zone, in every period.
 * **The climate signal is in `medium`.** By mid-century, fire
   weather moves about 9,800 buildings up from `low`.
 * **Fire weather reaches `high` only late in the century**, at 920

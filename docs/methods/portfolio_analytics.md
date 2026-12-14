@@ -43,8 +43,9 @@ composite; see [`site_screening.md`](site_screening.md)).
 
 Distributions are computed at one horizon — `service_life` (default, the
 forward-looking end-of-design-life view) or `current` (present-day baseline),
-via `--horizon`. The static current-day hazards (wildfire, flooding, landslides,
-earthquake, tsunami) are horizon-invariant, so their two horizons are identical;
+via `--horizon`. The static current-day hazards (flooding, landslides,
+earthquake, tsunami) are horizon-invariant, so their two horizons are identical
+(wildfire is a hybrid: only its compound fire-weather part projects);
 the horizon choice only moves the Pattern-A ensemble hazards and coastal
 sea-level rise (see [`site_screening.md`](site_screening.md) "Score basis" for
 which hazards project).
