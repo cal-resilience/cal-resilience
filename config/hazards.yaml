@@ -16,6 +16,12 @@
 #                   generic descriptor), aggregation (how values are summarised),
 #                   and units.
 #
+# The code reads leed_name, ca_material, the hazard order and
+# drought.params.spei_cutoff. climate_driven, primary_source, arup_sub and
+# indicators are documentation: each hazard module names its own indicators,
+# and this file records them so a reader can see what is computed. Keep them
+# in step with cal_resilience/hazards/ and docs/frameworks.md.
+#
 # Thresholds for low/medium/high scoring live in config/thresholds.yaml so they
 # can be recalibrated independently.
 
@@ -56,25 +62,18 @@ hazards:
     primary_source: cal_adapt
     arup_sub: derived
     indicators:
-      - name: spei_12mo
+      # The scored indicator: fraction of months with 12-month SPEI
+      # (Hargreaves-Samani) strictly below spei_cutoff. Bands in
+      # thresholds.yaml (drought.spei_drought_fraction_12mo).
+      - name: spei_drought_fraction_12mo
         variable: standardized_precipitation_evapotranspiration_index
-        aggregation: rolling_12_month_mean
-        units: dimensionless
-      - name: consecutive_dry_days
-        variable: pr
-        aggregation: max_annual_consecutive_days_below_1mm
-        units: days
+        aggregation: fraction_of_months_12mo_spei_below_cutoff
+        units: fraction
       # Precipitation-only companion to SPEI (#248, #6). REPORTED, NOT SCORED:
-      # the drought low/medium/high still comes from SPEI. Scoring both would
-      # change nothing -- the combiner takes the worst indicator and SPEI is
-      # always the worse of the pair under warming -- so it has no entry in
-      # thresholds.yaml and classify() is never called on it.
-      #
-      # It is reported because the statewide run showed SPEI saturates (high
-      # for all 26,206 facilities, no medium anywhere) while SPI does not:
-      # median fraction baseline -> end-century is +0.779 for SPEI and +0.001
-      # for SPI. The pair separates warming-driven drought from
-      # precipitation-driven drought. See docs/methods/drought_spei.md.
+      # the drought low/medium/high still comes from SPEI, so it has no entry
+      # in thresholds.yaml and classify() is never called on it. The pair
+      # separates warming-driven drought (SPEI) from precipitation-driven
+      # drought (SPI). See docs/methods/drought_spei.md.
       - name: spi_12mo
         variable: standardized_precipitation_index
         aggregation: rolling_12_month_mean
@@ -109,6 +108,13 @@ hazards:
         variable: RNFRATE
         aggregation: mean_annual_deficit_vs_1961_1990_b2_weighted
         units: fraction_of_total_supply
+      # Groundwater sources are scored separately, by the DWR SGMA basin
+      # priority band (resolved by Bulletin 118 basin number), never folded
+      # into the B2 sum. See docs/methods/water_supply_drought.md.
+      - name: groundwater_sustainability
+        variable: dwr_sgma_basin_priority
+        aggregation: b118_basin_lookup
+        units: class
 
   earthquake:
     id: earthquake
@@ -136,7 +142,9 @@ hazards:
         aggregation: count_annual_days_below_0c
         units: days
       - name: hdd_65f
-        variable: tasmin
+        # Counted on the daily mean, (tasmin + tasmax) / 2, per
+        # docs/methods/degree_days.md.
+        variable: tasmin_tasmax_daily_mean
         aggregation: annual_heating_degree_days_base_65f
         units: degree_days
 
@@ -186,10 +194,17 @@ hazards:
     primary_source: fema_nfhl
     arup_sub: flood
     indicators:
-      - name: fema_sfha
+      # Two booleans so a reader sees which driver set the rating.
+      - name: fema_sfha_coastal_vve
         variable: fema_flood_zone
-        aggregation: point_in_polygon
-        units: zone_code  # A, AE, AH, AO, V, VE, X, etc.
+        aggregation: point_in_polygon_coastal_sfha_v_ve
+        units: boolean
+      - name: fema_sfha_riverine_ae
+        variable: fema_flood_zone
+        aggregation: point_in_polygon_riverine_sfha
+        units: boolean
+      # Planned, not computed: a continuous precipitation indicator is
+      # deferred to v0.2.
       - name: extreme_precip_1day
         variable: pr
         aggregation: annual_max_1day_precip
@@ -221,7 +236,7 @@ hazards:
     primary_source: cal_adapt
     arup_sub: wind
     indicators:
-      - name: annual_max_wind
+      - name: annual_max_daily_wind
         variable: wspeed
         aggregation: annual_max_daily
         units: m_per_s
@@ -231,11 +246,11 @@ hazards:
     leed_name: Landslides and Unstable Soils
     ca_material: true
     climate_driven: true  # precipitation-triggered component is climate-driven
-    primary_source: usgs_landslide
+    primary_source: cgs_landslide
     arup_sub: derived
     indicators:
       - name: susceptibility_class
-        variable: usgs_landslide_susceptibility
+        variable: cgs_map_sheet_58_susceptibility
         aggregation: point_sample
         units: class  # low / moderate / high / very high
 
@@ -290,6 +305,19 @@ hazards:
         variable: calfire_fire_hazard_severity_zone
         aggregation: point_in_polygon
         units: class  # moderate / high / very_high / non_classified
+      # Scored since #390. Tiers 0-30 / 30-100 / 100-500 m weighted
+      # 0.5 / 0.3 / 0.2. See docs/methods/wildfire_methodology.md.
+      - name: near_field_exposure_500m
+        variable: calfire_fire_hazard_severity_zone
+        aggregation: weighted_fhsz_share_0_500m
+        units: score_0_1
+      # Days a year when heat, low humidity, wind and fuel dryness coincide
+      # (8-model reduced ensemble). The projecting part of the rating.
+      - name: compound_fire_weather_days
+        variable: tasmax_hursmin_wspeed_pr
+        aggregation: count_annual_compound_days
+        units: days
+      # Planned, not computed (wildfire.NOT_YET_IMPLEMENTED_INDICATORS).
       - name: hectares_burned
         variable: wildfire_hectares_burned
         aggregation: mean_annual_within_10km
@@ -303,6 +331,7 @@ hazards:
     primary_source: cal_adapt
     arup_sub: derived
     indicators:
+      # Not assessed: there is no Cal-Adapt PM2.5 product.
       - name: smoke_days
         variable: wildfire_smoke_pm25_days
         aggregation: count_annual_days_pm25_above_35
