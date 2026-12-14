@@ -24,6 +24,13 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 ### Fixed (December 2026)
 
+- **Indicator Bands sheet lists only bands that set a category** (2026-12-14).
+  It listed every block in `config/thresholds.yaml`, including seven indicators
+  no assessor classifies: `spei_12mo` and `consecutive_dry_days` (drought),
+  the snowpack companion `april1_swe_percentile`, `extreme_precip_1day` and the
+  zone-code map `fema_sfha` (flooding), `hectares_burned` (wildfire) and
+  `smoke_days`. A reader could take them for scored bands. The bands stay in
+  the config; only the legend changes. No result changes.
 - **Hazard pages and methods memos brought in line with the code**
   (2026-12-14). `docs/hazards/drought.md` gave the old SPEI cutoff (−1.0) and
   bands (20% / 30%); `high_wind.md` the pre-May bands (20 / 30 m/s);
