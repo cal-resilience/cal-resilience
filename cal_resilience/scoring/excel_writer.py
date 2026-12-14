@@ -206,6 +206,29 @@ def build_leed_workbook(
     return wb
 
 
+#: Threshold blocks that no assessor classifies against, so the Indicator
+#: Bands sheet leaves them out: a legend row would read as a band that sets a
+#: category. Each is kept in config/thresholds.yaml as a planned or reported
+#: indicator; whether to keep those bands is a methods decision, not this one.
+NOT_SCORED_THRESHOLD_BLOCKS: frozenset[tuple[str, str]] = frozenset(
+    {
+        # Superseded by spei_drought_fraction_12mo; nothing computes either.
+        ("drought", "spei_12mo"),
+        ("drought", "consecutive_dry_days"),
+        # Snowpack companion: reported beside the runoff deficit, "scored": False.
+        ("water_supply_drought", "april1_swe_percentile"),
+        # Continuous precipitation indicator deferred to v0.2.
+        ("flooding", "extreme_precip_1day"),
+        # Zone-code map; the assessor classifies the two booleans instead.
+        ("flooding", "fema_sfha"),
+        # Planned (wildfire.NOT_YET_IMPLEMENTED_INDICATORS).
+        ("wildfire", "hectares_burned"),
+        # Not assessed: no Cal-Adapt PM2.5 product.
+        ("wildfire_smoke", "smoke_days"),
+    }
+)
+
+
 def _write_indicator_bands_sheet(
     wb: Workbook, thresholds: ThresholdsConfig, hazards_config: HazardsConfig
 ) -> None:
@@ -213,7 +236,8 @@ def _write_indicator_bands_sheet(
 
     Static -- the same for every facility -- so it is stated once here rather
     than repeated per row. The per-facility values are in the hazard-metrics
-    CSV and, for small portfolios, each facility sheet.
+    CSV and, for small portfolios, each facility sheet. Only indicators that
+    can set a category are listed (see NOT_SCORED_THRESHOLD_BLOCKS).
     """
     ws = wb.create_sheet(title="Indicator Bands")
     ws["A1"] = "Indicator Bands"
@@ -222,7 +246,8 @@ def _write_indicator_bands_sheet(
         "The bands each indicator is classified against. A hazard with several "
         "indicators takes the worst of them. Categories are not comparable across "
         "hazards: there is no combined score. Values per facility: the "
-        "hazard-metrics CSV (one row per facility, hazard and indicator)."
+        "hazard-metrics CSV (one row per facility, hazard and indicator). Only "
+        "indicators that set a category are listed."
     )
     ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
     ws.row_dimensions[2].height = 45
@@ -244,7 +269,7 @@ def _write_indicator_bands_sheet(
             else hazard_id
         )
         for indicator, spec in block.items():
-            if not isinstance(spec, dict):
+            if not isinstance(spec, dict) or (hazard_id, indicator) in NOT_SCORED_THRESHOLD_BLOCKS:
                 continue
             bands = describe_bands(hazard_id, indicator, thresholds)
             if bands == "—":
