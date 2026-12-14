@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Phase 1 decided 2026-10-05 (Option A), **re-decided 2026-10-13 after a units defect (dev#383): cutoff −1.5, bands 0.13 / 0.27, Hargreaves primary ([run 019](../prototype_runs/019_drought_resweep.md))**; Phase 3 to be re-run (run-017); Phases 0, 2 open |
+| Status | Phase 1 decided 2026-10-05 (Option A), **re-decided 2026-10-13 after a units defect (dev#383): cutoff −1.5, bands 0.13 / 0.27, Hargreaves primary ([run 019](../prototype_runs/019_drought_resweep.md))**; Phase 3 re-run as statewide-run-020 (aggregates published 2026-12-13; per-building release and Zenodo DOI after the proposal 0011 notice window); Phases 0, 2 open |
 | Date | 2026-10-03 |
 | Target release | v0.1.0 — M1, the gate for the public source release (M2) |
 | Target effort | 2-4 contributor-weeks |

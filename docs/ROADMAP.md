@@ -39,7 +39,8 @@ extreme_cold, high_wind, plus the wildfire_smoke stub.
 
 **Pattern B — Deterministic, categorical.** Hazards from authoritative agency static
 layers — a geographic lookup returns a class or threshold-classified value, no
-ensemble. References: wildfire (CAL FIRE FHSZ), landslides (CGS Map Sheet 58),
+ensemble. References: wildfire (CAL FIRE FHSZ and the 0–500 m score, combined
+worst-of with its ensemble-driven compound fire-weather days), landslides (CGS Map Sheet 58),
 flooding (FEMA NFHL), earthquake (USGS NSHM 2018 PGA, via ASCE 7-22).
 
 **Pattern C — Deterministic, spatial (binary).** Single binary indicators per
@@ -127,7 +128,7 @@ and dry input biases. The memo errata are in
 per-hazard exposure in [`methods/loca2_bias_exposure.md`](methods/loca2_bias_exposure.md).
 Follow-ups remain as a validation backlog (see below).
 
-**Water-supply drought (in flight).** A source-attributed water-supply drought hazard
+**Water-supply drought (scored; refinement in M3).** A source-attributed water-supply drought hazard
 parallel to SPEI-12, built on Cal-Adapt Noah-MP basin runoff, SWRCB SABL service
 areas, and a curated UWMP source-basin map (proposal 0007). The v0.3 methodology
 (Block 9 verdicts, B2 share-weighted combination, SGMA groundwater band) has landed in
@@ -141,9 +142,9 @@ The milestones below are in execution order. The public source release (**M2**)
 waited on the drought work in **M1**: the drought column had to rank correctly before
 the framework went public, so the first published statewide assessment carries a
 working drought index rather than a saturated one. That work is done
-(since statewide-run-017). M2 publishes the code, the methods and county-level aggregates of
-the current statewide run, statewide-run-020; the per-building results follow three weeks after notice to the SPI
-publisher (proposal 0011). Remaining milestones are prioritized by
+(since statewide-run-017). M2 published the code, the methods and county-level aggregates of
+the current statewide run, statewide-run-020, on 2026-12-13; the per-building results
+follow after the notice window to the SPI publisher (proposal 0011). Remaining milestones are prioritized by
 value to the core product and by what unblocks external accountability. Versions are
 used loosely; the package is v0.1.0 and the source release coincides with M2.
 
@@ -181,22 +182,21 @@ buildings, the OPC 2024 sea-level table and the ensemble agreement rule. Run-018
 superseded for wildfire, drought, extreme heat and sea-level rise; runs 015–017 are
 superseded throughout. The drought gate for M2 is met.
 Remaining: publish the per-building results (GitHub Release, then the Zenodo DOI) when
-the three-week notice period of proposal 0011 closes; the notice goes out with the M2
-flip. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
+the notice window of proposal 0011 closes; the notice was given with the M2 release on
+2026-12-13. Then the presentation layer. **Effort:** 2-4 contributor-weeks. **Spec:** proposal 0010.
 **Research:** #1 (SPEI goodness-of-fit), #3 (SSP3-7.0 threshold cross-validation).
 
 ### M2 — Public source release
 
-Flip the repository to public and cut the v0.1.0 source release, with a release of
-**county-level aggregates** of statewide-run-020: counts of buildings per category, by
-county and hazard, and no per-building rows. Repository hygiene is complete (secret
-scan clean across history, no private working-dir references, SECURITY.md +
-CITATION.cff present, stale branches removed). On the same day, notice goes to the SPI
-publisher (proposal 0011). The per-building results and their Zenodo record are
-published when the three-week window closes, without any building the publisher asks
-to withhold or aggregate. Post-flip: add the now-public repository URL as a related
-identifier to the Zenodo records of the two data libraries (metadata edit, DOIs
-unchanged).
+The repository went public with a release of **county-level aggregates** of
+statewide-run-020: counts of buildings per category, by county and hazard, and no
+per-building rows. Repository hygiene was completed first (secret scan clean across
+history, no private working-dir references, SECURITY.md + CITATION.cff present, stale
+branches removed). Notice went to the SPI publisher the same day (proposal 0011). The
+per-building results and their Zenodo record are published when the notice window
+closes, without any building the publisher asks to withhold or aggregate. Still to
+come: the v0.1.0 source tag, and the now-public repository URL as a related identifier
+on the Zenodo records of the two data libraries (metadata edit, DOIs unchanged).
 
 **Status:** repository public and county-level aggregates published on 2026-12-13
 ([`statewide-run-020-aggregates`](https://github.com/cal-resilience/cal-resilience/releases/tag/statewide-run-020-aggregates)).
@@ -208,7 +208,8 @@ Still to do: the per-building results and their Zenodo record after the notice w
 Proposal 0008. Resolve the method/documentation divergence in dev#250 (the shipped column
 is ~81% SGMA groundwater band rather than the documented B2 method), close the coverage
 gaps in dev#277/dev#279 (~14.7k facilities across unmapped PWSIDs), and fix the statewide
-prefetch out-of-memory that blocks full-state runs (dev#266). Share-provenance and honest
+prefetch out-of-memory (dev#266; statewide runs 019 and 020 completed and scored water
+supply wherever a utility is mapped, so it no longer blocks a full-state run). Share-provenance and honest
 coverage surfacing are part of the same track.
 
 **Status:** in flight. **Effort:** 4-6 contributor-weeks.
@@ -257,7 +258,7 @@ and the ETo ground-truth rigor are direct inputs.
 **Status:** drafted. **Effort:** 10-14 contributor-weeks, splittable across tracks.
 **Prerequisite:** methods-review track gates the others.
 
-### M6 — wildfire_smoke, the eleventh hazard
+### M6 — wildfire_smoke, the twelfth hazard
 
 Cal-Adapt carries no PM2.5/smoke variables, so external integration is required. Block 8
 research scopes three options: (A) external PM2.5 dataset, (B) fire-weather/activity
@@ -372,7 +373,9 @@ Engagement is documented at the institutional level.
 - Proposals: [`proposals/`](proposals/) — 0003 v2 (Future Weather Library + Capability
   A), 0004 (Phase C publication), 0005 (SPI repositioning), 0006 (SPI extensions), 0007
   (water supply), 0008 (water-supply refinement), 0009 (surface-source crosswalk), 0010
-  (drought ranking / PET-method defensibility, M1).
+  (drought ranking / PET-method defensibility, M1), 0011 (public atlas), 0012 (statewide
+  census-tract surface), 0013 (statewide structure-level dataset), 0014 (future-climate
+  design conditions).
 - Cloud architecture: [`cloud_architecture.md`](cloud_architecture.md).
 - Methods: [`methods/`](methods/) — per-hazard methodology, the operative source of
   truth for every methodological decision.

@@ -444,7 +444,7 @@ LOCA2-Hybrid is the most rigorously developed regional climate projection produc
 
 For cal-resilience's three hazard patterns:
 
-- **Pattern A** (continuous ensemble-driven: extreme heat, drought, extreme cold, high wind, wildfire smoke) is the natural application domain of LOCA2-Hybrid.
+- **Pattern A** (continuous ensemble-driven: extreme heat, drought, extreme cold, high wind, and wildfire's compound fire-weather days; wildfire smoke is not assessed, as Cal-Adapt publishes no PM2.5 projection) is the natural application domain of LOCA2-Hybrid.
 - **Pattern B** (deterministic categorical: wildfire, landslides, flooding, earthquake) inherits LOCA2-Hybrid only as a forcing for compound-event derived indices.
 - **Pattern C** (deterministic spatial binary: tsunami, sea level rise) draws on separate static hazard layers; SLR couples to global CMIP6 ice-sheet projections (CMIP6 ISMIP6 + AR6 SROCC).
 

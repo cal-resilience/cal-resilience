@@ -113,7 +113,7 @@ Caltrans could be split by district (D1-D12), each fitting in Studio Lab — fla
 
 **Used for:**
 
-- **Single-agency portfolio assessment.** Most LEED v5 climate-resilience commissions are agency-scale. v0.2 ships an `--agency "STATE HOSPITALS - NAPA"` (or any of the 107 agency strings, or aggregated names like `CDCR`) and runs prefetch + assessment + LEED workbook in a single Studio Lab session.
+- **Single-agency portfolio assessment.** Most LEED v5 climate-resilience commissions are agency-scale. The `--agency` flag already exists (`--agency "STATE HOSPITALS - NAPA"`, any of the 107 agency strings, or aggregated names like `CDCR`); v0.2 adds running prefetch + assessment + LEED workbook in a single Studio Lab session.
 - **Phase C reviewer reproducibility.** External methodology reviewers (per proposal 0004 Track 1) clone cal-resilience into Studio Lab, click "Run all" on the walkthrough notebook, and reproduce the LA County 56 pilot in <30 minutes. Zero AWS account, zero credit-card wall.
 - **Contributor onboarding.** Undergrads, grad students, and external contributors iterate on Block 9 methodology research without provisioning anything.
 - **Tutorials and documentation walkthroughs.**

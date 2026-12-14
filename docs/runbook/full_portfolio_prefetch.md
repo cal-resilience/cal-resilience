@@ -17,37 +17,43 @@ This runbook is for analysts and contributors kicking off a
 full-portfolio prefetch for the first time. Once done, everyone else on
 the project reads from the same disk cache.
 
-## What gets prefetched (Round 4 onward)
+## What gets prefetched
 
-The framework's four implemented Pattern A (climate-driven, ensemble)
-hazards each have their own Cal-Adapt variable dependencies. The
+Every climate-driven hazard has its own Cal-Adapt variable dependencies,
+listed in `HAZARD_VARIABLES` in `scripts/prefetch_cal_adapt.py` (a test
+checks that map against what the hazard modules read). The
 `--hazards all` shortcut prefetches every variable in the union:
 
-| Hazard | Cal-Adapt variables | Year-range pattern |
+| Hazard | Cal-Adapt variables | Year ranges |
 |---|---|---|
-| `extreme_heat` | `tasmax` | baseline 1961-1990 hist · 2031-2060 / 2070-2099 ssp3-7.0 |
+| `extreme_heat` | `tasmax`, `tasmin` | 1961-1990 historical · 2031-2060 / 2070-2099 ssp3-7.0 |
 | `extreme_cold` | `tasmin`, `tasmax` | same as `extreme_heat` |
 | `high_wind` | `wspeed` | same as `extreme_heat` |
-| `drought` | `pr`, `tasmin`, `tasmax` | extended: 1961-2014 historical + 2015-2060 / 2015-2099 ssp3-7.0 (continuous SPEI calibration window) |
+| `wildfire` (compound fire weather) | `tasmax`, `hursmin`, `wspeed`, `pr` | same as `extreme_heat` |
+| `water_supply_drought` | `pr` | same as `extreme_heat` |
+| `drought` | `pr`, `tasmin`, `tasmax`, plus `rsds`, `hursmin`, `hursmax`, `wspeed` for the Penman-Monteith companion | the three horizons plus extended 1961-2014 historical and 2015-2060 / 2015-2099 ssp3-7.0 (continuous SPEI calibration window) |
 
-`wildfire_smoke` is deferred to v0.2 — Cal-Adapt does not currently
-publish a PM2.5 product. See
+`wildfire_smoke` is not assessed — Cal-Adapt does not publish a PM2.5
+product. See
 [`docs/methods/wildfire_smoke_data.md`](../methods/wildfire_smoke_data.md).
 
-For a full-Pattern-A run, the prefetch fetches **21 distinct (variable,
-scenario, year-range) tuples per LOCA2 grid cell**:
-
-* 12 "standard horizon" specs: 4 variables × 3 horizons.
-* 9 "drought-extended" specs: 3 drought variables × 3 extended ranges
-  (1961-2014 historical, 2015-2060 ssp3-7.0, 2015-2099 ssp3-7.0).
-
-The drought-extended ranges are heavier than the standard horizons:
-they cover 50+ continuous years of daily data per fetch (vs 30 years
-for a standard horizon). Drought dominates the prefetch wall-clock.
+With `--hazards all` the prefetch fetches **42 distinct (variable,
+scenario, year-range) specs per LOCA2 grid cell**: 7 variables × the
+three standard horizons, plus the same 7 variables × the three
+drought-extended ranges. The extended ranges cover 50+ continuous years
+of daily data per fetch (vs 30 for a standard horizon), so drought
+dominates the prefetch wall-clock.
 
 ## Expected wall-clock
 
-For a 423-facility reference portfolio (full geocoding via cascade —
+> **Dated estimates.** The figures in this section were measured in April 2026
+> on the then four-hazard, 21-spec set; the current `--hazards all` set is
+> 42 specs per cell, so treat them as lower bounds. Later measurements: a
+> statewide cold prefetch on EC2 (8 workers) took 11 h 51 m, and Caltrans
+> alone 4.9 h ([`docs/ROADMAP.md`](../ROADMAP.md), M4). On a home connection
+> a single fetch took 2 to 11 minutes (README, "What the first run costs").
+
+For an early prototype portfolio of 423 facilities (full geocoding via cascade —
 Round 4 closed the geocoding gap completely),
 collapsing to ~250-300 unique LOCA2 cells.
 
@@ -105,14 +111,24 @@ python scripts/migrate_cache_v2.py
 
 ## The command
 
+For a state agency, prefetch straight from the DGS State Property
+Inventory (pre-geocoded; banner names such as CDCR, DSH, CSU, UC,
+Caltrans, Parks and Forestry resolve via `config/agency_groups.yaml`):
+
 ```bash
-# Make sure the portfolio is geocoded first (fast if cache exists):
+python scripts/prefetch_cal_adapt.py --portfolio spi --agency CDCR \
+    --hazards all --parallelism 8 --resume
+```
+
+For your own list of sites, geocode it first, then prefetch the
+geocoded file:
+
+```bash
 cal-resilience geocode \
     --input ./my_sites.xlsx \
     --output data/interim/portfolio_geocoded.parquet \
     --provider cascade
 
-# Round 4 default: all four Pattern A hazards.
 python scripts/prefetch_cal_adapt.py --scope all --hazards all \
     --parallelism 8 --resume
 ```
@@ -123,7 +139,7 @@ with the legacy positional `prefetch_cal_adapt.py BLDG-ID` form.
 
 To narrow the hazard set, use `--hazards <list>` with a comma-
 separated list of hazard ids (`extreme_heat`, `extreme_cold`,
-`drought`, `high_wind`). For example, to prefetch everything except
+`high_wind`, `wildfire`, `water_supply_drought`, `drought`). For example, to prefetch everything except
 drought (which dominates wall-clock):
 
 ```bash

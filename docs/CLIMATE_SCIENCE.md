@@ -1,6 +1,6 @@
 # The climate science behind cal-resilience
 
-cal-resilience produces LEED v5 climate resilience workbook outputs for California building portfolios. Every hazard projection it emits — extreme heat days, drought severity, high-wind frequency, wildfire smoke exposure, precipitation extremes — ultimately traces back to **LOCA2-Hybrid**, a 3 km daily CMIP6 downscaled climate product. This document explains what LOCA2-Hybrid is, where it comes from, and why it represents roughly seventy years of scientific and institutional work. The intended reader is a building engineer, sustainability lead, LEED reviewer, or climate-adjacent technologist: technically literate, not a climate scientist.
+cal-resilience produces LEED v5 climate resilience workbook outputs for California building portfolios. Every hazard projection it emits — extreme heat days, drought severity, high-wind frequency, compound fire-weather days — ultimately traces back to **LOCA2-Hybrid**, a 3 km daily CMIP6 downscaled climate product. This document explains what LOCA2-Hybrid is, where it comes from, and why it represents roughly seventy years of scientific and institutional work. The intended reader is a building engineer, sustainability lead, LEED reviewer, or climate-adjacent technologist: technically literate, not a climate scientist.
 
 ## 1. From Phillips 1956 to coupled Earth System Models
 

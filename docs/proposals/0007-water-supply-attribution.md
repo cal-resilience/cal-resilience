@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft v1 (Block 9 verdicts pending) |
+| Status | Implemented and scored in the statewide runs; Block 9 verdicts recorded in `docs/methods/water_supply_drought_calibration.md`; refinement continues in proposal 0008 |
 | Date | 2026-05-05 |
 | Target release | v0.3 (Phase C — external accountability release) |
 | Target effort | 4-6 contributor-weeks of focused implementation |

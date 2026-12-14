@@ -298,9 +298,9 @@ Cal-Adapt fetches take time because each LOCA2-Hybrid grid cell × variable
 instant. Before kicking off a full-portfolio assessment, read
 [`docs/runbook/full_portfolio_prefetch.md`](docs/runbook/full_portfolio_prefetch.md)
 — it covers the exact command, realistic wall-clock expectations
-(~9-13 days for the full 1611-cell phase 1 prefetch under Architecture D
-direct-S3 with the constant-8-worker supervisor; faster for smaller
-portfolios), how to run overnight, how to monitor progress, how to resume
+(a statewide cold prefetch took about 12 hours on an 8-worker EC2 instance;
+far longer on a home connection, faster for smaller portfolios), how to run
+overnight, how to monitor progress, how to resume
 after an interruption, and what to do with facilities that fail
 repeatedly.
 

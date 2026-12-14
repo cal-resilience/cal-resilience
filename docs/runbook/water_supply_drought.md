@@ -16,10 +16,10 @@ blended**.
 
 ---
 
-## 1. Status: a default v0.3 row (cache-gated)
+## 1. Status: a default row (cache-gated)
 
-`water_supply_drought` is `ca_material: true` in `config/hazards.yaml` as of the
-v0.3 release, so it is part of a **default** assessment. It is still reachable on
+`water_supply_drought` is `ca_material: true` in `config/hazards.yaml` (since the
+v0.3 water-supply methodology landed), so it is part of a **default** assessment. It is still reachable on
 its own with `--hazard water_supply_drought`.
 
 **A default run needs the offline caches, or it cleanly skips.** Because the
