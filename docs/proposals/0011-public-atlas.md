@@ -125,6 +125,11 @@ published with the M2 public source release. Notice is given on the day of
 that release, so the publisher can read the methods and the code during the
 window. Per-building outputs stay unpublished until it closes.
 
+**Record (step 4).** statewide-run-020: notice given to DGS on 2026-12-13, the day
+the repository went public and `statewide-run-020-aggregates` was published. The
+window runs to 2027-01-15, longer than three weeks because of the holidays.
+Withheld or aggregated: none so far.
+
 ## Risks
 
 - **Misreading screening as design.** Every page states the classification
