@@ -191,14 +191,19 @@ def test_blank_bldg_id_row_skipped(tmp_path: Path) -> None:
     assert len(portfolio) == 1
 
 
-def test_blank_address_row_skipped(tmp_path: Path) -> None:
+def test_blank_address_row_kept_for_manual_coordinates(tmp_path: Path) -> None:
+    """A row with a Bldg ID and no Address is a facility, not a footer: it is
+    kept with an empty address so --manual-coordinates can place it (#93)."""
     rows = [
         _GOOD_ROW,
-        {**_GOOD_ROW, "Bldg ID": "X-Y", "Address": None},  # skip
+        {**_GOOD_ROW, "Bldg ID": "X-Y", "Address": None},
     ]
     xlsx = _write_property_xlsx(tmp_path / "property_list.xlsx", rows)
     portfolio = load_property_list(xlsx)
-    assert len(portfolio) == 1
+    assert len(portfolio) == 2
+    kept = {f.bldg_id: f for f in portfolio}["X-Y"]
+    assert kept.address == ""
+    assert kept.latitude is None
 
 
 def test_totals_footer_row_skipped(tmp_path: Path) -> None:
@@ -214,19 +219,78 @@ def test_totals_footer_row_skipped(tmp_path: Path) -> None:
     assert len(portfolio) == 1
 
 
-def test_invalid_property_type_logs_and_skips(
+def test_unknown_property_type_is_left_blank_with_a_warning(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A row whose validator-rejected fields make it unconstructible is
-    skipped with a warning rather than aborting the whole load."""
-    bad = {**_GOOD_ROW, "Bldg ID": "BAD-1", "Property Type": "Spaceship"}
+    """An unrecognised property type no longer drops the facility (#94): the
+    field is left blank (scored as "Other") and the value is logged."""
+    odd = {**_GOOD_ROW, "Bldg ID": "ODD-1", "Property Type": "Spaceship"}
+    xlsx = _write_property_xlsx(tmp_path / "property_list.xlsx", [_GOOD_ROW, odd])
+
+    with caplog.at_level("WARNING", logger="cal_resilience.portfolio.loader"):
+        portfolio = load_property_list(xlsx)
+
+    assert len(portfolio) == 2
+    assert {f.bldg_id: f for f in portfolio}["ODD-1"].property_type is None
+    assert any("ODD-1" in r.message and "Spaceship" in r.message for r in caplog.records)
+
+
+def test_row_missing_a_required_field_is_skipped_and_reported(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A row the model cannot build (here: no County) is still skipped, but
+    the end-of-load summary names it."""
+    bad = {**_GOOD_ROW, "Bldg ID": "BAD-1", "County": None}
     xlsx = _write_property_xlsx(tmp_path / "property_list.xlsx", [_GOOD_ROW, bad])
 
     with caplog.at_level("WARNING", logger="cal_resilience.portfolio.loader"):
         portfolio = load_property_list(xlsx)
 
     assert len(portfolio) == 1
-    assert any("BAD-1" in rec.message for rec in caplog.records)
+    assert any(
+        r.message.startswith("skipped 1 row(s)") and "BAD-1" in r.message for r in caplog.records
+    )
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        "Line",
+        "Region",
+        "Service Location",
+        "Org",
+        "Title Holder",
+        "Managing Party",
+        "Property Type",
+    ],
+)
+def test_blank_descriptive_cell_keeps_the_facility(tmp_path: Path, column: str) -> None:
+    """A blank descriptive cell must not cost a facility its assessment (#94)."""
+    rows = [_GOOD_ROW, {**_GOOD_ROW, "Bldg ID": "BLANK-1", column: None}]
+    xlsx = _write_property_xlsx(tmp_path / "property_list.xlsx", rows)
+    portfolio = load_property_list(xlsx)
+    assert len(portfolio) == 2
+
+
+def test_unknown_ownership_is_left_blank_with_a_warning(caplog: pytest.LogCaptureFixture) -> None:
+    row = {**_GOOD_ROW, "Bldg ID": "TBD-1", "Owned/ Leased": "TBD"}
+    with caplog.at_level("WARNING", logger="cal_resilience.portfolio.loader"):
+        f = _row_to_facility(row)
+    assert isinstance(f, Facility)
+    assert f.ownership is None
+    assert any("TBD-1" in r.message and "TBD" in r.message for r in caplog.records)
+
+
+def test_property_type_matches_case_insensitively() -> None:
+    f = _row_to_facility({**_GOOD_ROW, "Property Type": "  office "})
+    assert isinstance(f, Facility)
+    assert f.property_type == "Office"
+
+
+def test_blank_bldg_name_falls_back_to_bldg_id() -> None:
+    f = _row_to_facility({**_GOOD_ROW, "Bldg ID": "N-1", "Bldg Name": None})
+    assert isinstance(f, Facility)
+    assert f.bldg_name == "N-1"
 
 
 # ---------------------------------------------------------------------------
@@ -312,8 +376,10 @@ def test_row_to_facility_returns_none_on_blank_bldg_id() -> None:
     assert _row_to_facility({"Address": "1 Main"}) is None
 
 
-def test_row_to_facility_returns_none_on_blank_address() -> None:
-    assert _row_to_facility({"Bldg ID": "X-1"}) is None
+def test_row_to_facility_keeps_a_blank_address_as_empty() -> None:
+    f = _row_to_facility({"Bldg ID": "X-1", "City": "Fresno", "County": "Fresno"})
+    assert isinstance(f, Facility)
+    assert f.address == ""
 
 
 def test_row_to_facility_returns_facility_on_minimal_row() -> None:
