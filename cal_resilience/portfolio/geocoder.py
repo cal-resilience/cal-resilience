@@ -31,11 +31,34 @@ from typing import NamedTuple, Protocol
 import pandas as pd
 import yaml
 
+from cal_resilience.portfolio.coordinate_bounds import CA_LAT_RANGE, CA_LON_RANGE
 from cal_resilience.portfolio.schema import Facility, GeocodePrecision, Portfolio
 
 log = logging.getLogger(__name__)
 
 DEFAULT_MANUAL_COORDINATES_PATH = Path("data/raw/manual_coordinates.yaml")
+
+
+class Bounds(NamedTuple):
+    """A latitude/longitude box, in degrees."""
+
+    south: float
+    west: float
+    north: float
+    east: float
+
+    def contains(self, lat: float, lon: float) -> bool:
+        return self.south <= lat <= self.north and self.west <= lon <= self.east
+
+
+#: The padded California box from :mod:`coordinate_bounds`, the same one the
+#: pipeline uses to skip a facility outside California. Applying it here as
+#: well means geocoders search inside it, the cascade falls through to the
+#: next provider instead of keeping an out-of-state point, and such a point is
+#: never cached (#95). A gross-error check, not a state-boundary test.
+CALIFORNIA_BOUNDS = Bounds(
+    south=CA_LAT_RANGE[0], west=CA_LON_RANGE[0], north=CA_LAT_RANGE[1], east=CA_LON_RANGE[1]
+)
 
 
 #: Nominatim ``addresstype`` values that pin a specific structure or entrance.
@@ -176,6 +199,7 @@ class NominatimGeocoder:
         user_agent: str = "cal-resilience-research",
         min_delay_seconds: float = 1.0,
         timeout: int = 10,
+        bounds: Bounds | None = CALIFORNIA_BOUNDS,
     ) -> None:
         # Import lazily so the package remains usable without geopy installed
         # for users who plan to use a different geocoder or pre-geocoded data.
@@ -188,6 +212,7 @@ class NominatimGeocoder:
             ) from exc
 
         self._client = Nominatim(user_agent=user_agent, timeout=timeout)
+        self._bounds = bounds
         self._min_delay = min_delay_seconds
         self._last_call_time = 0.0
 
@@ -197,8 +222,17 @@ class NominatimGeocoder:
         if elapsed < self._min_delay:
             time.sleep(self._min_delay - elapsed)
 
+        # Search only inside the bounds (#95); geocode_portfolio still checks.
+        kwargs: dict[str, object] = {}
+        if self._bounds is not None:
+            b = self._bounds
+            kwargs = {
+                "country_codes": "us",
+                "viewbox": [(b.north, b.west), (b.south, b.east)],
+                "bounded": True,
+            }
         try:
-            location = self._client.geocode(address)
+            location = self._client.geocode(address, **kwargs)
         except Exception as exc:  # geopy wraps many transient errors
             log.warning("geocode error for %r: %s", address, exc)
             return None
@@ -262,6 +296,7 @@ class MapboxGeocoder:
         timeout: int = 10,
         country: str | None = "us",
         proximity: tuple[float, float] | None = (-119.5, 37.0),
+        bounds: Bounds | None = CALIFORNIA_BOUNDS,
     ) -> None:
         import os
 
@@ -282,6 +317,7 @@ class MapboxGeocoder:
         self._timeout = timeout
         self._country = country
         self._proximity = proximity
+        self._bounds = bounds
         self._last_call_time = 0.0
 
     def geocode(self, address: str) -> tuple[float, float, float] | None:
@@ -303,6 +339,9 @@ class MapboxGeocoder:
             params["country"] = self._country
         if self._proximity is not None:
             params["proximity"] = f"{self._proximity[0]},{self._proximity[1]}"
+        if self._bounds is not None:  # a limit, unlike proximity (#95)
+            b = self._bounds
+            params["bbox"] = f"{b.west},{b.south},{b.east},{b.north}"
         url = (
             "https://api.mapbox.com/geocoding/v5/mapbox.places/"
             f"{encoded}.json?{urllib.parse.urlencode(params)}"
@@ -361,10 +400,13 @@ class CascadeGeocoder:
         falls through to the next, and so on.
     """
 
-    def __init__(self, geocoders: list[Geocoder]) -> None:
+    def __init__(
+        self, geocoders: list[Geocoder], *, bounds: Bounds | None = CALIFORNIA_BOUNDS
+    ) -> None:
         if not geocoders:
             raise ValueError("CascadeGeocoder requires at least one geocoder")
         self._geocoders = list(geocoders)
+        self._bounds = bounds
         # Initial provider_name reflects the cascade composition; updated
         # to the actual succeeding provider after each successful call.
         self.provider_name = "+".join(g.provider_name for g in self._geocoders)
@@ -372,6 +414,16 @@ class CascadeGeocoder:
     def geocode(self, address: str) -> GeocodeResult | None:
         for geocoder in self._geocoders:
             result = geocoder.geocode(address)
+            checked = _as_result(result)
+            if checked is not None and not _in_bounds(checked, self._bounds):
+                log.warning(
+                    "cascade: %s placed %r outside the bounds at (%.4f, %.4f); falling through",
+                    geocoder.provider_name,
+                    address,
+                    checked.latitude,
+                    checked.longitude,
+                )
+                continue
             if result is not None:
                 self.provider_name = geocoder.provider_name
                 return result
@@ -380,6 +432,10 @@ class CascadeGeocoder:
 
 
 _VALID_PRECISIONS = frozenset({"exact", "interpolated", "approximate", "unknown"})
+
+
+def _in_bounds(result: GeocodeResult, bounds: Bounds | None) -> bool:
+    return bounds is None or bounds.contains(result.latitude, result.longitude)
 
 
 def _coerce_precision(value: object) -> GeocodePrecision:
@@ -543,6 +599,7 @@ def geocode_portfolio(
     cache_path: Path | str | None = None,
     manual_coordinates_path: Path | str | None = DEFAULT_MANUAL_COORDINATES_PATH,
     progress: bool = True,
+    bounds: Bounds | None = CALIFORNIA_BOUNDS,
 ) -> Portfolio:
     """Geocode every facility in a portfolio and return a new portfolio.
 
@@ -557,6 +614,11 @@ def geocode_portfolio(
     4. Otherwise call ``geocoder.geocode(address)``. Failures leave lat/lon
        as None and log a warning — the caller should decide whether to
        retry with a better geocoder or add a manual override.
+
+    A cached or new result outside ``bounds`` (California by default) is
+    never used: a cached one is ignored and the address geocoded again, and a
+    new one is logged, counted as a failure and not cached (#95). Manual and
+    existing coordinates are trusted as given.
     """
     cache = GeocodeCache(cache_path)
     manual = load_manual_coordinates(manual_coordinates_path) if manual_coordinates_path else {}
@@ -613,6 +675,14 @@ def geocode_portfolio(
             return f
         address = f.full_address
         cached = cache.get(address)
+        if cached is not None and not _in_bounds(cached[0], bounds):
+            log.warning(
+                "ignoring cached result for %s outside the bounds at (%.4f, %.4f)",
+                f.bldg_id,
+                cached[0].latitude,
+                cached[0].longitude,
+            )
+            cached = None
         if cached is not None:
             hit, prov = cached
             n_cached += 1
@@ -627,6 +697,15 @@ def geocode_portfolio(
                 }
             )
         result = _as_result(geocoder.geocode(address))
+        if result is not None and not _in_bounds(result, bounds):
+            log.warning(
+                "rejected geocode for %s (%s): (%.4f, %.4f) is outside the bounds",
+                f.bldg_id,
+                address,
+                result.latitude,
+                result.longitude,
+            )
+            result = None
         if result is None:
             log.warning("failed to geocode %s (%s)", f.bldg_id, address)
             n_failed += 1

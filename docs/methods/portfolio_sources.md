@@ -108,6 +108,13 @@ Two checks now stand between a published coordinate and the hazards:
    `missing coordinates`. This covers user files and geocoder output too;
    run 007b's geocoder placed a facility in Nebraska.
 
+The geocoder applies the same box earlier (#95). Nominatim and Mapbox
+search only inside it, and the cascade falls through to the next provider
+when one returns a point outside it. `geocode_portfolio` never caches or
+uses such a point (an old cached one is ignored and geocoded again), so
+the facility is reported as a geocoding failure, ready for a manual
+coordinate, instead of reaching the pipeline and being skipped there.
+
 The test is a padded bounding box (32.4–42.1 N, 124.6–114.0 W): a
 gross-error check for errors of hundreds of kilometres or more, not a
 state-boundary test. Its edges take in slivers of Nevada, Oregon,

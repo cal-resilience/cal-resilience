@@ -601,3 +601,113 @@ class TestFacilityWithoutAddress:
         assert f.latitude is None
         assert geocoder.calls == []
         assert any("NA-1" in r.message for r in caplog.records)
+
+
+# --------------------------------------------------------------------------- #
+# California bounds (#95)
+# --------------------------------------------------------------------------- #
+_NEBRASKA = (41.0, -99.0, 0.44)
+_SACRAMENTO = (38.58, -121.49, 0.9)
+
+
+class TestCaliforniaBounds:
+    def test_box_contains_california_and_not_another_state(self) -> None:
+        from cal_resilience.portfolio.geocoder import CALIFORNIA_BOUNDS
+
+        assert CALIFORNIA_BOUNDS.contains(38.58, -121.49)  # Sacramento
+        assert CALIFORNIA_BOUNDS.contains(32.72, -117.16)  # San Diego
+        assert CALIFORNIA_BOUNDS.contains(41.75, -124.20)  # Crescent City
+        assert not CALIFORNIA_BOUNDS.contains(*_NEBRASKA[:2])
+
+    def test_cascade_falls_through_an_out_of_state_result(self) -> None:
+        from cal_resilience.portfolio.geocoder import CascadeGeocoder
+
+        wrong = _FakeGeocoder("first", _NEBRASKA)
+        right = _FakeGeocoder("second", _SACRAMENTO)
+        cascade = CascadeGeocoder([wrong, right])
+        assert cascade.geocode("x") == _SACRAMENTO
+        assert cascade.provider_name == "second"
+
+    def test_cascade_returns_none_when_every_result_is_out_of_state(self) -> None:
+        from cal_resilience.portfolio.geocoder import CascadeGeocoder
+
+        cascade = CascadeGeocoder(
+            [_FakeGeocoder("first", None), _FakeGeocoder("second", _NEBRASKA)]
+        )
+        assert cascade.geocode("x") is None
+
+    def test_cascade_bounds_can_be_switched_off(self) -> None:
+        from cal_resilience.portfolio.geocoder import CascadeGeocoder
+
+        cascade = CascadeGeocoder([_FakeGeocoder("only", _NEBRASKA)], bounds=None)
+        assert cascade.geocode("x") == _NEBRASKA
+
+    def test_portfolio_rejects_and_does_not_cache_an_out_of_state_result(
+        self, mini_portfolio: Portfolio, tmp_path: Path
+    ) -> None:
+        cache_path = tmp_path / "cache.parquet"
+        geocoder = _StaticGeocoder({"3 Gamma Ct, Gammadale, CA": _NEBRASKA})
+        result = geocode_portfolio(
+            mini_portfolio,
+            geocoder,
+            cache_path=cache_path,
+            manual_coordinates_path=None,
+            progress=False,
+        )
+        assert {f.bldg_id: f for f in result}["CCC-1"].latitude is None
+        assert GeocodeCache(cache_path).get("3 Gamma Ct, Gammadale, CA") is None
+
+    def test_portfolio_ignores_an_out_of_state_cached_result(
+        self, mini_portfolio: Portfolio, tmp_path: Path
+    ) -> None:
+        """A wrong point already in a cache from before the check is not reused."""
+        cache_path = tmp_path / "cache.parquet"
+        seed = GeocodeCache(cache_path)
+        seed.put("3 Gamma Ct, Gammadale, CA", *_NEBRASKA, "mapbox")
+        seed.save()
+        geocoder = _StaticGeocoder({"3 Gamma Ct, Gammadale, CA": _SACRAMENTO})
+        result = geocode_portfolio(
+            mini_portfolio,
+            geocoder,
+            cache_path=cache_path,
+            manual_coordinates_path=None,
+            progress=False,
+        )
+        f = {f.bldg_id: f for f in result}["CCC-1"]
+        assert f.latitude == pytest.approx(_SACRAMENTO[0])
+        assert "3 Gamma Ct, Gammadale, CA" in geocoder.calls
+
+    def test_nominatim_searches_inside_the_bounds(self) -> None:
+        from unittest.mock import MagicMock
+
+        from cal_resilience.portfolio.geocoder import NominatimGeocoder
+
+        geocoder = NominatimGeocoder(min_delay_seconds=0)
+        geocoder._client = MagicMock()  # type: ignore[attr-defined]
+        geocoder._client.geocode.return_value = None  # type: ignore[attr-defined]
+        geocoder.geocode("1 Main St, Fresno, CA")
+        kwargs = geocoder._client.geocode.call_args.kwargs  # type: ignore[attr-defined]
+        assert kwargs["bounded"] is True
+        assert kwargs["country_codes"] == "us"
+        assert kwargs["viewbox"] == [(42.1, -124.6), (32.4, -114.0)]
+
+    def test_mapbox_searches_inside_the_bounds(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import io
+        import json
+        from unittest.mock import MagicMock
+
+        from cal_resilience.portfolio.geocoder import MapboxGeocoder
+
+        seen: list[str] = []
+        body = io.BytesIO(json.dumps({"features": []}).encode("utf-8"))
+        fake_response = MagicMock()
+        fake_response.__enter__ = MagicMock(return_value=MagicMock(read=body.read))
+        fake_response.__exit__ = MagicMock(return_value=False)
+
+        def fake_urlopen(url, timeout=None):
+            seen.append(url)
+            return fake_response
+
+        monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+        MapboxGeocoder(token="fake-token", min_delay_seconds=0).geocode("1 Main St, Fresno, CA")
+        assert "bbox=-124.6%2C32.4%2C-114.0%2C42.1" in seen[0]
