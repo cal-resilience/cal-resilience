@@ -548,3 +548,56 @@ class TestGeocodeCacheBackCompat:
         assert provider == "nominatim"
         assert result.precision == "unknown"
         assert result.basis == "unknown"
+
+
+class TestFacilityWithoutAddress:
+    """A facility kept by the loader with no address (#93)."""
+
+    @staticmethod
+    def _no_address() -> Portfolio:
+        return Portfolio(
+            facilities=[
+                Facility(
+                    bldg_id="NA-1",
+                    bldg_name="No address",
+                    address="",
+                    city="Fresno",
+                    county="Fresno",
+                )
+            ]
+        )
+
+    def test_is_placed_from_manual_coordinates(self, tmp_path: Path) -> None:
+        manual_path = tmp_path / "manual.yaml"
+        manual_path.write_text(
+            "facilities:\n  NA-1:\n    lat: 36.74\n    lon: -119.79\n    source: 'city centre'\n"
+        )
+        geocoder = _StaticGeocoder({})
+        result = geocode_portfolio(
+            self._no_address(),
+            geocoder,
+            cache_path=tmp_path / "cache.parquet",
+            manual_coordinates_path=manual_path,
+            progress=False,
+        )
+        f = next(iter(result))
+        assert f.latitude == pytest.approx(36.74)
+        assert geocoder.calls == []
+
+    def test_is_not_geocoded_from_the_bare_city(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Without a manual entry it is reported, not placed at the city centre."""
+        geocoder = _StaticGeocoder({"Fresno, CA": (36.74, -119.79, 0.9)})
+        with caplog.at_level("WARNING", logger="cal_resilience.portfolio.geocoder"):
+            result = geocode_portfolio(
+                self._no_address(),
+                geocoder,
+                cache_path=tmp_path / "cache.parquet",
+                manual_coordinates_path=None,
+                progress=False,
+            )
+        f = next(iter(result))
+        assert f.latitude is None
+        assert geocoder.calls == []
+        assert any("NA-1" in r.message for r in caplog.records)

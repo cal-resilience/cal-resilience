@@ -604,6 +604,13 @@ def geocode_portfolio(
             return f
         if f.bldg_id in manual:
             return _apply_manual(f, manual[f.bldg_id])
+        if not f.address.strip():
+            # Geocoding the bare "City, CA" would quietly place the site at the
+            # city centre; report it instead (#93).
+            log.warning("no address and no manual coordinate for %s; not geocoded", f.bldg_id)
+            n_failed += 1
+            failed_bldg_ids.append(f.bldg_id)
+            return f
         address = f.full_address
         cached = cache.get(address)
         if cached is not None:
