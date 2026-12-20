@@ -221,6 +221,49 @@ def compute_spei_series(
     )
 
 
+def sample_lmoments(values: np.ndarray) -> tuple[float, float, float]:
+    """Sample L-location, L-scale and L-skewness of ``values`` (Hosking 1990).
+
+    The unbiased probability-weighted-moment estimator ``climate_indices``
+    uses for its Pearson Type III fit, computed here so the failed-fit count
+    does not depend on a private library function (3.4.0 removed the one it
+    called). ``tests/test_drought_utils_lmoments.py`` checks that
+    :func:`pearson_fit_fails` agrees with ``climate_indices.lmoments.fit`` on
+    the installed version. NaN values are dropped; a constant sample has an
+    L-scale of exactly 0.
+    """
+    x = np.sort(np.asarray(values, dtype=float).ravel())
+    x = x[~np.isnan(x)]
+    n = x.size
+    if n < 3:
+        return float("nan"), float("nan"), float("nan")
+    i = np.arange(n, dtype=float)
+    b0 = float(x.mean())
+    # nan-ok: NaN dropped above and n >= 3, so neither sum sees an empty or all-NaN array
+    b1 = float(np.sum(i * x) / (n * (n - 1)))
+    # nan-ok: as above
+    b2 = float(np.sum(i * (i - 1) * x) / (n * (n - 1) * (n - 2)))
+    l2 = 0.0 if x[0] == x[-1] else 2.0 * b1 - b0
+    t3 = (6.0 * b2 - 6.0 * b1 + b0) / l2 if l2 != 0.0 else float("nan")
+    return b0, l2, t3
+
+
+def pearson_fit_fails(values: np.ndarray) -> bool:
+    """Whether ``climate_indices`` would refuse a Pearson Type III fit.
+
+    Its condition, unchanged from 2.x to 3.4: fewer than four values,
+    non-finite moments, L-scale <= 0, or abs(L-skew) >= 1.
+    """
+    finite = np.asarray(values, dtype=float)
+    finite = finite[~np.isnan(finite)]
+    if finite.size < 4:  # MIN_VALUES_FOR_LMOMENTS
+        return True
+    l1, l2, t3 = sample_lmoments(finite)
+    if not (np.isfinite(l1) and np.isfinite(l2)) or l2 <= 0.0:
+        return True
+    return not np.isfinite(t3) or abs(t3) >= 1.0
+
+
 def count_failed_pearson_months(
     monthly_precip_mm: np.ndarray,
     monthly_pet_mm: np.ndarray,
@@ -242,16 +285,14 @@ def count_failed_pearson_months(
     unconditionally, which was false for exactly the values a reader would most
     want flagged (#196).
 
-    Reads the L-moments directly rather than listening for the library's
-    warning: ``climate_indices`` logs through structlog, whose records a stdlib
-    handler never sees. The raise condition mirrored here is lmoments.fit's own,
-    ``L-scale <= 0 or |L-skew| >= 1``.
+    Computes the L-moments itself (:func:`pearson_fit_fails`) rather than
+    calling ``lmoments.fit``, which logs a warning for every failed fit, or
+    listening for that warning, which older releases sent through structlog
+    where a stdlib handler never sees it.
 
     Cheap -- twelve L-moment estimates over 30 values each, against a fetch that
     dominates the runtime by orders of magnitude.
     """
-    from climate_indices import lmoments
-
     balance = np.asarray(monthly_precip_mm, dtype=float) - np.asarray(monthly_pet_mm, dtype=float)
     # Rolling `scale`-month sum, matching the SPEI aggregation.
     acc = np.full(balance.shape, np.nan, dtype=float)
@@ -270,22 +311,7 @@ def count_failed_pearson_months(
 
     failed = 0
     for month in range(12):
-        finite = grid[:, month][np.isfinite(grid[:, month])]
-        if finite.size < 4:  # climate_indices' own MIN_NON_ZERO_VALUES_FOR_PEARSON
-            failed += 1
-            continue
-        try:
-            lm = lmoments._estimate_lmoments(finite)
-        except Exception:
-            # silent-ok: this function's ENTIRE job is to count fits that did
-            # not happen. An L-moment estimate that raises is one of them, and
-            # incrementing the counter IS the report -- the caller surfaces the
-            # total in provenance and warns on it. Logging here would emit one
-            # line per month per member per horizon for a fact already
-            # aggregated and reported once.
-            failed += 1
-            continue
-        if float(lm[1]) <= 0.0 or abs(float(lm[2])) >= 1.0:
+        if pearson_fit_fails(grid[:, month]):
             failed += 1
     return failed
 

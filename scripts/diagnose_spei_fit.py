@@ -63,11 +63,11 @@ SCALE = 12
 def _fit_one_month(values: np.ndarray) -> dict:
     """Fit one calendar month's calibration values; describe success or failure.
 
-    Mirrors ``climate_indices.compute.calculate_time_step_params`` closely enough
-    to attribute the failure, while recording the diagnostics that function
-    discards.
+    Uses the same L-moments and condition as the framework's failed-fit count
+    (``_drought_utils.pearson_fit_fails``), while recording the diagnostics the
+    library's own fit discards.
     """
-    from climate_indices import lmoments
+    from cal_resilience.hazards._drought_utils import sample_lmoments
 
     finite = values[np.isfinite(values)]
     out: dict = {
@@ -78,17 +78,9 @@ def _fit_one_month(values: np.ndarray) -> dict:
         "min": float(finite.min()) if finite.size else np.nan,
         "max": float(finite.max()) if finite.size else np.nan,
     }
-    try:
-        lm = lmoments._estimate_lmoments(finite)
-        out["l_location"], out["l_scale"], out["l_skew"] = (
-            float(lm[0]),
-            float(lm[1]),
-            float(lm[2]),
-        )
-    except Exception as exc:
-        out["l_location"] = out["l_scale"] = out["l_skew"] = np.nan
-        out["failed"] = True
-        out["cause"] = f"lmoment estimation raised: {type(exc).__name__}"
+    out["l_location"], out["l_scale"], out["l_skew"] = sample_lmoments(finite)
+    if finite.size < 4 or not np.isfinite(out["l_scale"]):
+        out["failed"], out["cause"] = True, "fewer than 4 values or non-finite L-moments"
         return out
 
     if out["l_scale"] <= 0.0:
