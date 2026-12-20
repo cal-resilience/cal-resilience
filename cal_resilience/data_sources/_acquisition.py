@@ -545,6 +545,15 @@ def download_dataset(
             actual = sha256_of(target)
             _verify_or_record_sha256(sources_path, sha_path, entry.get("sha256"), actual)
             log.info("file present and verified: %s", target)
+        elif not entry.get("url"):
+            # obtained by request, not downloadable (e.g. HPI 3.0): never deleted
+            # or fetched here; say how to get it, then verify it like any other
+            if not target.exists():
+                raise FileNotFoundError(
+                    f"{source_id}: {target} cannot be downloaded. "
+                    + " ".join(str(entry.get("obtain", "Obtain it manually.")).split())
+                )
+            _verify_or_record_sha256(sources_path, sha_path, entry.get("sha256"), sha256_of(target))
         else:
             if target.exists() and force:
                 target.unlink()

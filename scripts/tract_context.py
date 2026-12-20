@@ -5,7 +5,8 @@
 
 Joins every lens in ``config/area_context.yaml`` onto the 2020 tracts,
 unchanged, and writes ``tract_context.csv`` and ``tract_context_sources.csv``
-into ``out_dir``. Fetch the lens files first with
+into ``out_dir``, plus ``tract_context_hpi.csv`` and its notice for HPI 3.0,
+which is under its publisher's own terms. Fetch the lens files first with
 ``python scripts/acquire_data.py <source_id>`` (their sha256s are pinned in
 ``config/sources.yaml``). Fails if a lens lists an ID that is not a 2020 tract.
 Run it before ``scripts/aggregate_tracts.py`` on the same ``out_dir`` and the
@@ -52,7 +53,7 @@ def main() -> int:
     if args.county:
         table = table[table.tract_geoid.str[2:5] == args.county.zfill(3)]
     stamp = Stamp(run_id=args.run_id, framework_commit=framework_commit(), inputs=shas)
-    paths = write_context(args.out_dir, table, context.provenance(lenses, shas), stamp)
+    paths = write_context(args.out_dir, table, context.provenance(lenses, shas), stamp, lenses)
     for lens in lenses:
         print(
             f"{lens.lens_id}: {int(table[lens.listed_column].sum())} of {len(table)} tracts listed"

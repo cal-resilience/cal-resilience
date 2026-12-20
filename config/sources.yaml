@@ -862,6 +862,26 @@ sources:
           target: "data/interim/area_context/svi_2022_california.csv"
           sha256: "9dacb6fdaef432e9f8d81a1083a6db44b98e8ab1d3c1bf68d7aadd62b9f0578a"
 
+  phasocal_hpi3_2020:
+    name: "California Healthy Places Index 3.0, 2020 census tracts (Public Health Alliance of Southern California)"
+    url: "https://healthyplacesindex.org"
+    vintage: "3.0 (2020-tract file, version 2025-01-06)"
+    citation: >
+      Bodenreider C, Damicis A, Delaney T, et al. California Healthy Places
+      Index 3.0. Public Health Alliance of Southern California; 2022.
+      Technical report.
+    # Not downloadable: the complete file comes through the publisher's data
+    # request form. Non-commercial terms; redistributed as context with
+    # written consent (config/area_context.yaml, lens hpi3).
+    download:
+      files:
+        - target: "data/interim/area_context/hpi3_xwalked_complete_file_2020tracts.xlsx"
+          sha256: "ce761d7b078fbf0399b1630de9a0acd489fcb3165c4ca4442c8a471c193118fa"
+          obtain: >
+            Request the complete HPI 3.0 tract file from the publisher's data
+            request form (healthyplacesindex.org), selecting 2020 as the
+            geography, and save it at the target path.
+
   census_acs5_2024_b03002:
     name: "ACS 2020-2024 5-year, table B03002 (Hispanic or Latino origin by race), all US geographies"
     url: "https://www.census.gov/programs-surveys/acs/data/summary-file.html"

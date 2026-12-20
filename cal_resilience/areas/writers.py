@@ -56,6 +56,9 @@ WATER_VALUES_FILE = "tract_water_supply_values.csv"
 WATER_UTILITIES_FILE = "water_utilities.csv"
 CONTEXT_FILE = "tract_context.csv"
 CONTEXT_SOURCES_FILE = "tract_context_sources.csv"
+#: HPI 3.0, under its publisher's non-commercial terms (config/area_context.yaml)
+HPI_FILE = "tract_context_hpi.csv"
+HPI_NOTICE_FILE = "tract_context_hpi_NOTICE.txt"
 #: written beforehand by ``scripts/tract_overlays.py``, ``scripts/tract_water.py``
 #: and ``scripts/tract_context.py``
 SIDE_FILES = (
@@ -66,6 +69,8 @@ SIDE_FILES = (
     WATER_UTILITIES_FILE,
     CONTEXT_FILE,
     CONTEXT_SOURCES_FILE,
+    HPI_FILE,
+    HPI_NOTICE_FILE,
 )
 INDICATORS_FILE = "tract_indicators.parquet"
 TRACTS_FILE = "tracts.parquet"
@@ -266,18 +271,39 @@ def write_water(
 
 
 def write_context(
-    out: Path, table: pd.DataFrame, sources: pd.DataFrame, stamp: Stamp
+    out: Path,
+    table: pd.DataFrame,
+    sources: pd.DataFrame,
+    stamp: Stamp,
+    lenses: Sequence = (),
 ) -> dict[str, Path]:
     """``tract_context.csv`` (every lens, one row per tract) and
-    ``tract_context_sources.csv`` (one row per lens, with its file's sha256)."""
+    ``tract_context_sources.csv`` (one row per lens, with its file's sha256).
+
+    A lens in ``lenses`` that names its own ``output_file`` (HPI 3.0, under its
+    publisher's non-commercial terms) is written to that file instead, with
+    its publisher's notice beside it as ``<file stem>_NOTICE.txt``, and its
+    columns are left out of ``tract_context.csv``.
+    """
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    df = table.copy()
-    df.insert(1, "county_fips", df.tract_geoid.str[2:5])
-    df["run_id"] = stamp.run_id
-    df["framework_commit"] = stamp.framework_commit
-    paths = {CONTEXT_FILE: out / CONTEXT_FILE, CONTEXT_SOURCES_FILE: out / CONTEXT_SOURCES_FILE}
-    df.to_csv(paths[CONTEXT_FILE], index=False)
+    own = [lens for lens in lenses if lens.output_file]
+    groups = {CONTEXT_FILE: table.drop(columns=[c for x in own for c in x.output_columns])}
+    for lens in own:
+        groups[lens.output_file] = table[["tract_geoid", *lens.output_columns]]
+    paths = {}
+    for name, part in groups.items():
+        df = part.copy()
+        df.insert(1, "county_fips", df.tract_geoid.str[2:5])
+        df["run_id"] = stamp.run_id
+        df["framework_commit"] = stamp.framework_commit
+        paths[name] = out / name
+        df.to_csv(paths[name], index=False)
+    for lens in own:
+        notice = out / f"{Path(lens.output_file).stem}_NOTICE.txt"
+        notice.write_text(lens.notice.strip() + "\n")
+        paths[notice.name] = notice
+    paths[CONTEXT_SOURCES_FILE] = out / CONTEXT_SOURCES_FILE
     sources.to_csv(paths[CONTEXT_SOURCES_FILE], index=False)
     return paths
 
@@ -694,6 +720,26 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
                 "",
             ]
             if CONTEXT_FILE in files
+            else []
+        ),
+        *(
+            [
+                f"## California Healthy Places Index 3.0 (`{HPI_FILE}`)",
+                "",
+                "HPI 3.0 scores and percentiles (`hpi3_*`), overall and for its eight policy",
+                "action areas, carried unchanged from the Public Health Alliance of Southern",
+                "California's file on 2020 tracts. HPI 3.0 is built on 2010 tracts; the 2020",
+                "values are the publisher's own crosswalk, not the framework's. Redistributed",
+                "with the publisher's written consent, as context only.",
+                "",
+                "**This file is not covered by the licence of the rest of this dataset.** It",
+                "is under the publisher's terms: non-commercial use only, with attribution.",
+                f"`{HPI_NOTICE_FILE}` gives the citation, the copyright notice and the terms.",
+                "Use does not imply endorsement by the Public Health Alliance of Southern",
+                "California.",
+                "",
+            ]
+            if HPI_FILE in files
             else []
         ),
         "## Do not",

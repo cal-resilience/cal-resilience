@@ -22,7 +22,29 @@ requests) come first, grouped by what they change for a user. The entries after 
   use a synthetic office row. Run memo 022 no longer names individual SPI
   buildings.
 
+### Added (December 2026)
+
+- **California Healthy Places Index 3.0 joined to the tract context.** The
+  Public Health Alliance of Southern California's HPI 3.0 score, percentile,
+  quartile and least-healthy-quartile flag, and the score and percentile of
+  its eight policy action areas (`hpi3_*`), carried unchanged from the
+  publisher's own file on 2020 tracts (they crosswalked HPI 3.0 from 2010
+  tracts; the framework applies no crosswalk). Redistributed with the
+  publisher's written consent, as context only. HPI is under the publisher's
+  non-commercial terms, not the dataset licence, so it is written to its own
+  file, `tract_context_hpi.csv`, with `tract_context_hpi_NOTICE.txt` (their
+  citation, copyright and terms) beside it, and the tract README says so. The
+  file comes by request, not download: `config/sources.yaml` pins it by
+  sha256, and `scripts/acquire_data.py` says how to obtain it when it is
+  missing. `docs/methods/tract_surface.md` §9.
+
 ### Fixed (December 2026)
+
+- **Context values are now the publisher's exact numbers.** `read_lens` parsed
+  numbers with `pandas.to_numeric`, which can misread the last digit of a
+  15-17 digit value (up to about 7 parts in 10^13; e.g. 349 of 63,903 HPI
+  values checked). Values are now parsed exactly; `to_numeric` only decides
+  whether a column is numeric.
 
 - **Indicator Bands sheet lists only bands that set a category** (2026-12-14).
   It listed every block in `config/thresholds.yaml`, including seven indicators
@@ -489,7 +511,8 @@ requests) come first, grouped by what they change for a user. The entries after 
   reliability class (high up to 0.12, medium up to 0.40, low above; a zero
   estimate is `zero_estimate`, not blank). `tract_context.csv` holds the lenses, blank where a
   publisher lists no row; `tract_context_sources.csv` records each lens's
-  release, licence and sha256. HPI and CCHVI are not yet joined.
+  release, licence and sha256. CCHVI is not yet joined; HPI 3.0 followed in
+  December 2026.
 - **Fixed: a first sha256 record could land in another source.** For a source
   with no `sha256:` key, `_patch_sha256` searched past its own record and
   rewrote the next record's hash. The search now stops at the record's end
