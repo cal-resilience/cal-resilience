@@ -35,11 +35,7 @@ classifiers = [
 # client; it pulls in xarray, dask, zarr, s3fs, intake-esm, and cartopy.
 dependencies = [
     "climakitae>=1.6.0",
-    # 3.4.0 rewrote climate_indices.lmoments and removed fit() and
-    # _estimate_lmoments(), which the SPEI failed-fit count
-    # (hazards/_drought_utils.count_failed_pearson_months) and
-    # scripts/diagnose_spei_fit.py call. Lift once those are ported.
-    "climate-indices>=1.0.13,<3.4",
+    "climate-indices>=1.0.13",
     # Not imported here: climakitae -> xsdba 0.7 imports xclim.indices, which
     # xclim 1.0 removed. Lift once xsdba supports xclim 1.x.
     "xclim<1.0",
