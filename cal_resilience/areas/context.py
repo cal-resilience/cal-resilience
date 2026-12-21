@@ -9,6 +9,10 @@ A lens's IDs must all be 2020 tracts (:func:`check_ids`): a lens on another
 vintage needs a crosswalk, which this module does not do. No lens is preferred,
 combined with a hazard, used as a weight or used to rank.
 
+A lens under its publisher's own terms (HPI 3.0) names an ``output_file`` and a
+``notice``: its columns are written to that file, with the notice beside it, and
+left out of ``tract_context.csv`` (``writers.write_context``).
+
 The one derived step is for survey estimates (ACS, :func:`add_estimate_columns`):
 each group's share of the total with its margin of error, and each estimate's
 coefficient of variation with a reliability class. The counts themselves are unchanged.
@@ -25,6 +29,8 @@ import pandas as pd
 import yaml
 
 CONFIG_PATH = Path("config/area_context.yaml")
+#: where a lens's columns go unless it names its own ``output_file``
+DEFAULT_FILE = "tract_context.csv"
 SOURCES_YAML = Path("config/sources.yaml")
 ID_FORMS = ("integer", "float", "geoid", "ucgid")
 # z for the 90% margins of error the ACS publishes
@@ -47,7 +53,15 @@ class Lens:
     flag: str | None = None
     sep: str = ","
     keep_prefix: str | None = None
+    sheet: str | None = None
+    output_file: str | None = None
+    notice: str | None = None
     extra: Mapping[str, object] = field(default_factory=dict)
+
+    @property
+    def file(self) -> str:
+        """The output file that carries this lens's columns."""
+        return self.output_file or DEFAULT_FILE
 
     @property
     def listed_column(self) -> str:
@@ -88,6 +102,8 @@ def load_lenses(path: Path = CONFIG_PATH) -> list[Lens]:
             raise ValueError(f"{lens_id}: id_form {spec['id_form']!r} not in {ID_FORMS}")
         if spec["tract_vintage"] != 2020:
             raise ValueError(f"{lens_id}: tract vintage {spec['tract_vintage']} needs a crosswalk")
+        if spec.get("output_file") and not spec.get("notice"):
+            raise ValueError(f"{lens_id}: a lens in its own file carries its publisher's notice")
         known = {f for f in Lens.__dataclass_fields__ if f not in ("lens_id", "extra")}
         lenses.append(
             Lens(
@@ -120,9 +136,18 @@ def tract_ids(raw: pd.Series, form: str) -> pd.Series:
 
 
 def read_lens(lens: Lens, path: Path | None = None) -> pd.DataFrame:
-    """The lens's columns, renamed, indexed by ``tract_geoid``."""
+    """The lens's columns, renamed, indexed by ``tract_geoid``.
+
+    A spreadsheet (``.xlsx``) is read from the lens's ``sheet``. Every cell is
+    read as text, and numbers are parsed from it exactly.
+    """
     path = source_path(lens) if path is None else Path(path)
-    df = pd.read_csv(path, dtype=str, keep_default_na=False, sep=lens.sep)
+    if path.suffix.lower() in (".xlsx", ".xls"):
+        if not lens.sheet:
+            raise ValueError(f"{lens.lens_id}: a spreadsheet lens names its sheet")
+        df = pd.read_excel(path, sheet_name=lens.sheet, dtype=str, keep_default_na=False).fillna("")
+    else:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False, sep=lens.sep)
     if lens.keep_prefix:  # a national file: keep California's tract rows
         df = df[df[lens.id].str.startswith(lens.keep_prefix)]
     missing = {"", *lens.missing}
@@ -132,10 +157,11 @@ def read_lens(lens: Lens, path: Path | None = None) -> pd.DataFrame:
     out = pd.DataFrame(index=pd.Index(ids.to_numpy(), name="tract_geoid"))
     for src, dst in lens.columns.items():
         col = df[src].where(~df[src].isin(missing)).to_numpy()
-        num = pd.to_numeric(pd.Series(col), errors="coerce")
-        # numbers stay numbers; text (e.g. a designation type) stays text
-        is_text = num.isna().to_numpy() & pd.notna(col)
-        out[dst] = col if is_text.any() else num.to_numpy()
+        # numbers stay numbers; text (e.g. a designation type) stays text.
+        # to_numeric only decides which: it can misread the last digit of a
+        # 15-17 digit number, so the values themselves are parsed by astype.
+        is_text = pd.to_numeric(pd.Series(col), errors="coerce").isna().to_numpy() & pd.notna(col)
+        out[dst] = col if is_text.any() else pd.Series(col, dtype=object).astype(float).to_numpy()
     if lens.estimates:
         out = add_estimate_columns(out, **lens.estimates)
     out.insert(0, lens.listed_column, True)
@@ -229,6 +255,7 @@ def provenance(lenses: list[Lens], sha256: Mapping[str, str]) -> pd.DataFrame:
                 "tract_vintage": lens.tract_vintage,
                 "source_id": lens.source,
                 "licence": lens.licence,
+                "file": lens.file,
                 "sha256": sha256[lens.lens_id],
                 "columns": ";".join(lens.output_columns),
             }

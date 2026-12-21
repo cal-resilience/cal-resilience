@@ -124,3 +124,89 @@ lenses:
         acs5_nh_nhpi: acs5_nh_nhpi_moe
         acs5_nh_other: acs5_nh_other_moe
         acs5_nh_two_or_more: acs5_nh_two_or_more_moe
+
+  hpi3:
+    title: "California Healthy Places Index 3.0, 2020 census tracts"
+    publisher: "Public Health Alliance of Southern California"
+    release: "3.0 (2020-tract file, version 2025-01-06)"
+    # HPI 3.0 is built on 2010 tracts; this is the publisher's own 2020-tract
+    # file, so no crosswalk of ours (tract_surface.md §9).
+    tract_vintage: 2020
+    source: phasocal_hpi3_2020
+    sheet: "HPI 3.0 Data"
+    id: GEO_ID
+    id_form: geoid
+    licence: "Public Health Alliance of Southern California terms: non-commercial use, with attribution; redistributed with written consent (2026-12); not under the dataset licence"
+    # Under its publisher's terms, not the dataset licence: its own file, with
+    # this notice beside it.
+    output_file: tract_context_hpi.csv
+    notice: |
+      California Healthy Places Index (HPI) 3.0, census tracts (2020
+      geographies)
+
+      Citation: Bodenreider C, Damicis A, Delaney T, et al. California Healthy
+      Places Index 3.0. Public Health Alliance of Southern California; 2022.
+      Technical report. Accessed December 8, 2026.
+      https://cdn.prod.website-files.com/613a633a3add5db901277f96/698a6af2974888a97963dad6_HPI%203.0%20Technical%20Report%202020%20Geos%20FINAL.pdf
+
+      These values are carried unchanged from the publisher's HPI 3.0 file on
+      2020 census tracts (file version 2025-01-06). HPI 3.0 is built on 2010
+      tracts; the 2020 values are the publisher's own crosswalk. They are
+      redistributed by Cal-Resilience with the publisher's written consent
+      (December 2026), as context only: never combined with a hazard, used as
+      a weight or used to rank.
+
+      This file is not covered by the licence of the rest of the
+      Cal-Resilience dataset. It is under the publisher's terms below. The
+      publisher agreed that this text notice takes the place of the logos in a
+      data file.
+
+      Publisher's notice, as given in the HPI 3.0 data file:
+
+      (c) Copyright 2024 Public Health Alliance of Southern California. All
+      rights reserved. HPI, HEALTHY PLACES INDEX, and the PUBLIC HEALTH
+      ALLIANCE OF SOUTHERN CALIFORNIA names and logos are trademarks or
+      registered trademarks of Public Health Alliance of Southern California,
+      fiscally administered by the Public Health Institute. Other product and
+      company names and logos referenced herein are the trademarks of their
+      respective owners.
+
+      Use, reproduction and distribution of HPI and associated materials is
+      for noncommercial purposes only, and should include proper attribution
+      to the Public Health Alliance of Southern California, including
+      copyright and trademark logos. Use of this material does not imply
+      endorsement by the Public Health Alliance of Southern California.
+
+      The Public Health Alliance of Southern California does not represent or
+      guarantee the accuracy, completeness, or suitability of the information
+      contained herein, which information is provided as-is without warranties
+      of any kind, including without limitation, the implied warranties of
+      merchantability, fitness for a particular purpose and non-infringement.
+      To the extent permitted under applicable law, under no circumstances
+      shall the Public Health Alliance of Southern California, its fiscal
+      administrator the Public Health Institute, or its affiliates be liable
+      for any consequential, incidental, special, or indirect damages
+      resulting from use of this information.
+
+      More: https://healthyplacesindex.org
+    columns:
+      hpi: hpi3_score
+      hpi_pctile: hpi3_percentile
+      hpi_quartile: hpi3_quartile
+      hpi_least_healthy_25pct: hpi3_least_healthy_25pct
+      economic: hpi3_economic_score
+      economic_pctile: hpi3_economic_percentile
+      education: hpi3_education_score
+      education_pctile: hpi3_education_percentile
+      social: hpi3_social_score
+      social_pctile: hpi3_social_percentile
+      transportation: hpi3_transportation_score
+      transportation_pctile: hpi3_transportation_percentile
+      neighborhood: hpi3_neighborhood_score
+      neighborhood_pctile: hpi3_neighborhood_percentile
+      housing: hpi3_housing_score
+      housing_pctile: hpi3_housing_percentile
+      clean_enviro: hpi3_clean_enviro_score
+      clean_enviro_pctile: hpi3_clean_enviro_percentile
+      insurance: hpi3_insurance_score
+      insurance_pctile: hpi3_insurance_percentile

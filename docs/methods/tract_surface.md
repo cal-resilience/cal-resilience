@@ -349,13 +349,30 @@ wells). The tract result is a **distribution, not a score**:
   - **Configuration:** `config/area_context.yaml` names the columns carried.
   - **Blanks:** a tract a publisher does not list is blank, never zero.
     SB 535 lists only designated tracts.
-  - **Not yet joined:**
-    - HPI 3.0's terms ask for written consent before redistribution;
-    - CCHVI is published through an application, with no direct file.
-- **Lenses on 2010 tracts** (HPI and CCHVI, to be verified) take a crosswalk
-  through the Census 2020-2010 relationship file, using block population. The
-  dominant source tract's values are carried with a `crosswalk_quality` flag,
-  never averaged.
+  - **HPI 3.0 (joined 2026-12):** the Public Health Alliance of Southern
+    California's Healthy Places Index 3.0, carried unchanged: the overall
+    score, percentile, quartile and least-healthy-quartile flag, and the score
+    and percentile of each of its eight policy action areas (`hpi3_*`).
+    - **Geography:** HPI 3.0 is built on 2010 tracts. The values come from the
+      publisher's own file on 2020 tracts (version 2025-01-06), so the
+      crosswalk is theirs, not the framework's; every ID it lists is a 2020
+      tract. HPI is blank for 339 tracts.
+    - **Terms:** redistributed with the publisher's written consent, as
+      context only. HPI is under the publisher's non-commercial terms, not the
+      dataset licence, so it is written to its own file,
+      `tract_context_hpi.csv`, with `tract_context_hpi_NOTICE.txt` beside it:
+      the publisher's citation, their copyright and terms notice, and the note
+      that use does not imply endorsement. Its columns are never in
+      `tract_context.csv`.
+    - **Source file:** not downloadable. It comes through the publisher's data
+      request form (2020 geography) and is pinned by sha256 in
+      `config/sources.yaml`.
+  - **Not yet joined:** CCHVI is published through an application, with no
+    direct file.
+- **A lens only on 2010 tracts** (CCHVI, to be verified) would take a
+  crosswalk through the Census 2020-2010 relationship file, using block
+  population. The dominant source tract's values would be carried with a
+  `crosswalk_quality` flag, never averaged.
 - **No lens is preferred, combined with a hazard, or re-derived,** and the
   framework builds no vulnerability index of its own.
 - **CalEnviroScreen's published critiques are stated, not adjudicated:**

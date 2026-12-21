@@ -12,6 +12,8 @@ from cal_resilience.areas import context
 from cal_resilience.areas.writers import (
     CONTEXT_FILE,
     CONTEXT_SOURCES_FILE,
+    HPI_FILE,
+    HPI_NOTICE_FILE,
     README_FILE,
     Stamp,
     assert_one_hazard_per_column,
@@ -151,7 +153,13 @@ def test_shipped_config_names_known_sources() -> None:
 
     reg = yaml.safe_load((ROOT / "config/sources.yaml").read_text())["sources"]
     lenses = context.load_lenses(ROOT / context.CONFIG_PATH)
-    assert {lens.lens_id for lens in lenses} == {"ces5", "sb535_2026", "svi2022", "acs5_2024"}
+    assert {lens.lens_id for lens in lenses} == {
+        "ces5",
+        "sb535_2026",
+        "svi2022",
+        "acs5_2024",
+        "hpi3",
+    }
     for lens in lenses:
         (f,) = reg[lens.source]["download"]["files"]
         assert len(f["sha256"]) == 64
@@ -175,7 +183,7 @@ def test_written_files(tmp_path) -> None:
     assert "## Vulnerability context" in text and "unchanged" in text
 
 
-@pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022", "acs5_2024"])
+@pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022", "acs5_2024", "hpi3"])
 def test_real_lenses_match_2020_tracts_fully(lens_id) -> None:
     """Every ID each publisher lists is a 2020 tract (the 100% match gate)."""
     from cal_resilience.areas.census import TRACTS_PATH
@@ -205,3 +213,90 @@ def test_reliability_classes_follow_the_cv_bounds() -> None:
     )
     assert out.a_reliability[:4].tolist() == ["high", "medium", "medium", "low"]
     assert pd.isna(out.a_reliability[4]) and np.isnan(out.a_cv[4])  # blank estimate, blank class
+
+
+def test_numbers_are_parsed_exactly(tmp_path) -> None:
+    """pandas' to_numeric can misread the last digit; the values must be the publisher's."""
+    vals = ["-0.00845593404338204", "0.00739476678043231", "0.33785624400000003"]
+    p = tmp_path / "x.csv"
+    p.write_text("tract,score\n" + "".join(f"600140010{i},{v}\n" for i, v in enumerate(vals)))
+    f = context.read_lens(_lens(), p)
+    assert f.x_score.tolist() == [float(v) for v in vals]
+
+
+def test_a_spreadsheet_lens_reads_its_sheet(tmp_path) -> None:
+    with pd.ExcelWriter(tmp_path / "x.xlsx", engine="openpyxl") as xw:
+        pd.DataFrame({"note": ["about"]}).to_excel(xw, sheet_name="README", index=False)
+        pd.DataFrame(
+            {"GEO_ID": ["06001400100", "06001400200"], "hpi": [1.36397504636065, None]}
+        ).to_excel(xw, sheet_name="Data", index=False)
+    lens = _lens(id="GEO_ID", id_form="geoid", sheet="Data", columns={"hpi": "x_score"})
+    f = context.read_lens(lens, tmp_path / "x.xlsx")
+    assert f.loc["06001400100", "x_score"] == 1.36397504636065
+    assert np.isnan(f.loc["06001400200", "x_score"])
+    with pytest.raises(ValueError, match="sheet"):
+        context.read_lens(_lens(id="GEO_ID", id_form="geoid"), tmp_path / "x.xlsx")
+
+
+def test_a_lens_in_its_own_file_needs_a_notice(tmp_path) -> None:
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text(
+        "lenses:\n  x:\n    title: X\n    publisher: P\n    release: '1'\n"
+        "    tract_vintage: 2020\n    source: s\n    id: tract\n    id_form: integer\n"
+        "    licence: theirs\n    output_file: x_own.csv\n    columns: {score: x_score}\n"
+    )
+    with pytest.raises(ValueError, match="notice"):
+        context.load_lenses(cfg)
+
+
+def test_a_lens_under_its_own_terms_is_written_apart(tmp_path) -> None:
+    """HPI 3.0 goes to its own file with its notice, never into tract_context.csv."""
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.write_text("tract,score\n6001400100,12.5\n")
+    b.write_text("tract,score\n6001400100,0.75\n")
+    shared = _lens()
+    own = _lens(
+        lens_id="hpi3",
+        columns={"score": "hpi3_score"},
+        output_file=HPI_FILE,
+        notice="Their citation.\nTheir terms.\n",
+    )
+    frames = {"x": context.read_lens(shared, a), "hpi3": context.read_lens(own, b)}
+    t = context.context_table(TRACTS, [shared, own], frames)
+    stamp = Stamp(run_id="r1", framework_commit="abc")
+    sources = context.provenance([shared, own], {"x": "f" * 64, "hpi3": "e" * 64})
+    paths = write_context(tmp_path / "o", t, sources, stamp, [shared, own])
+    assert set(paths) == {CONTEXT_FILE, CONTEXT_SOURCES_FILE, HPI_FILE, HPI_NOTICE_FILE}
+    main = pd.read_csv(paths[CONTEXT_FILE], dtype=str)
+    assert not [c for c in main.columns if c.startswith("hpi3")]
+    hpi = pd.read_csv(paths[HPI_FILE], dtype={"tract_geoid": str})
+    assert hpi.columns.tolist() == [
+        "tract_geoid",
+        "county_fips",
+        "hpi3_listed",
+        "hpi3_score",
+        "run_id",
+        "framework_commit",
+    ]
+    assert hpi.set_index("tract_geoid").loc["06001400100", "hpi3_score"] == 0.75
+    assert paths[HPI_NOTICE_FILE].read_text() == "Their citation.\nTheir terms.\n"
+    src = pd.read_csv(paths[CONTEXT_SOURCES_FILE]).set_index("lens")
+    assert src.loc["hpi3", "file"] == HPI_FILE and src.loc["x", "file"] == CONTEXT_FILE
+    text = readme_text(stamp, ["a", "b", "c"], [CONTEXT_FILE, HPI_FILE, README_FILE], ["drought"])
+    assert "not covered by the licence of the rest of this dataset" in text
+    assert HPI_NOTICE_FILE in text
+
+
+def test_shipped_hpi_lens_carries_the_publisher_notice() -> None:
+    (hpi,) = [x for x in context.load_lenses(ROOT / context.CONFIG_PATH) if x.lens_id == "hpi3"]
+    assert hpi.output_file == HPI_FILE
+    for phrase in (
+        "Bodenreider C",
+        "Accessed December 8, 2026",
+        "noncommercial purposes only",
+        "does not imply endorsement",
+        "publisher's own crosswalk",
+        "not covered by the licence",
+    ):
+        assert phrase in " ".join(hpi.notice.split()), phrase
+    assert context.DEFAULT_FILE == CONTEXT_FILE

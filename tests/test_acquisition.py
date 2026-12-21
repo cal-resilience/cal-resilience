@@ -824,3 +824,55 @@ class TestReadonlyConfig:
             "sources.y.download.processed.sha256",
         }
         assert not _isolated_observed_hashes.with_suffix(".json.tmp").exists()
+
+
+class TestRequestOnlyFile:
+    """A file with no ``url`` (obtained by request, e.g. HPI 3.0)."""
+
+    @staticmethod
+    def _sources(tmp_path: Path, sha: str) -> Path:
+        sources = tmp_path / "sources.yaml"
+        sources.write_text(f"""sources:
+  byrequest:
+    name: "By request"
+    download:
+      files:
+        - target: "held/file.xlsx"
+          sha256: "{sha}"
+          obtain: >
+            Request it from the publisher's form
+            and save it at the target path.
+""")
+        return sources
+
+    def test_missing_file_says_how_to_obtain_it(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        sources = self._sources(tmp_path, "0" * 64)
+        with pytest.raises(
+            FileNotFoundError, match="Request it from the publisher's form and save"
+        ):
+            acq.download_dataset("byrequest", sources_path=sources)
+
+    def test_present_file_is_verified_and_never_deleted(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "held").mkdir()
+        f = tmp_path / "held" / "file.xlsx"
+        f.write_bytes(b"publisher bytes")
+        sources = self._sources(tmp_path, hashlib.sha256(b"publisher bytes").hexdigest())
+        status = acq.download_dataset("byrequest", sources_path=sources, force=True)
+        assert f.read_bytes() == b"publisher bytes"
+        assert status["files"][0]["status"] == "valid"
+
+    def test_a_changed_file_is_refused(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "held").mkdir()
+        (tmp_path / "held" / "file.xlsx").write_bytes(b"other bytes")
+        sources = self._sources(tmp_path, hashlib.sha256(b"publisher bytes").hexdigest())
+        with pytest.raises(RuntimeError):
+            acq.download_dataset("byrequest", sources_path=sources)
