@@ -35,3 +35,405 @@ CA3710318:
   note: >-
     San Pasqual Battlefield State Park: nearest-matched facilities, no basin
     overlap (9-010); stacked inference. Held (#279 / #302).
+
+# --- Imports with the seller traced (water-mapping backlog, 2026-12-23) ---
+# The seller resells imported water (MWD = Colorado + SWP; SDCWA; Zone 7 = SWP;
+# Calleguas; IID = Colorado; CCWD = CVP Delta; CCWA = SWP). Seller read from
+# UWMP 2020 Table 6-8 or, where the detail is blank, from the utility's
+# documented wholesaler. Local reservoirs without a Noah-MP gage stay unassessed.
+CA3710020:
+  category: imports_only
+  note: >-
+    City of San Diego: SDCWA = MWD (Colorado + SWP) + Carlsbad desal + IID transfer. Basis: UWMP 6-8 'From SDCWA' 92% of supply; local reservoirs (San Vicente/El Capitan/Hodges etc.) have no Noah-MP gage.
+CA3710034:
+  category: imports_only
+  note: >-
+    Otay WD: SDCWA. Basis: blank seller detail; Otay is an SDCWA member agency.
+CA1910204:
+  category: imports_only
+  note: >-
+    LA Co WWD 29 Malibu: West Basin MWD = MWD (Colorado + SWP). Basis: UWMP 'West Basin' 98%.
+CA1310800:
+  category: imports_only
+  note: >-
+    Calipatria State Prison: Imperial Irrigation District = Colorado River (All-American Canal). Basis: no UWMP; IID only source in Imperial Valley.
+CA1910033:
+  category: imports_only
+  note: >-
+    Cal Water Dominguez: West Basin MWD = MWD. Basis: blank seller detail; Dominguez buys from West Basin.
+CA3710005:
+  category: imports_only
+  note: >-
+    Carlsbad MWD: SDCWA. Basis: UWMP 'Purchased from SDCWA'.
+CA0710003:
+  category: imports_only
+  note: >-
+    Contra Costa WD retail: CCWD wholesale = CVP Delta diversions (Rock Slough / Old R / Middle R / Los Vaqueros). Basis: 'Other: From CCWD Wholesale Supply'; Delta water not modelled.
+CA4010011:
+  category: imports_only
+  note: >-
+    City of Morro Bay: SWP via Central Coast Water Authority. Basis: blank seller; Morro Bay's purchase is SWP.
+CA3710001:
+  category: imports_only
+  note: >-
+    Cal-Am San Diego District: City of San Diego -> SDCWA. Basis: UWMP 'City of San Diego' 100%.
+CA3710021:
+  category: imports_only
+  note: >-
+    San Dieguito WD: SDCWA (+ Lake Hodges local; no gage). Basis: blank seller.
+CA3710019:
+  category: imports_only
+  note: >-
+    Ramona MWD: SDCWA. Basis: blank seller.
+CA1310002:
+  category: imports_only
+  note: >-
+    City of Calexico: IID = Colorado River. Basis: UWMP.
+CA1310004:
+  category: imports_only
+  note: >-
+    City of El Centro: IID = Colorado River. Basis: UWMP 'Treated IID water'.
+CA3710025:
+  category: imports_only
+  note: >-
+    Sweetwater Authority: SDCWA; local Sweetwater R (11015000 Sweetwater R nr Descanso exists - own surface 0 AF in 2020). Basis: blank seller.
+CA3710023:
+  category: imports_only
+  note: >-
+    Santa Fe ID: SDCWA; local Lake Hodges (no gage). Basis: blank seller.
+CA3710027:
+  category: imports_only
+  note: >-
+    Vista Irrigation District: SDCWA ~91%; Lake Henshaw (San Luis Rey) ~9%. Basis: UWMP 'Multiple Sources' = SDCWA; Henshaw could use the WF San Luis Rey nr Warner Springs gage but the share is small.
+CA0110009:
+  category: imports_only
+  note: >-
+    Dublin San Ramon Services District: Zone 7 = SWP (South Bay Aqueduct) mostly + Arroyo Valle local + Livermore Valley groundwater. Basis: UWMP 'Zone 7' 74% (rest recycled); Zone 7 is mainly SWP.
+CA3710037:
+  category: imports_only
+  note: >-
+    Padre Dam MWD: SDCWA. Basis: blank seller; Padre Dam is an SDCWA member agency.
+CA5610023:
+  category: imports_only
+  note: >-
+    Ventura WWD 8 - Simi Valley: Calleguas MWD = MWD (SWP). Basis: UWMP purchased 97% blank detail; Simi buys from Calleguas.
+CA0110011:
+  category: imports_only
+  note: >-
+    City of Livermore: Zone 7 (SWP). Basis: UWMP 'Purchased from Zone 7' 66% (rest recycled).
+CA3710026:
+  category: imports_only
+  note: >-
+    Valley Center MWD: SDCWA. Basis: blank seller; SDCWA member agency.
+CA1310001:
+  category: imports_only
+  note: >-
+    City of Brawley: IID = Colorado River (All-American Canal). Basis: UWMP 100% IID.
+
+# --- Groundwater outside every B118 basin (water-mapping backlog, 2026-12-23) ---
+# The SABL service area does not overlap any DWR Bulletin 118 / SGMA basin
+# (pinned layers, config/input_layers.lock.yaml), so the SGMA branch has no
+# band to give: wells in mountain or fractured rock. A boundary of the method,
+# not unmapped work. Held back for review: systems that may be springs or
+# surface supplies (Mt. Shasta, Dunsmuir, Running Springs, Santa Catalina,
+# Mammoth CWD).
+CA2110302:
+  category: groundwater_outside_basins
+  note: >-
+    CSP - ANGEL ISLAND ST PARK: groundwater (eAR), service area 3.04 km2 with 0% inside any B118 basin.
+CA2710300:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-PFEIFFER BIG SUR: groundwater (eAR), service area 1.35 km2 with 0% inside any B118 basin.
+CA4310300:
+  category: groundwater_outside_basins
+  note: >-
+    CSP HENRY W. COE STATE PARK: groundwater (eAR), service area 0.04 km2 with 0% inside any B118 basin.
+CA3701909:
+  category: groundwater_outside_basins
+  note: >-
+    CUYAMACA OUTDOOR SCHOOL: groundwater (eAR), service area 0.34 km2 with 0% inside any B118 basin.
+CA2110301:
+  category: groundwater_outside_basins
+  note: >-
+    CSP - MT TAM THEATRE WELL: groundwater (eAR), service area 1.68 km2 with 0% inside any B118 basin.
+CA1900767:
+  category: groundwater_outside_basins
+  note: >-
+    GOLDEN VALLEY MUNICIPAL WATER DISTRICT: groundwater (eAR), service area 33.86 km2 with 0% inside any B118 basin.
+CA2910300:
+  category: groundwater_outside_basins
+  note: >-
+    MALAKOFF DIGGINS SHP: groundwater (eAR), service area 10.18 km2 with 0% inside any B118 basin.
+CA0710300:
+  category: groundwater_outside_basins
+  note: >-
+    MOUNT DIABLO STATE PARK: groundwater (eAR), service area 77.22 km2 with 0% inside any B118 basin.
+CA2110300:
+  category: groundwater_outside_basins
+  note: >-
+    CSP - SAMUEL TAYLOR ST PARK: groundwater (eAR), service area 10.5 km2 with 0% inside any B118 basin.
+CA4200703:
+  category: groundwater_outside_basins
+  note: >-
+    EL CAPITAN MUTUAL WATER COMPANY: groundwater (eAR), service area 5.84 km2 with 0% inside any B118 basin.
+CA4410800:
+  category: groundwater_outside_basins
+  note: >-
+    BEN LOMOND CONSERVATION CAMP: groundwater (eAR), service area 0.29 km2 with 0% inside any B118 basin.
+CA1310300:
+  category: groundwater_outside_basins
+  note: >-
+    PICACHO STATE RESERVATION AREA: groundwater (eAR), service area 3.07 km2 with 0% inside any B118 basin.
+CA2110303:
+  category: groundwater_outside_basins
+  note: >-
+    CSP - TOMALES BAY ST PARK: groundwater (eAR), service area 7.63 km2 with 0% inside any B118 basin.
+CA1010800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE - MIRAMONTE CONSERVATION CAMP: groundwater (eAR), service area 0.16 km2 with 0% inside any B118 basin.
+CA3310019:
+  category: groundwater_outside_basins
+  note: >-
+    IDYLLWILD WATER DISTRICT: groundwater (eAR), service area 9.65 km2 with 0% inside any B118 basin.
+CA4210303:
+  category: groundwater_outside_basins
+  note: >-
+    REFUGIO STATE BEACH: groundwater (eAR), service area 0.16 km2 with 0% inside any B118 basin.
+CA4910302:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-SUGARLOAF RIDGE STATE PARK: groundwater (eAR), service area 0.15 km2 with 0% inside any B118 basin.
+CA4910306:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-ARMSTRONG REDWOODS STATE RESERVE: groundwater (eAR), service area 1.55 km2 with 0% inside any B118 basin.
+CA0310300:
+  category: groundwater_outside_basins
+  note: >-
+    INDIAN GRINDING ROCK-CALAVERAS DISTRICT: groundwater (eAR), service area 0.13 km2 with 0% inside any B118 basin.
+CA1710800:
+  category: groundwater_outside_basins
+  note: >-
+    CDF-KONOCTI CONSERVATION CAMP NO. 27: groundwater (eAR), service area 0.19 km2 with 0% inside any B118 basin.
+CA2910011:
+  category: groundwater_outside_basins
+  note: >-
+    PLAVADA COMMUNITY ASSOCIATION: groundwater (eAR), service area 0.63 km2 with 0% inside any B118 basin.
+CA2910013:
+  category: groundwater_outside_basins
+  note: >-
+    WASHINGTON RIDGE C.C.: groundwater (eAR), service area 0.02 km2 with 0% inside any B118 basin.
+CA3310801:
+  category: groundwater_outside_basins
+  note: >-
+    BAUTISTA CC NO. 36: groundwater (eAR), service area 0.12 km2 with 0% inside any B118 basin.
+CA1810801:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE-INTERMOUNTAIN CONSERVATION CAMP: groundwater (eAR), service area 0.22 km2 with 0% inside any B118 basin.
+CA4710800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE-DEADWOOD CONSERVATION CAMP: groundwater (eAR), service area 0.03 km2 with 0% inside any B118 basin.
+CA4910305:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-JACK LONDON STATE HISTORIC PARK: groundwater (eAR), service area 3.7 km2 with 0% inside any B118 basin.
+CA3710802:
+  category: groundwater_outside_basins
+  note: >-
+    LA CIMA FIRE CENTER: groundwater (eAR), service area 0.06 km2 with 0% inside any B118 basin.
+CA2510800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE-DEVIL'S GARDEN CAMP: groundwater (eAR), service area 0.17 km2 with 0% inside any B118 basin.
+CA2710301:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-ANDREW MOLERA STATE RESERVE: groundwater (eAR), service area 0.07 km2 with 0% inside any B118 basin.
+CA3510300:
+  category: groundwater_outside_basins
+  note: >-
+    CSP-FREMONT PEAK: groundwater (eAR), service area 1.81 km2 with 0% inside any B118 basin.
+CA5410800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE - MOUNTAIN HOME CNSRVTN CAMP: groundwater (eAR), service area 0.15 km2 with 0% inside any B118 basin.
+CA2010007:
+  category: groundwater_outside_basins
+  note: >-
+    CAL AM - OAKHURST: groundwater (eAR), service area 12.35 km2 with 0% inside any B118 basin.
+CA1710012:
+  category: groundwater_outside_basins
+  note: >-
+    COBB AREA COUNTY WATER DISTRICT: groundwater (eAR), service area 4.69 km2 with 0% inside any B118 basin.
+CA4410001:
+  category: groundwater_outside_basins
+  note: >-
+    BIG BASIN WATER COMPANY: groundwater (eAR), service area 9.72 km2 with 0% inside any B118 basin.
+CA4510015:
+  category: groundwater_outside_basins
+  note: >-
+    DEL ORO WATER CO.-JOHNSON PARK: groundwater (eAR), service area 1.71 km2 with 0% inside any B118 basin.
+CA4910029:
+  category: groundwater_outside_basins
+  note: >-
+    CAMP MEEKER WATER SYSTEM: groundwater (eAR), service area 1.49 km2 with 0% inside any B118 basin.
+CA0310006:
+  category: groundwater_outside_basins
+  note: >-
+    RIVER PINES PUD: groundwater (eAR), service area 0.35 km2 with 0% inside any B118 basin.
+CA5500074:
+  category: groundwater_outside_basins
+  note: >-
+    SIERRA VILLAGE MUTUAL WATER CO: groundwater (eAR), service area 0.3 km2 with 0% inside any B118 basin.
+CA4700513:
+  category: groundwater_outside_basins
+  note: >-
+    HORNBROOK C.S.D.: groundwater (eAR), service area 3.59 km2 with 0% inside any B118 basin.
+CA3610016:
+  category: groundwater_outside_basins
+  note: >-
+    GLEN MARTIN MWC: groundwater (eAR), service area 1.27 km2 with 0% inside any B118 basin.
+CA3700909:
+  category: groundwater_outside_basins
+  note: >-
+    JULIAN COMMUNITY SERVICES DISTRICT: groundwater (eAR), service area 0.95 km2 with 0% inside any B118 basin.
+CA5400940:
+  category: groundwater_outside_basins
+  note: >-
+    SIERRA KING HOMEOWNERS ASSN: groundwater (eAR), service area 0.24 km2 with 0% inside any B118 basin.
+CA5500057:
+  category: groundwater_outside_basins
+  note: >-
+    LONG BARN PROPERTY OWNERS: groundwater (eAR), service area 0.32 km2 with 0% inside any B118 basin.
+CA2701257:
+  category: groundwater_outside_basins
+  note: >-
+    Garrapata WC INC: groundwater (eAR), service area 1.61 km2 with 0% inside any B118 basin.
+CA2210901:
+  category: groundwater_outside_basins
+  note: >-
+    MPWD-COULTERVILLE CSA 1: groundwater (eAR), service area 1.26 km2 with 0% inside any B118 basin.
+CA4500289:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-SHINGLETOWN SRRA: groundwater (eAR), service area 0.06 km2 with 0% inside any B118 basin.
+CA2000688:
+  category: groundwater_outside_basins
+  note: >-
+    ECCO: groundwater (eAR), service area 0.67 km2 with 0% inside any B118 basin.
+CA5310800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE-TRINITY RIVER CONSERVATION CAMP: groundwater (eAR), service area 0.72 km2 with 0% inside any B118 basin.
+CA1910801:
+  category: groundwater_outside_basins
+  note: >-
+    FENNER CANYON YOUTH CONSERVATION CAMP: groundwater (eAR), service area 0.14 km2 with 0% inside any B118 basin.
+CA5800847:
+  category: groundwater_outside_basins
+  note: >-
+    MJUSD LOMA RICA SCHOOL: groundwater (eAR), service area 0.02 km2 with 0% inside any B118 basin.
+CA3700074:
+  category: groundwater_outside_basins
+  note: >-
+    CUYAMACA WATER DISTRICT: groundwater (eAR), service area 1.06 km2 with 0% inside any B118 basin.
+CA5800823:
+  category: groundwater_outside_basins
+  note: >-
+    RISELEN PARK: groundwater (eAR), service area 0.03 km2 with 0% inside any B118 basin.
+CA5400732:
+  category: groundwater_outside_basins
+  note: >-
+    PIERPOINT SPRINGS WATER CO.: groundwater (eAR), service area 0.23 km2 with 0% inside any B118 basin.
+CA2000616:
+  category: groundwater_outside_basins
+  note: >-
+    WASUMA SCHOOL: groundwater (eAR), service area 0.07 km2 with 0% inside any B118 basin.
+CA1010053:
+  category: groundwater_outside_basins
+  note: >-
+    SHAVER LAKE HEIGHTS MWC: groundwater (eAR), service area 0.27 km2 with 0% inside any B118 basin.
+CA5400875:
+  category: groundwater_outside_basins
+  note: >-
+    VILLAGE APARTMENTS: groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.
+CA4700573:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-DUNSMUIR GRADE INSP. FACILITY: groundwater (eAR), service area 0.04 km2 with 0% inside any B118 basin.
+CA4500101:
+  category: groundwater_outside_basins
+  note: >-
+    LAKE SHASTA PINES RV PARK & CAMPGROUND: groundwater (eAR), service area 0.23 km2 with 0% inside any B118 basin.
+CA4500285:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-LAKEHEAD SRRA: groundwater (eAR), service area 0.1 km2 with 0% inside any B118 basin.
+CA2300785:
+  category: groundwater_outside_basins
+  note: >-
+    LEGGETT VALLEY SCHOOL: groundwater (eAR), service area 0.04 km2 with 0% inside any B118 basin.
+CA3200009:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-MASSACK REST STOP: groundwater (eAR), service area 0.04 km2 with 0% inside any B118 basin.
+CA2300820:
+  category: groundwater_outside_basins
+  note: >-
+    EMPIRE REST STOP (CALTRANS): groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.
+CA1200778:
+  category: groundwater_outside_basins
+  note: >-
+    BRIDGEVILLE ELEM. SCHOOL: groundwater (eAR), service area 0.02 km2 with 0% inside any B118 basin.
+CA4500284:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-O'BRIEN SRRA: groundwater (eAR), service area 0.07 km2 with 0% inside any B118 basin.
+CA5304507:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-SALYER SAFETY REST STOP: groundwater (eAR), service area 0.04 km2 with 0% inside any B118 basin.
+CA1000060:
+  category: groundwater_outside_basins
+  note: >-
+    MUSICK MEADOWS 1: groundwater (eAR), service area 0.11 km2 with 0% inside any B118 basin.
+CA4510800:
+  category: groundwater_outside_basins
+  note: >-
+    CAL FIRE - SUGAR PINE CONSERVATION CAMP: groundwater (eAR), service area 0.76 km2 with 0% inside any B118 basin.
+CA4700558:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-GRASS LAKE REST STOP: groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.
+CA0800661:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-COLLIER TUNNEL RS: groundwater (eAR), service area 0.02 km2 with 0% inside any B118 basin.
+CA1800589:
+  category: groundwater_outside_basins
+  note: >-
+    LNF-BOGARD WORK CENTER/CAL TRANS SRRA: groundwater (eAR), service area 0.26 km2 with 0% inside any B118 basin.
+CA2300818:
+  category: groundwater_outside_basins
+  note: >-
+    MOSS COVE REST STOP (CALTRANS): groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.
+CA2300819:
+  category: groundwater_outside_basins
+  note: >-
+    IRVINE LODGE REST STOP (CALTRANS): groundwater (eAR), service area 0.02 km2 with 0% inside any B118 basin.
+CA2600624:
+  category: groundwater_outside_basins
+  note: >-
+    MAMMOTH MOUNTAIN SKI AREA - OUTPOST 14: groundwater (eAR), service area 7.33 km2 with 0% inside any B118 basin.
+CA4500283:
+  category: groundwater_outside_basins
+  note: >-
+    CALTRANS-HILLCREST SRRA: groundwater (eAR), service area 0.11 km2 with 0% inside any B118 basin.
+CA2000385:
+  category: groundwater_outside_basins
+  note: >-
+    MADERA CO BASS LAKE GOVT CENTER: groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.

@@ -134,6 +134,8 @@ def test_phase1_named_wholesalers_resolve() -> None:
     c = CuratedBasins.load()
     assert c.seller_basin("SFPUC") == "TLG"  # bare SFPUC detail (was unmatched)
     assert c.seller_basin("SFPUC RWS") == "TLG"
+    # Seller written out in full (Mountain View UWMP 2020).
+    assert c.seller_basin("San Francisco Public Utilities Commission") == "TLG"
     assert c.seller_basin("Purchases from MID") == "TLG"  # Modesto ID, Tuolumne
     assert c.seller_basin("Modesto Irrigation District") == "TLG"
     assert c.seller_basin("PCWA") == "FOL"  # Placer CWA, American -> Folsom

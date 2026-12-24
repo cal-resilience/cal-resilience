@@ -61,6 +61,7 @@ wholesale_sellers:
   # (Tuolumne @ La Grange). The bare "SFPUC" / "SFPUC RWS" details resolve here too
   # (proposal 0009 Phase 1 — cascades to the Peninsula/South-Bay wholesale customers).
   "sfpuc": TLG
+  "san francisco public utilities": TLG  # seller written out (Mountain View UWMP 2020)
   "regional water system": TLG
   "hetch hetchy": TLG
   # Modesto & Turlock Irrigation Districts divert the Tuolumne at La Grange (they
