@@ -1133,6 +1133,43 @@ class WaterSupplyDroughtHazard(HazardAssessor):
             return None
         return small_system_as_sabl(feat)
 
+    def recharge_source(self) -> object | None:
+        """The Cal-Adapt source the future-recharge proxy reads, or ``None``
+        when it is unavailable (the proxy then reports NA)."""
+        return self._cal_adapt_source()
+
+    def recharge_fetches(self, sabl: object, horizons: list[HorizonDefinition]) -> list[dict]:
+        """The Cal-Adapt fetches ``assess_utility(sabl, horizons)`` makes for the
+        future-recharge proxy, as ``fetch_point_cached`` keyword arguments.
+
+        It follows the assessment's own path: a utility with groundwater
+        sources that is not degraded first (no mapping, imports only, or the
+        groundwater-minority guard) gets the proxy for the service-life horizon
+        at its SABL centroid, one baseline and one future fetch. Empty when the
+        proxy would not run, including when cal_adapt is unavailable. The tract
+        surface uses it to fetch these in batches before the
+        assessment (``areas/water.py``); the assessment itself is unchanged and
+        reads them back from the cell cache."""
+        if not horizons:
+            return []
+        mapping, reason = self._map(sabl)
+        if reason is not None or not mapping.groundwater_sources:
+            return []
+        if not mapping.modelled_sources and _groundwater_minority(mapping):
+            return []
+        horizon = horizons[-1]
+        if horizon.scenario == "historical" or self._cal_adapt_source() is None:
+            return []
+        try:
+            centroid = self._sabl.centroid_for(mapping.pwsid)
+        except Exception as exc:
+            # silent-ok: the assessment makes the same lookup and reports NA.
+            log.debug("SABL centroid lookup failed for %s: %r", mapping.pwsid, exc)
+            return []
+        if centroid is None:
+            return []
+        return list(_recharge_requests(centroid[0], centroid[1], horizon))
+
     def _future_recharge(self, lat: float, lon: float, horizon: HorizonDefinition) -> dict:
         """Future-recharge climate proxy at a utility's service-area centroid:
         the ensemble-median change in LOCA2 precipitation over the horizon vs the
@@ -1143,23 +1180,10 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         ca = self._cal_adapt_source()
         if ca is None or horizon.scenario == "historical":
             return {"future_recharge_band": "NA", "future_recharge_pr_change": None}
+        base_request, future_request = _recharge_requests(lat, lon, horizon)
         try:
-            base = ca.fetch_point_cached(
-                variable=RECHARGE_VARIABLE,
-                lat=lat,
-                lon=lon,
-                scenario="historical",
-                start_year=BASELINE_START_YEAR,
-                end_year=BASELINE_END_YEAR,
-            )
-            fut = ca.fetch_point_cached(
-                variable=RECHARGE_VARIABLE,
-                lat=lat,
-                lon=lon,
-                scenario=horizon.scenario,
-                start_year=horizon.start_year,
-                end_year=horizon.end_year,
-            )
+            base = ca.fetch_point_cached(**base_request)
+            fut = ca.fetch_point_cached(**future_request)
             change = _ensemble_change(base, fut)  # negative = drier future
             if change is None:
                 return {"future_recharge_band": "NA", "future_recharge_pr_change": None}
@@ -1306,8 +1330,8 @@ class WaterSupplyDroughtHazard(HazardAssessor):
         # coverage reason instead. This aligns "groundwater-primary" with the
         # "groundwater-dominant" utility class.
         gw_frac = mapping.groundwater_fraction
-        largest_other = max((s.share for s in mapping.unassessed_sources), default=0.0)
-        if gw_frac < largest_other:
+        largest_other = _largest_unassessed_share(mapping)
+        if _groundwater_minority(mapping):
             return self._degraded(
                 subject_id,
                 (
@@ -1520,6 +1544,36 @@ def small_system_as_sabl(feat: object) -> object:
 
 
 _ENSEMBLE_DIMS = ("simulation", "sim", "gcm")
+
+
+def _recharge_requests(lat: float, lon: float, horizon: HorizonDefinition) -> tuple[dict, dict]:
+    """The baseline and future ``fetch_point_cached`` arguments of the
+    future-recharge proxy at one point (shared by the assessment and
+    :meth:`WaterSupplyDroughtHazard.recharge_fetches`, so the two cannot drift)."""
+    point = {"variable": RECHARGE_VARIABLE, "lat": lat, "lon": lon}
+    base = {
+        **point,
+        "scenario": "historical",
+        "start_year": BASELINE_START_YEAR,
+        "end_year": BASELINE_END_YEAR,
+    }
+    future = {
+        **point,
+        "scenario": horizon.scenario,
+        "start_year": horizon.start_year,
+        "end_year": horizon.end_year,
+    }
+    return base, future
+
+
+def _largest_unassessed_share(mapping: SourceMapping) -> float:
+    return max((s.share for s in mapping.unassessed_sources), default=0.0)
+
+
+def _groundwater_minority(mapping: SourceMapping) -> bool:
+    """The groundwater-primary plurality guard: groundwater is not the largest
+    single supply component, so the utility degrades instead."""
+    return mapping.groundwater_fraction < _largest_unassessed_share(mapping)
 
 
 def _ensemble_change(base: object, fut: object) -> float | None:

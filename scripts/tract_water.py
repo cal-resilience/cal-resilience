@@ -11,6 +11,11 @@ horizon), ``tract_water_supply_values.csv`` and ``water_utilities.csv`` into
 ``out_dir``. Reads the offline SABL, i07 and SGMA layers and the Noah-MP basin
 cache the building runs read. ``--agreement`` also writes, per block, the
 facility lookup's PWSID at the same point and whether it matches.
+The groundwater utilities' future-recharge fetches (LOCA2 precipitation at
+each service-area centroid, from Cal-Adapt) are made first in batches, one
+store-open per store, and the assessment reads them from the cell cache; the
+outputs do not depend on it. One at a time, they were most of a 10-hour
+statewide run. ``--no-prefetch`` fetches them during the assessment instead.
 Run it before ``scripts/aggregate_tracts.py`` on the same ``out_dir`` and the
 README lists it.
 """
@@ -46,7 +51,14 @@ def main() -> int:
     ap.add_argument("--county", help="3-digit county FIPS, e.g. 067")
     ap.add_argument("--run-id", default="local")
     ap.add_argument("--agreement", type=Path, help="write the block vs facility PWSID table")
+    ap.add_argument(
+        "--no-prefetch",
+        action="store_true",
+        help="fetch the future-recharge points one by one during the assessment",
+    )
     args = ap.parse_args()
+    # progress lines reach a log file under screen/tee as they happen
+    sys.stdout.reconfigure(line_buffering=True)
 
     from cal_resilience import load_config
     from cal_resilience.areas import water
@@ -69,7 +81,9 @@ def main() -> int:
     assign = water.assign_blocks(blocks, sabl, i07)
     print(f"assigned {len(assign)} blocks in {time.time() - t:.0f}s")
     t = time.time()
-    outcomes = water.utility_outcomes(water.utility_features(assign, sabl, i07), hazard, horizons)
+    outcomes = water.utility_outcomes(
+        water.utility_features(assign, sabl, i07), hazard, horizons, prefetch=not args.no_prefetch
+    )
     print(f"assessed {len({water._utility_key(o.feature) for o in outcomes.values()})} utilities")
     print(f"  in {time.time() - t:.0f}s")
     shares, values = water.tract_water(
