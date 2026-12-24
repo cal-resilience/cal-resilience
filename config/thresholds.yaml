@@ -119,7 +119,8 @@ thresholds:
     spei_drought_fraction_12mo:
       # Fraction of a 30-year horizon (360 months) spent strictly below the
       # SPEI cutoff. At the adopted -1.5 bar, "in drought" means McKee
-      # "severe"; a standardised index puts 6.7% of baseline months there.
+      # "severe"; a standard normal index puts 6.7% of baseline months there
+      # (the fitted index measures ~6.0% statewide, docs/methods/drought_spei.md).
       #
       #   low      < 0.13   fewer than ~47 of 360 months (under 2x baseline)
       #   medium  >= 0.13   ~47-97 months

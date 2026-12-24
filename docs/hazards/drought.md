@@ -54,9 +54,11 @@ Three categorical bands (see
 | medium | 13-27% |
 | high | ≥ 27% |
 
-A standardised index puts about 6.7% of baseline (1961-1990) months
-below -1.5, so every building is `low` at baseline by construction.
-The bands are twice and four times that rate (the rule the extreme-heat
+A standard normal index puts 6.7% of baseline (1961-1990) months
+below -1.5. The fitted index measures a little less: across all 43,002
+land cells the ensemble median baseline is 6.0% (10th-90th percentile
+5.4-6.6%). Either way every building is `low` at baseline by
+construction. The bands are twice and four times the 6.7% rate (the rule the extreme-heat
 bands use): `medium` and `high` flag horizons that spend markedly more
 time in severe drought than the baseline. They are screening
 conventions; see

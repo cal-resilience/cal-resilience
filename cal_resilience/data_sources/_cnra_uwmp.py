@@ -90,6 +90,30 @@ IMPORT_KEYWORDS: tuple[str, ...] = (
     "central basin municipal water district",
     "calleguas",
     "sdcwa",  # San Diego County Water Authority abbreviation ("From SDCWA ...")
+    # More resellers of imported water, as UWMP 2020 Table 6-8 writes them
+    # (water-mapping backlog, December 2026). Each matched only resale rows in
+    # the statewide table. Not added: "USBR" (Reclamation also runs local
+    # projects such as Cachuma, so it does not always mean CVP).
+    "west basin",  # West Basin MWD, an MWD member agency
+    "western municipal water district",  # MWD member agency
+    "ieua",  # Inland Empire Utilities Agency, MWD member agency
+    "inland empire utilities",
+    "water facilities authority",  # treats MWD water for its members
+    "water facility authority",
+    "wfa",
+    "zone 7",  # Zone 7 Water Agency, mostly SWP (South Bay Aqueduct)
+    "imperial irrigation",  # IID, Colorado River via the All-American Canal
+    "iid water",
+    "kcwa",  # Kern County Water Agency, SWP contractor
+    "kern county water agency",
+    "sgpwa",  # San Gorgonio Pass Water Agency, SWP contractor
+    "san gorgonio pass",
+    "ccwa",  # Central Coast Water Authority, SWP
+    "central coast water authority",
+    "mojave water agency",  # SWP contractor; its recharge water is SWP
+    "from mwa",
+    "contra costa water district",  # CVP Delta diversions
+    "ccwd",
 )
 
 

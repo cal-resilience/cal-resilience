@@ -59,3 +59,36 @@ def test_lmoments_match_the_textbook_values() -> None:
 
 def test_a_constant_sample_has_no_l_scale() -> None:
     assert sample_lmoments(np.full(30, 0.1))[1] == 0.0
+
+
+def _symmetric_monthly(years: int = 30) -> np.ndarray:
+    # Every calendar month draws the same sample, symmetric about 50 mm: the
+    # L-skew is zero to rounding, the near-normal case lmoments.fit returns
+    # as skew = 0.0.
+    yearly = np.array([50.0 + ((y % 15) - 7) * 2.0 for y in range(years)])
+    return np.repeat(yearly, 12)
+
+
+def test_near_normal_fit_is_silent_and_unchanged() -> None:
+    import warnings
+
+    from climate_indices import compute, indices
+
+    from cal_resilience.hazards._drought_utils import compute_spi_series
+
+    x = _symmetric_monthly()
+    kw = dict(data_start_year=1961, calibration_year_initial=1961, calibration_year_final=1990)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ours = compute_spi_series(x, scale=1, **kw)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        raw = indices.spi(
+            values=x,
+            scale=1,
+            distribution=indices.Distribution.pearson,
+            periodicity=compute.Periodicity.monthly,
+            **kw,
+        )
+    np.testing.assert_array_equal(ours, raw)
+    assert not np.isnan(ours).any()
