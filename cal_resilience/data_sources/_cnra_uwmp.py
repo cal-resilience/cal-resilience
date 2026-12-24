@@ -68,6 +68,10 @@ IMPORT_KEYWORDS: tuple[str, ...] = (
     "central valley project",
     "swp",
     "state water project",
+    # SWP written other ways in UWMP 2020 details (Vacaville "State Project Water",
+    # Santa Barbara "Table A Allocation" = an SWP contract allocation).
+    "state project water",
+    "table a allocation",
     "article 21",
     "colorado",
     "metropolitan",

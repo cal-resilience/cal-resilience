@@ -3780,3 +3780,71 @@ CA5810005:
     modelled: false
     share: 0.0097
   utility_name: Nevada Irrigation District
+
+# --- SFPUC wholesale customers whose UWMP seller detail is blank or spelled out
+#     (water-mapping backlog, 2026-12-23). The seller keyword cannot match a
+#     blank detail, so these are hand-curated from UWMP 2020 Table 6-8 volumes.
+#     The purchased share is SFPUC Regional Water System = Hetch Hetchy (TLG). ---
+CA0110006:
+  utility_name: "City of Hayward"
+  sources:
+    - {basin: "TLG", share: 0.8971, modelled: true, kind: surface}
+    - {basin: "other", share: 0.1029, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 15,231 AF with blank seller detail, recycled 1,746 AF. Hayward buys all of its potable water from the SFPUC Regional Water System."
+  source_mix_caveat: "~90% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~10% recycled (unassessed)"
+CA4110006:
+  utility_name: "California Water Service Company Bear Gulch"
+  sources:
+    - {basin: "TLG", share: 0.958, modelled: true, kind: surface}
+    - {basin: "surface_unresolved", share: 0.042, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 9,964 AF with blank seller detail (SFPUC wholesale customer), surface 437 AF (Bear Gulch Reservoir, no Noah-MP gage)."
+  source_mix_caveat: "~96% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~4% local Bear Gulch Reservoir (unassessed)"
+CA4110008:
+  utility_name: "California Water Service Company Mid Peninsula"
+  sources:
+    - {basin: "TLG", share: 1, modelled: true, kind: surface}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 12,689 AF with blank seller detail; Cal Water Mid Peninsula is an SFPUC wholesale customer."
+  source_mix_caveat: "100% Hetch Hetchy/Tuolumne via SFPUC (modelled)"
+CA4110013:
+  utility_name: "City of Daly City"
+  sources:
+    - {basin: "TLG", share: 0.6265, modelled: true, kind: surface}
+    - {basin: "2-035", share: 0.261, modelled: false, kind: groundwater}
+    - {basin: "other", share: 0.1125, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 4,751 AF with blank seller detail (SFPUC wholesale customer), groundwater 1,979 AF (Westside Basin, B118 2-035), recycled 853 AF."
+  source_mix_caveat: "~63% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~26% Westside Basin groundwater (SGMA band); ~11% recycled (unassessed)"
+CA4110009:
+  utility_name: "California Water Service Company South San Francisco"
+  sources:
+    - {basin: "TLG", share: 0.8142, modelled: true, kind: surface}
+    - {basin: "2-035", share: 0.1858, modelled: false, kind: groundwater}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 5,751 AF with blank seller detail (SFPUC wholesale customer), groundwater 1,312 AF (Westside Basin, B118 2-035)."
+  source_mix_caveat: "~81% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~19% Westside Basin groundwater (SGMA band)"
+CA4110025:
+  utility_name: "North Coast County Water District"
+  sources:
+    - {basin: "TLG", share: 0.9872, modelled: true, kind: surface}
+    - {basin: "other", share: 0.0128, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): purchased 2,501 AF with blank seller detail (SFPUC wholesale customer), recycled 33 AF; San Pedro Creek 0 AF in 2020."
+  source_mix_caveat: "~99% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~1% recycled (unassessed)"
+CA4310021:
+  utility_name: "Purissima Hills Water District"
+  sources:
+    - {basin: "TLG", share: 1, modelled: true, kind: surface}
+  uwmp_reference: "No UWMP 2020 rows; Purissima Hills is an SFPUC wholesale customer with no other potable supply."
+  source_mix_caveat: "100% Hetch Hetchy/Tuolumne via SFPUC (modelled)"
+CA3810702:
+  utility_name: "Treasure Island"
+  sources:
+    - {basin: "TLG", share: 1, modelled: true, kind: surface}
+  uwmp_reference: "No UWMP 2020 rows; Treasure Island is supplied by the SFPUC (SFPUC 2020 UWMP)."
+  source_mix_caveat: "100% Hetch Hetchy/Tuolumne via SFPUC (modelled)"
+CA4310007:
+  utility_name: "City of Mountain View"
+  sources:
+    - {basin: "TLG", share: 0.8629, modelled: true, kind: surface}
+    - {basin: "Santa Clara Valley Water District", share: 0.0732, modelled: false, kind: import}
+    - {basin: "other", share: 0.0483, modelled: false, kind: import}
+    - {basin: "2-009.02", share: 0.0156, modelled: false, kind: groundwater}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): San Francisco Public Utilities Commission 8,043 AF, Santa Clara Valley Water District 682 AF, recycled 450 AF, groundwater 145 AF (Santa Clara subbasin, B118 2-009.02)."
+  source_mix_caveat: "~86% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~7% Valley Water, ~5% recycled (unassessed); ~2% Santa Clara groundwater (SGMA band)"

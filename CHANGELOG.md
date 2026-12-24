@@ -22,6 +22,29 @@ requests) come first, grouped by what they change for a user. The entries after 
   use a synthetic office row. Run memo 022 no longer names individual SPI
   buildings.
 
+### Changed (December 2026)
+
+- **Water-source mapping, part 1.** 106 utilities leave "mapping in progress"
+  (run 020 state buildings and tract-run-001 residents in brackets):
+  - nine SFPUC wholesale customers whose UWMP 2020 seller detail is blank or
+    written out in full are curated to Hetch Hetchy (TLG), with their
+    Westside or Santa Clara groundwater and recycled shares from UWMP Table 6-8:
+    Hayward, Cal Water Bear Gulch, Mid Peninsula and South San Francisco, Daly
+    City, North Coast County WD, Purissima Hills, Treasure Island, Mountain View
+    (68 buildings, about 615,000 residents). They are now scored;
+  - 22 utilities whose seller is traced to imported water (SDCWA, MWD members,
+    Zone 7, Calleguas, IID, CCWD, CCWA) are recorded in the not-assessable
+    register as `imports_only` (1,476 buildings, about 3.0 million residents);
+  - 75 small groundwater systems whose service area overlaps no Bulletin 118
+    basin get a new code, `groundwater_outside_basins` ("Wells outside every
+    mapped groundwater basin"), in the "not covered by the model" group (1,353
+    buildings, mostly state parks, CAL FIRE camps and Caltrans rest areas). Five
+    that may be springs or surface systems stay under review.
+  The UWMP classifier now reads "State Project Water" and "Table A Allocation"
+  as State Water Project imports, and "San Francisco Public Utilities
+  Commission" as the SFPUC seller. The reject ledger is regenerated.
+  `docs/methods/water_supply_drought.md`, "Why a facility is not assessed".
+
 ### Added (December 2026)
 
 - **California Healthy Places Index 3.0 joined to the tract context.** The

@@ -406,6 +406,7 @@ so a half-blank map read as missing work (dev#347).
 | not covered by the model | `surface_no_gage` | local river/reservoir with no Noah-MP gage | 14.6% |
 | | `imports_only` | SWP / CVP / Colorado imports | 4.8% |
 | | `groundwater_minority` | groundwater is a minority; the rest unmodelled | — |
+| | `groundwater_outside_basins` | wells outside every Bulletin 118 basin (mountain or fractured rock) | — |
 | no reliable match | `no_service_area_match` | no service area within 500 m | 14.3% |
 | | `suspect_match` | only a recycled-water or zero-population boundary covers the site | 0.0% |
 | | `transient_noncommunity` | non-state seasonal/visitor system | 0.4% |
@@ -422,6 +423,14 @@ ledger** (`config/water_supply_unmapped_reasons.yaml`, built by
 `scripts/build_unmapped_reasons.py` from the UWMP and eAR source sweeps)
 → `not_yet_curated`. The ledger records *current* state; re-run it after
 each curation batch.
+
+`no_b118_basin` and `groundwater_outside_basins` differ in kind. The first
+is unfinished work: the utility pumps groundwater and the basin has not been
+identified. The second is a measured boundary of the method: the SABL service
+area overlaps no Bulletin 118 / SGMA basin at all, so the SGMA branch has no
+band to give. It is recorded in the register, one entry per utility with the
+overlay result, and only for systems whose wells are the supply; a system that
+may be fed by springs or surface water stays `no_b118_basin` until checked.
 
 **Overlapping service areas (dev#277).** When several SABL polygons
 contain a facility, the matcher prefers a potable one: a recycled-water

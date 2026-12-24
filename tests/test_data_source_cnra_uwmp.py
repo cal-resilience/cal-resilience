@@ -103,6 +103,13 @@ def test_import_resellers_reclassified() -> None:
     assert _classify_purchased_detail("Modesto Irrigation District") == "wholesale"
 
 
+def test_swp_written_other_ways_is_import() -> None:
+    # UWMP 2020 details that name the State Water Project without "SWP" or
+    # "State Water Project" (Vacaville, Santa Barbara).
+    assert _classify_purchased_detail("State Project Water") == "import"
+    assert _classify_purchased_detail("Table A Allocation.  See Note 1.") == "import"
+
+
 def test_surface_is_modelled_candidate(uwmp: _StubUwmp) -> None:
     ladwp = uwmp.supply_mix("CA1910067")
     surface = [s for s in ladwp.sources if s.classification == "surface"]

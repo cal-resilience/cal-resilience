@@ -50,6 +50,9 @@ NA_REASONS: dict[str, str] = {
         "Reported supply is mostly non-potable or unclassified; needs manual review"
     ),
     "groundwater_minority": "Groundwater is only a minority of supply; the rest is not modelled",
+    "groundwater_outside_basins": (
+        "Wells outside every mapped groundwater basin (mountain or fractured rock); not modelled"
+    ),
     "not_yet_curated": "The utility's water sources have not been mapped yet",
 }
 
@@ -71,6 +74,7 @@ _GROUP_OF: dict[str, str] = {
     "imports_only": "not_modelled",
     "surface_no_gage": "not_modelled",
     "groundwater_minority": "not_modelled",
+    "groundwater_outside_basins": "not_modelled",
     "no_service_area_match": "no_reliable_match",
     "suspect_match": "no_reliable_match",
     "transient_noncommunity": "no_reliable_match",

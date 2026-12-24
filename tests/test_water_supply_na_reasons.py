@@ -25,6 +25,18 @@ def test_every_code_has_a_label_and_a_group() -> None:
         assert na_reasons.group(code) in na_reasons.NA_GROUPS
 
 
+def test_groundwater_outside_basins_is_a_method_boundary() -> None:
+    # Wells with no B118 basin under the service area have no SGMA band to
+    # give: not modelled, unlike an unidentified basin (mapping in progress).
+    assert na_reasons.group("groundwater_outside_basins") == "not_modelled"
+    assert na_reasons.group("no_b118_basin") == "mapping_in_progress"
+
+
+def test_register_entries_are_absent_from_the_ledger() -> None:
+    both = sorted(set(na_reasons.load_register()) & set(na_reasons.load_ledger()))
+    assert not both, f"PWSIDs in both the register and the reject ledger: {both}"
+
+
 def test_unknown_code_raises() -> None:
     with pytest.raises(KeyError):
         na_reasons.label("no_such_reason")
