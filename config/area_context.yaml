@@ -66,7 +66,10 @@ lenses:
     id: FIPS
     id_form: geoid
     missing: ["-999", "-999.0"]
-    licence: "none stated; citation requested"
+    # The download page states no licence. CDC's policy for its materials
+    # (https://www.cdc.gov/other/agencymaterials.html): public domain, credit
+    # the source, state that use implies no endorsement.
+    licence: "public domain (US federal work, per CDC policy); credit CDC/ATSDR; use does not imply endorsement by CDC, ATSDR, HHS or the US Government"
     columns:
       RPL_THEMES: svi2022_overall_percentile
       RPL_THEME1: svi2022_socioeconomic_percentile

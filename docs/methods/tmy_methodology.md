@@ -285,17 +285,22 @@ calculations rather than an empirical decomposition formula.
 
 ### Why California Title 24 climate zones
 
-cal-resilience's EPW capability is positioned as **standalone
-California weather files for any California energy modeler**, not
-as an internal artifact for any single portfolio. The Title 24 climate zone framework is
-the authoritative California climate framework — used by Title 24
-compliance practitioners, HVAC engineers, energy modelers, and
-state agencies. Producing EPW files framed in T24 zones makes
-cal-resilience output directly usable in the California energy
-modeling ecosystem without translation.
+The library is framed in Title 24 climate zones because that is the
+California climate framework energy modellers, HVAC engineers and state
+agencies already use, so a file can be placed without translation. It is not
+an internal artifact for any single portfolio. Its purpose is **risk screening
+and comparing a baseline with a future period** for the same building model.
+It is **not** a Title 24 compliance weather file (compliance uses the CEC's
+own weather data) and not a design weather file: the ensemble median flattens
+the extremes, so peak-load, sizing and design-day work need a single
+simulation's weather or design conditions (see "Limitations" below and
+`weather_library_methodology.md`).
 
-The five zones in the v0.1 deliverable cover California's primary
-climate diversity:
+**Coverage (v0.1.2):** 65 locations across all 16 Title 24 zones: the CEC's
+64 reference and secondary cities plus Sacramento in CZ 12. See the
+[`cal_resilience.weather_library.climate_zones`](../../cal_resilience/weather_library/climate_zones.py)
+registry. The original v0.1 prototype used five of these stations, which are
+still in the set:
 
 | Zone | City | Station (IATA) | Coordinates | Elevation | Climate type |
 |---|---|---|---|---|---|
@@ -305,14 +310,6 @@ climate diversity:
 | CZ 13 | Fresno | FAT | (36.7762, -119.7181) | 101 m | Southern Central Valley |
 | CZ 16 | Blue Canyon | BLU | (39.2769, -120.7100) | 1609 m | Mountain |
 
-These represent the four primary California climate regions energy
-modelers think about. The remaining 11 T24 zones (CZ 1, 2, 4, 5,
-6, 7, 8, 10, 11, 14, 15) can be added in v0.2 with minimal
-methodological work — the addition is purely a matter of inserting
-more (city, station, lat/lon, elevation) tuples into the
-[`cal_resilience.weather_library.climate_zones`](../../cal_resilience/weather_library/climate_zones.py)
-registry.
-
 ### Why these specific weather station coordinates
 
 Title 24's representative cities reference specific airport
@@ -320,7 +317,8 @@ weather stations. The historical TMY3 files at these airports form
 the basis for Title 24 compliance simulations across the state.
 Using the same canonical airport coordinates makes
 cal-resilience's WRF-based EPWs directly comparable to the
-reference TMY3 files energy modelers already use. A modeler can
+reference TMY3 files energy modelers already use (as a cross-check,
+not as a replacement for them). A modeler can
 compare a T24 reference TMY3 file for Oakland (OAK) against
 cal-resilience's `cz03_oakland_baseline.epw` and see exactly how
 the WRF downscaling differs from the pre-1990 observational

@@ -77,7 +77,14 @@ def _axis_index(coord: np.ndarray, centres: np.ndarray, name: str) -> np.ndarray
 
 
 def gather_run(spec: RunSpec, store: LandStore, *, time_block: int | None = None) -> dict[str, Any]:
-    """Read one run's land cells into ``store``; return its receipt."""
+    """Read one run's land cells into ``store``; return its receipt.
+
+    Memory: the run's whole slab is held at once, and the concatenation briefly
+    holds it twice, so a worker peaks at about ``2 x days x cells x 4`` bytes
+    plus one source block. Statewide (43,490 cells) that is about 7 GB for a
+    historical run (19,723 days) and 11 GB for an SSP3-7.0 run (31,046 days);
+    9-13 GB per worker was measured on 2026-12-22. Size ``workers`` to fit.
+    """
     _bound_zarr_thread_pool()
     t0 = _time.monotonic()
     ds = _open_store_for(spec.path, storage_options_for(spec.path))
@@ -170,7 +177,8 @@ def gather(
 ) -> dict[str, Any]:
     """Gather every selected run of ``variables`` x ``experiments`` into ``root``.
 
-    Resumable: runs with a receipt are skipped. Returns a summary; raises after
+    Each worker holds one run in memory (see :func:`gather_run`): statewide,
+    allow about 13 GB per worker. Resumable: runs with a receipt are skipped. Returns a summary; raises after
     all runs have been tried if any failed, so one bad store does not stop the
     others.
     """

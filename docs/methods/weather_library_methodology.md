@@ -102,8 +102,8 @@ The bridge EPWs **represent**:
   Cal-Adapt WRF's full California-specific dynamical-downscaling
   physics.
 - A reasonable approximation of "an SSP 2-4.5 mid-century typical
-  year" for **California-specific energy modeling** at the
-  mid-century horizon, because the IPCC AR6 anomaly mapping
+  year" for **screening and comparing periods** at the
+  mid-century horizon (not for design or sizing; see below), because the IPCC AR6 anomaly mapping
   identifies the warming level that an SSP-conditioned 2031-2060
   window would experience on average.
 

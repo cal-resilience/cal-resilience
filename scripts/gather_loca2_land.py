@@ -1,8 +1,10 @@
 #!/usr/bin/env python
 """Gather LOCA2-Hybrid land cells into a local store (proposal 0012 PR 3).
 
-    # statewide, all five variables (EC2, us-west-2; ~0.75-1.5 h)
-    python scripts/gather_loca2_land.py /mnt/nvme/land_store
+    # statewide, all five variables (EC2, us-west-2). Each worker holds one run
+    # in memory, about 9-13 GB statewide: 8 workers ran out of memory on a 64 GB
+    # machine, 3 fit (~65 min). Allow ~13 GB per worker.
+    python scripts/gather_loca2_land.py /mnt/nvme/land_store --workers 3
 
     # one county (Sacramento) or one variable, for a slice
     python scripts/gather_loca2_land.py /mnt/nvme/sac --county 067 --variables tasmax
@@ -63,7 +65,13 @@ def main() -> int:
     ap.add_argument("--variables", nargs="+", default=list(DEFAULT_VARIABLES))
     ap.add_argument("--experiments", nargs="+", default=["historical", "ssp370"])
     ap.add_argument("--catalog", default=DEFAULT_CAE_ZARR_CSV_URL)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=8,
+        help="parallel runs (default 8, sized for a county). Each holds one run in memory: "
+        "statewide about 9-13 GB per worker, so use about RAM / 13 GB.",
+    )
     ap.add_argument(
         "--from-cache", type=Path, help="build from the facility cell cache instead of S3"
     )

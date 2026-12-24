@@ -718,6 +718,12 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
                 "§9). The ACS race and ethnicity columns are research context; how they are",
                 "used is the user's responsibility.",
                 "",
+                "SVI source: Centers for Disease Control and Prevention / Agency for Toxic",
+                "Substances and Disease Registry / Geospatial Research, Analysis, and Services",
+                "Program. CDC/ATSDR Social Vulnerability Index 2022 Database California. Its use",
+                "here does not imply endorsement by CDC, ATSDR, HHS or the United States",
+                "Government.",
+                "",
             ]
             if CONTEXT_FILE in files
             else []
