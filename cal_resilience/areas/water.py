@@ -49,6 +49,12 @@ CLASSES = (*SCORED, *na_reasons.NA_GROUPS, UNSCORED, NO_SERVICE_AREA)
 #: Residents on B2-scored utilities a tract needs before its deficit is
 #: reported: the Pattern A coverage floor (``tract_surface.md`` §3).
 DEFICIT_FLOOR = COVERAGE_FLOOR
+#: Points per batched future-recharge fetch. A batch's series are all held
+#: until written: one 30-year daily point across up to 51 simulations is ~4.5 MB,
+#: ~18 MB at peak with the xarray overhead the Cal-Adapt prefetch budgets for
+#: (``scripts/prefetch_cal_adapt.py``), so 200 points stay under ~4 GB. It
+#: matches the store reader's own cell batch (``DEFAULT_CELL_BATCH``).
+PREFETCH_CHUNK = 200
 
 TIER_SABL = "sabl"
 TIER_I07 = "i07"
@@ -261,8 +267,14 @@ def _scored(category: str) -> str:
     return category if category in SCORED else UNSCORED
 
 
-def utility_outcomes(features: dict, hazard, horizons) -> dict:
-    """``{(tier, row): UtilityOutcome}``, each distinct utility assessed once."""
+def utility_outcomes(features: dict, hazard, horizons, *, prefetch: bool = False) -> dict:
+    """``{(tier, row): UtilityOutcome}``, each distinct utility assessed once.
+
+    With ``prefetch`` the future-recharge fetches are made first, in batches
+    (:func:`prefetch_recharge`); the assessment is the same loop either way and
+    reads them back from the cell cache, so the outcomes do not depend on it."""
+    if prefetch:
+        prefetch_recharge(features, hazard, horizons)
     done: dict = {}
     out = {}
     for key, f in features.items():
@@ -271,6 +283,82 @@ def utility_outcomes(features: dict, hazard, horizons) -> dict:
             done[k] = _outcome(f, hazard.assess_utility(f, horizons), horizons, hazard.classify)
         out[key] = done[k]
     return out
+
+
+def recharge_requests(features: dict, hazard, horizons) -> list[dict]:
+    """The distinct future-recharge fetches the distinct utilities in
+    ``features`` need, one per LOCA2 cell, scenario and period (the cell cache's
+    key, so two utilities in one cell share a fetch)."""
+    from cal_resilience.data_sources.cal_adapt import snap_to_loca2_cell
+
+    seen: set = set()
+    out = []
+    utilities = {_utility_key(f): f for f in features.values()}
+    for f in utilities.values():
+        for r in hazard.recharge_fetches(f, horizons):
+            key = (r["variable"], r["scenario"], r["start_year"], r["end_year"])
+            key += snap_to_loca2_cell(r["lat"], r["lon"])
+            if key not in seen:
+                seen.add(key)
+                out.append(r)
+    return out
+
+
+def prefetch_recharge(features: dict, hazard, horizons, *, chunk: int = PREFETCH_CHUNK) -> dict:
+    """Fetch the future-recharge points in batches, filling the Cal-Adapt cell
+    cache the serial assessment then reads.
+
+    One ``fetch_points_cached`` call per period and ``chunk`` points opens each
+    per-GCM store once for all of them (#189), where the assessment's one
+    ``fetch_point_cached`` per utility reopens every store each time; it writes
+    the same per-cell files, so a prefetched value is the value the assessment
+    would have fetched (:meth:`WaterSupplyDroughtHazard.recharge_fetches`). The
+    points are sorted by cell so a chunk stays spatially coherent, and
+    ``chunk`` bounds the series held in memory at once. A failed batch is
+    counted and left to the assessment, which tries those points again and
+    reports NA as before."""
+    import sys
+    import time
+    from collections import defaultdict
+
+    from cal_resilience.data_sources.cal_adapt import snap_to_loca2_cell
+
+    requests = recharge_requests(features, hazard, horizons)
+    counts = {"requests": len(requests), "failed": 0}
+    source = hazard.recharge_source()
+    if not requests or source is None:
+        return counts
+    groups: dict = defaultdict(list)
+    for r in requests:
+        groups[(r["variable"], r["scenario"], r["start_year"], r["end_year"])].append(
+            (r["lat"], r["lon"])
+        )
+    for (variable, scenario, start, end), points in groups.items():
+        points = sorted(points, key=lambda p: snap_to_loca2_cell(*p))
+        for i in range(0, len(points), chunk):
+            part = points[i : i + chunk]
+            t = time.time()
+            try:
+                source.fetch_points_cached(
+                    variable=variable,
+                    points=part,
+                    scenario=scenario,
+                    start_year=start,
+                    end_year=end,
+                )
+            except Exception as exc:
+                # silent-ok: counted and printed; the assessment fetches these
+                # points again one by one and reports NA as it would have.
+                counts["failed"] += len(part)
+                print(f"  recharge prefetch FAILED: {exc!r}", file=sys.stderr, flush=True)
+            done = min(i + chunk, len(points))
+            print(
+                f"  recharge prefetch {scenario} {start}-{end}: {done}/{len(points)} "
+                f"points ({time.time() - t:.0f}s)",
+                file=sys.stderr,
+                flush=True,
+            )
+    return counts
 
 
 def _block_frame(blocks, assign: pd.DataFrame, keys: list) -> pd.DataFrame:

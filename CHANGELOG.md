@@ -38,6 +38,22 @@ requests) come first, grouped by what they change for a user. The entries after 
   sha256, and `scripts/acquire_data.py` says how to obtain it when it is
   missing. `docs/methods/tract_surface.md` §9.
 
+### Performance (December 2026)
+
+- **The tract water step fetches the future-recharge points in batches.**
+  Each groundwater utility's future-recharge proxy (LOCA2 precipitation at its
+  SABL centroid, baseline and service-life horizon) was fetched one at a time
+  during the assessment, reopening every per-GCM store each time: most of a
+  10-hour statewide `scripts/tract_water.py` run. They are now fetched first
+  with `fetch_points_cached` (one store-open per store, 200 points per batch),
+  and the assessment reads them from the same per-cell cache files.
+  `WaterSupplyDroughtHazard.recharge_fetches` lists the calls the assessment
+  makes, and a test checks the two match. Outputs are unchanged: Mono County
+  run both ways from empty caches gives byte-identical CSVs and cache files,
+  in 454 s instead of 1,920 s. `--no-prefetch` keeps the old path. The
+  script's progress lines are now line-buffered, so they reach a log as
+  they happen.
+
 ### Fixed (December 2026)
 
 - **Context values are now the publisher's exact numbers.** `read_lens` parsed

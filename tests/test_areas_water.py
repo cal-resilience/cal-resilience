@@ -8,6 +8,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+import xarray as xr
 from shapely.geometry import box
 
 from cal_resilience.areas import water
@@ -364,3 +365,185 @@ def test_facility_agreement_flags_overlaps(tmp_path) -> None:
     assert agree.block_pwsid.tolist() == ["CA_SMALL", "CA_BIG"]
     assert agree.facility_pwsid.tolist() == ["CA_BIG", "CA_BIG"]
     assert agree.agree.tolist() == [False, True]
+
+
+# --------------------------------------------------------------------------- #
+# Future-recharge prefetch (parallel fetches, same serial assessment)
+# --------------------------------------------------------------------------- #
+class _RecordingCalAdapt:
+    """A cell-cached Cal-Adapt stand-in: records every single-point call and
+    whether it was a cache hit; flat pr, drier future."""
+
+    def __init__(self, fail_batches: bool = False):
+        self.calls: list[dict] = []
+        self.hits: list[bool] = []
+        self.batches: list[tuple[str, int]] = []
+        self._cache: dict = {}
+        self._fail = fail_batches
+
+    @staticmethod
+    def _key(variable, lat, lon, scenario, start_year, end_year):
+        from cal_resilience.data_sources.cal_adapt import snap_to_loca2_cell
+
+        return (variable, scenario, start_year, end_year, *snap_to_loca2_cell(lat, lon))
+
+    @staticmethod
+    def _series(scenario):
+        return xr.DataArray(np.full(120, 2.0 if scenario == "historical" else 1.8), dims="time")
+
+    def fetch_point_cached(self, **kw):
+        self.calls.append(kw)
+        key = self._key(**kw)
+        self.hits.append(key in self._cache)
+        return self._cache.setdefault(key, self._series(kw["scenario"]))
+
+    def fetch_points_cached(self, *, variable, points, scenario, start_year, end_year):
+        self.batches.append((scenario, len(points)))
+        if self._fail:
+            raise RuntimeError("store unreachable")
+        for lat, lon in points:
+            self._cache[self._key(variable, lat, lon, scenario, start_year, end_year)] = (
+                self._series(scenario)
+            )
+
+
+_MIXES = {
+    "gw_primary": [{"basin": "5-022.01", "share": 1.0, "modelled": False, "kind": "groundwater"}],
+    "surface_and_gw": [
+        {"basin": "FOL", "share": 0.6, "modelled": True},
+        {"basin": "5-022.01", "share": 0.4, "modelled": False, "kind": "groundwater"},
+    ],
+    "gw_minority": [
+        {"basin": "5-022.01", "share": 0.3, "modelled": False, "kind": "groundwater"},
+        {"basin": "SWP", "share": 0.7, "modelled": False, "kind": "import"},
+    ],
+    "imports_only": [{"basin": "SWP", "share": 1.0, "modelled": False, "kind": "import"}],
+    "surface_only": [{"basin": "FOL", "share": 1.0, "modelled": True}],
+}
+
+
+def _recharge_hazard(cfg, tmp_path, mix, cal_adapt, pwsid="CA0000001"):
+    import yaml
+
+    from cal_resilience.data_sources._water_supply_sources import WaterSupplySources
+
+    path = tmp_path / "ws.yaml"
+    path.write_text(yaml.safe_dump({"CA0000001": {"utility_name": "town", "sources": mix}}))
+    return WaterSupplyDroughtHazard(
+        cfg,
+        sources=WaterSupplySources(path=path),
+        sabl=_StubSabl(pwsid),
+        noah=_StubNoah({"FOL": 0.3}, {}),
+        sgma=_StubSgma({"5-022.01": "medium"}),
+        cal_adapt=cal_adapt,
+        small_systems=False,
+    )
+
+
+@pytest.mark.parametrize("mix", sorted(_MIXES))
+@pytest.mark.parametrize("pwsid", ["CA0000001", UNMAPPED])
+def test_recharge_fetches_are_the_assessments_fetches(cfg, tmp_path, mix, pwsid) -> None:
+    ca = _RecordingCalAdapt()
+    hz = _recharge_hazard(cfg, tmp_path, _MIXES[mix], ca, pwsid)
+    horizons = cfg.default_horizon_specs()
+    f = hz._sabl.find_water_system(0.0, 0.0)
+    planned = hz.recharge_fetches(f, horizons)
+    hz.assess_utility(f, horizons)
+    assert planned == ca.calls
+    expect_two = pwsid != UNMAPPED and mix in ("gw_primary", "surface_and_gw")
+    assert len(planned) == (2 if expect_two else 0)
+
+
+def test_recharge_fetches_empty_without_cal_adapt_or_future(cfg, tmp_path) -> None:
+    hz = _recharge_hazard(cfg, tmp_path, _MIXES["gw_primary"], False)
+    horizons = cfg.default_horizon_specs()
+    f = hz._sabl.find_water_system(0.0, 0.0)
+    assert hz.recharge_fetches(f, horizons) == []
+    hz = _recharge_hazard(cfg, tmp_path, _MIXES["gw_primary"], _RecordingCalAdapt())
+    assert hz.recharge_fetches(f, [h for h in horizons if h.scenario == "historical"]) == []
+
+
+def test_recharge_requests_one_per_cell(cfg, tmp_path) -> None:
+    from cal_resilience.data_sources._swrcb_sabl import SablFeature
+
+    hz = _recharge_hazard(cfg, tmp_path, _MIXES["gw_primary"], _RecordingCalAdapt())
+    f = SablFeature("CA0000001", "town", None, None, "Verified", None, matched_by="contains")
+    # two match keys for one utility, and the same utility twice: one cell, two fetches
+    features = {("sabl", 0): f, ("sabl", 1): replace(f, matched_by="nearest")}
+    reqs = water.recharge_requests(features, hz, cfg.default_horizon_specs())
+    assert [r["scenario"] for r in reqs] == ["historical", cfg.default_horizon_specs()[-1].scenario]
+
+
+def _towns(n):
+    from cal_resilience.data_sources._swrcb_sabl import SablFeature
+
+    return {
+        ("sabl", i): SablFeature(
+            f"CA000000{i}", "town", None, None, "Verified", None, matched_by="contains"
+        )
+        for i in range(n)
+    }
+
+
+class _SpreadSabl(_StubSabl):
+    """A centroid per PWSID, each in its own LOCA2 cell."""
+
+    def centroid_for(self, pwsid):
+        return (37.0 + 0.1 * int(pwsid[-1]), -121.0)
+
+
+def _towns_hazard(cfg, tmp_path, ca, n):
+    import yaml
+
+    from cal_resilience.data_sources._water_supply_sources import WaterSupplySources
+
+    path = tmp_path / "ws.yaml"
+    mix = _MIXES["gw_primary"]
+    path.write_text(
+        yaml.safe_dump({f"CA000000{i}": {"utility_name": "t", "sources": mix} for i in range(n)})
+    )
+    return WaterSupplyDroughtHazard(
+        cfg,
+        sources=WaterSupplySources(path=path),
+        sabl=_SpreadSabl("CA0000000"),
+        noah=_StubNoah({}, {}),
+        sgma=_StubSgma({"5-022.01": "medium"}),
+        cal_adapt=ca,
+        small_systems=False,
+    )
+
+
+def test_prefetch_batches_and_the_assessment_reads_it_back(cfg, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(water, "PREFETCH_CHUNK", 2)
+    ca = _RecordingCalAdapt()
+    hz = _towns_hazard(cfg, tmp_path, ca, 3)
+    horizons = cfg.default_horizon_specs()
+    counts = water.prefetch_recharge(_towns(3), hz, horizons, chunk=water.PREFETCH_CHUNK)
+    assert counts == {"requests": 6, "failed": 0}
+    future = horizons[-1].scenario
+    assert ca.batches == [("historical", 2), ("historical", 1), (future, 2), (future, 1)]
+    water.utility_outcomes(_towns(3), hz, horizons)
+    assert len(ca.calls) == 6 and all(ca.hits)
+
+
+def test_failed_prefetch_is_counted_and_fetched_again(cfg, tmp_path) -> None:
+    ca = _RecordingCalAdapt(fail_batches=True)
+    hz = _towns_hazard(cfg, tmp_path, ca, 2)
+    horizons = cfg.default_horizon_specs()
+    assert water.prefetch_recharge(_towns(2), hz, horizons) == {"requests": 4, "failed": 4}
+    water.utility_outcomes(_towns(2), hz, horizons)
+    assert len(ca.calls) == 4 and not any(ca.hits)
+
+
+def test_outcomes_do_not_depend_on_prefetch(cfg, tmp_path) -> None:
+    horizons = cfg.default_horizon_specs()
+    plain = water.utility_outcomes(
+        _towns(3), _towns_hazard(cfg, tmp_path, _RecordingCalAdapt(), 3), horizons
+    )
+    ca = _RecordingCalAdapt()
+    warm = water.utility_outcomes(
+        _towns(3), _towns_hazard(cfg, tmp_path, ca, 3), horizons, prefetch=True
+    )
+    assert plain == warm
+    assert ca.batches and all(ca.hits)
+    assert {o.result.metadata.get("na_reason") for o in warm.values()} == {None}
