@@ -79,6 +79,24 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 ### Fixed (December 2026)
 
+- **Drought baseline stated correctly, warnings quietened, more import
+  resellers recognised.** No result changes.
+  - The docs and config comments said the drought indicator starts from a
+    6.7% baseline. That is the theoretical share of a standard normal index
+    below −1.5; the fitted index measures about 6.0% (statewide median over
+    all 43,002 land cells, 10th–90th percentile 5.4–6.6%). The bands stay at
+    twice and four times 6.7% (0.13 / 0.27), and every cell is `low` at
+    baseline either way. `docs/methods/drought_spei.md`, `docs/hazards/drought.md`.
+  - The SPEI and SPI calls no longer print divide-by-zero / invalid-value
+    warnings for near-normal months. `climate_indices` fits those with skew
+    0.0, a valid fit, and the warning comes from a bound that is NaN and so
+    never applied; the output is unchanged.
+  - The UWMP classifier recognises more resellers of imported water (West
+    Basin, Western MWD, IEUA, Water Facilities Authority, Zone 7, IID, KCWA,
+    SGPWA, CCWA, Mojave Water Agency, CCWD). This affects the next source
+    sweep, not scoring. "USBR" is left out on purpose: Reclamation also runs
+    local projects such as Cachuma.
+
 - **Context values are now the publisher's exact numbers.** `read_lens` parsed
   numbers with `pandas.to_numeric`, which can misread the last digit of a
   15-17 digit value (up to about 7 parts in 10^13; e.g. 349 of 63,903 HPI

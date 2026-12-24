@@ -44,7 +44,7 @@ hazards:
       # baseline fraction it starts from:
       #
       #   -1.0  moderate   baseline ~15.9%   (P(Z <= -1.0), measured 0.155)
-      #   -1.5  severe     baseline  ~6.7%
+      #   -1.5  severe     baseline  ~6.7%   (P(Z <= -1.5); measured ~6.0% statewide)
       #   -2.0  extreme    baseline  ~2.3%
       #
       # Changing this changes every drought number, so it is a methodology
@@ -55,7 +55,8 @@ hazards:
       # The saturation above, and the -2.0 adopted on 2026-09-10 to escape it
       # (run 013), were measured on an SPEI computed with precipitation never
       # converted to mm. Corrected, no cutoff saturates; -1.5 with bands at
-      # twice and four times its 6.7% baseline spreads both future horizons.
+      # twice and four times its 6.7% theoretical baseline spreads both future
+      # horizons.
       spei_cutoff: -1.5
     ca_material: true
     climate_driven: true

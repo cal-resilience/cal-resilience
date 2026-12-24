@@ -110,6 +110,33 @@ def test_swp_written_other_ways_is_import() -> None:
     assert _classify_purchased_detail("Table A Allocation.  See Note 1.") == "import"
 
 
+@pytest.mark.parametrize(
+    "detail",
+    [
+        "West Basin Municipal Water District",
+        "Western Municipal Water District - Mills WTP",
+        "IEUA",
+        "Water Facilities Authority (WFA)",
+        "Purchased from Zone 7 Water Agency",
+        "Supplier: Imperial Irrigation District",
+        "Treated IID water",
+        "KCWA",
+        "SGPWA",
+        "CCWA and the City of Santa Maria",
+        "Groundwater recharge, purchased from MWA",
+        "Purchased from CCWD",
+    ],
+)
+def test_more_import_resellers(detail: str) -> None:
+    # Resellers of imported water as UWMP 2020 Table 6-8 writes them.
+    assert _classify_purchased_detail(detail) == "import"
+
+
+def test_reclamation_is_not_assumed_to_be_cvp() -> None:
+    # Reclamation also runs local projects (Cachuma), so USBR stays wholesale.
+    assert _classify_purchased_detail("United States Bureau of Reclamation (USBR)") == "wholesale"
+
+
 def test_surface_is_modelled_candidate(uwmp: _StubUwmp) -> None:
     ladwp = uwmp.supply_mix("CA1910067")
     surface = [s for s in ladwp.sources if s.classification == "surface"]

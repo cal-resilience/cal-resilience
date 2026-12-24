@@ -44,7 +44,8 @@ in the standardisation.
 corrected values ([run 019](../prototype_runs/019_drought_resweep.md)) found that
 no cutoff saturates and that the baseline now sits where a standardised index
 should (15.5% of months below −1.0, against 15.9% expected). The cutoff moved to
-McKee's "severe" −1.5 and the bands to twice and four times its 6.7% baseline;
+McKee's "severe" −1.5 and the bands to twice and four times its 6.7% theoretical
+baseline (the fitted index measures about 6%; see below);
 see [Threshold values](#threshold-values) and the revisited
 [M1 decision](#the-m1-decision-hargreaves-at-20-stays-primary--added-2026-10-05).
 The corrected geography differs from the published one: drying is greatest in
@@ -324,7 +325,7 @@ extreme_heat.
 ```yaml
 drought:
   params:
-    spei_cutoff: -1.5          # McKee "severe"; baseline ~6.7% of months
+    spei_cutoff: -1.5          # McKee "severe"; baseline 6.7% in theory, ~6.0% measured
   spei_drought_fraction_12mo:
     direction: ascending
     medium_lower_bound: 0.13   # ~2x the baseline share (~47 of 360 months)
@@ -527,6 +528,13 @@ warm LOCA2 cache:
 
 The baselines reproduce P(Z ≤ cutoff) for a standardized index, which is the
 check that the calibration is sound at every bar and not only at −1.0.
+
+The fitted index sits slightly under the theoretical rate statewide too. On
+the statewide cell layer (all 43,002 land cells, ensemble median, December
+2026) the baseline fraction below −1.5 has a median of 0.060 (10th–90th
+percentile 0.054–0.066, 99th 0.069), against 0.0668 in theory. The bands
+stay at twice and four times the theoretical 6.7% (0.13 / 0.27); every cell
+is `low` at baseline under either figure.
 
 Changing this changes every drought number the framework produces. It is a
 methodology decision (dev#1), not a tuning knob, and the configured value travels

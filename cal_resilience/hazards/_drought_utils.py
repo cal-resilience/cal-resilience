@@ -70,6 +70,14 @@ PRECIP_FLUX_UNITS = frozenset(
 )
 PRECIP_DAILY_UNITS = frozenset({"mm/day", "mm day-1", "mm d-1", "mm/d"})
 
+#: Floating-point warnings silenced around the climate_indices SPEI/SPI calls.
+#: For a near-normal month (|L-skew| <= 1e-6) ``lmoments.fit`` returns
+#: skew = 0.0, a valid fit, and ``compute._minimum_possible`` then divides 4 by
+#: that skew: the bound is NaN, its comparisons are False, and no value is
+#: clipped, which is right for a normal shape. The output equals a skew of
+#: 1e-9 exactly, so the warnings carry no information.
+_NEAR_NORMAL_FIT_WARNINGS: dict[str, str] = {"divide": "ignore", "invalid": "ignore"}
+
 #: Bounds on a record's mean daily precipitation, in mm/day, outside which the
 #: units cannot be right. California's driest LOCA2 cells average ~0.1 mm/day
 #: and its wettest under 10; a flux mislabelled as mm/day averages ~1e-5.
@@ -206,8 +214,9 @@ def compute_spei_series(
     from climate_indices import compute, indices
     from climate_indices.indices import Distribution
 
-    return np.asarray(
-        indices.spei(
+    # See _NEAR_NORMAL_FIT_WARNINGS: the divide/invalid warnings are expected.
+    with np.errstate(**_NEAR_NORMAL_FIT_WARNINGS):
+        values = indices.spei(
             precips_mm=np.asarray(monthly_precip_mm, dtype=float),
             pet_mm=np.asarray(monthly_pet_mm, dtype=float),
             scale=scale,
@@ -216,9 +225,8 @@ def compute_spei_series(
             data_start_year=data_start_year,
             calibration_year_initial=calibration_year_initial,
             calibration_year_final=calibration_year_final,
-        ),
-        dtype=float,
-    )
+        )
+    return np.asarray(values, dtype=float)
 
 
 def sample_lmoments(values: np.ndarray) -> tuple[float, float, float]:
@@ -355,15 +363,17 @@ def compute_spi_series(
     from climate_indices import compute as _ci_compute
     from climate_indices import indices as _ci_indices
 
-    return _ci_indices.spi(
-        values=np.asarray(monthly_precip_mm, dtype=float),
-        scale=scale,
-        distribution=_ci_indices.Distribution.pearson,
-        data_start_year=data_start_year,
-        calibration_year_initial=calibration_year_initial,
-        calibration_year_final=calibration_year_final,
-        periodicity=_ci_compute.Periodicity.monthly,
-    )
+    # See _NEAR_NORMAL_FIT_WARNINGS: the divide/invalid warnings are expected.
+    with np.errstate(**_NEAR_NORMAL_FIT_WARNINGS):
+        return _ci_indices.spi(
+            values=np.asarray(monthly_precip_mm, dtype=float),
+            scale=scale,
+            distribution=_ci_indices.Distribution.pearson,
+            data_start_year=data_start_year,
+            calibration_year_initial=calibration_year_initial,
+            calibration_year_final=calibration_year_final,
+            periodicity=_ci_compute.Periodicity.monthly,
+        )
 
 
 def drought_fraction(
