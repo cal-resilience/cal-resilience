@@ -7,9 +7,14 @@ Each file is a Typical Meteorological Year (TMY) derived from Cal-Adapt's
 5th Assessment WRF dynamical downscaling, processed with climakitae's
 TMY3-style weighted-month algorithm.
 
-The library lets building-energy modellers run the same design against a
-**baseline** and a **future** climate and read the difference directly —
-without doing their own downscaling or morphing.
+The library is for **risk screening and comparing periods**: run the same
+building model against a **baseline** and a **future** file and read the
+change in annual energy use, heating and cooling degree-hours and seasonal
+loads, without doing your own downscaling or morphing. It is not a design
+weather file. Each file is a median of four simulations, which flattens the
+extremes (see Known limitations), so peak-load, equipment-sizing and
+design-day work need a single simulation's weather (Cal-Adapt publishes
+per-model TMY files) or design conditions instead.
 
 - **Methodology:** [`docs/methods/tmy_methodology.md`](methods/tmy_methodology.md)
   (end-to-end) and

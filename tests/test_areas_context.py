@@ -181,6 +181,15 @@ def test_written_files(tmp_path) -> None:
     assert src.sha256.iloc[0] == "f" * 64
     text = readme_text(stamp, ["a", "b", "c"], [CONTEXT_FILE, README_FILE], ["drought"])
     assert "## Vulnerability context" in text and "unchanged" in text
+    # CDC's terms for SVI: credit the source and say the use implies no endorsement.
+    flat = " ".join(text.split())
+    assert "CDC/ATSDR Social Vulnerability Index 2022 Database California" in flat
+    assert "does not imply endorsement by CDC, ATSDR, HHS" in flat
+
+
+def test_svi_licence_names_cdc_terms() -> None:
+    svi = next(x for x in context.load_lenses(ROOT / context.CONFIG_PATH) if x.lens_id == "svi2022")
+    assert "public domain" in svi.licence and "endorsement" in svi.licence
 
 
 @pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022", "acs5_2024", "hpi3"])

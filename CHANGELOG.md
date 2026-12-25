@@ -45,6 +45,32 @@ requests) come first, grouped by what they change for a user. The entries after 
   Commission" as the SFPUC seller. The reject ledger is regenerated.
   `docs/methods/water_supply_drought.md`, "Why a facility is not assessed".
 
+### Documentation (December 2026)
+
+No result changes.
+
+- **LOCA2 minimum humidity misses the observed drying trend.** The Fifth
+  Assessment Pyregence report (CEC-500-2026-028, Appendix C) finds the
+  projections too moist, without the observed long-term decline in relative
+  humidity, a trend error bias correction cannot remove. The compound
+  fire-weather test reads `hursmin` through VPD against per-cell baseline
+  percentiles, so its projected days are likely understated. Recorded in
+  `loca2_bias_exposure.md` and `wildfire_methodology.md`; not corrected or
+  sized.
+- **SVI carries CDC's terms.** The tract dataset README gives the ATSDR
+  citation and states that use implies no endorsement by CDC, ATSDR, HHS or
+  the US Government; the licence line in `tract_context_sources.csv` says
+  public domain under CDC policy.
+- **The weather library is framed for screening and comparing periods**, not
+  design or Title 24 compliance; sizing and design-day users are pointed to
+  single-simulation weather or design conditions. The stale "five zones in
+  v0.1" text in `tmy_methodology.md` now gives the 65 locations in all 16
+  zones.
+- **The statewide gather's memory per worker is documented** (about 9-13 GB:
+  one run's slab, held twice during concatenation). 8 workers ran out of
+  memory on a 64 GB machine; the statewide example now uses 3, and
+  `--workers` says how to size it.
+
 ### Added (December 2026)
 
 - **California Healthy Places Index 3.0 joined to the tract context.** The

@@ -464,6 +464,15 @@ facilities at mid-century and add 920 `high` facilities by 2070–2099
 13,382 → 20,543 `high`; the fuel-dryness test was decided by rounding through
 statewide-run-018, see the correction below.)
 
+A second, independent reason points the same way. The Fifth Assessment
+Pyregence report (CEC-500-2026-028, Appendix C) finds that the downscaled
+projections are too moist and miss the observed long-term decline in relative
+humidity, a trend error that bias correction cannot remove. The VPD term reads
+`hursmin` against a per-cell baseline percentile, which removes an offset but
+not a missing trend. See [`loca2_bias_exposure.md`](loca2_bias_exposure.md),
+"Minimum humidity misses the observed drying trend". Neither effect is
+corrected or sized here.
+
 #### Correction (2026-12-03): the fuel-dryness test through statewide-run-018
 
 Through **statewide-run-018** the fuel-dryness test was decided by rounding.

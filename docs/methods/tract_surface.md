@@ -347,6 +347,11 @@ wells). The tract result is a **distribution, not a score**:
     groups are low (e.g. 74% of non-Hispanic Black estimates, 97% of AIAN); that
     is the ACS sample, not the choice of line.
   - **Configuration:** `config/area_context.yaml` names the columns carried.
+  - **SVI terms:** the download page states no licence; CDC's policy for its
+    materials makes SVI public domain, asks that the source be credited, and
+    asks for a statement that the use implies no endorsement by CDC, ATSDR,
+    HHS or the US Government. The dataset README carries the ATSDR citation
+    and that statement, and `tract_context_sources.csv` the licence line.
   - **Blanks:** a tract a publisher does not list is blank, never zero.
     SB 535 lists only designated tracts.
   - **HPI 3.0 (joined 2026-12):** the Public Health Alliance of Southern
