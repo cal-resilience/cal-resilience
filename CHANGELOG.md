@@ -49,6 +49,11 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 No result changes.
 
+- **CalEnviroScreen and SB 535 terms.** `config/area_context.yaml` now gives both the
+  terms SVI got: public domain (State of California, per CalEPA's conditions of use;
+  data.ca.gov: no restrictions on public use), credit OEHHA / CalEPA, provided as is,
+  no endorsement. The tract README carries the matching source and no-endorsement
+  lines; `tract_surface.md` notes the terms.
 - **Water-source and fire-band decisions recorded.** `water_supply_drought.md` gains
   "Curation decisions for the remaining utilities": Dry Creek inflow (11464500) as a
   Lake Sonoma proxy for Sonoma Water's seven buyers; PCWA scored on its Folsom share

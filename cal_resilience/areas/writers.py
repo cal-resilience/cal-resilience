@@ -724,6 +724,12 @@ def readme_text(stamp: Stamp, horizon_ids: Sequence[str], files: Sequence[str], 
                 "here does not imply endorsement by CDC, ATSDR, HHS or the United States",
                 "Government.",
                 "",
+                "CalEnviroScreen 5.0: California Office of Environmental Health Hazard",
+                "Assessment (OEHHA). SB 535 Disadvantaged Communities 2026: California",
+                "Environmental Protection Agency (CalEPA), published by OEHHA. Both are State",
+                "of California public-domain data, provided as is. Their use here does not",
+                "imply endorsement by CalEPA, OEHHA or the State of California.",
+                "",
             ]
             if CONTEXT_FILE in files
             else []

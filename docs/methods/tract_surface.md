@@ -357,6 +357,12 @@ wells). The tract result is a **distribution, not a score**:
     asks for a statement that the use implies no endorsement by CDC, ATSDR,
     HHS or the US Government. The dataset README carries the ATSDR citation
     and that statement, and `tract_context_sources.csv` the licence line.
+  - **CalEnviroScreen and SB 535 terms:** data.ca.gov states no licence but
+    "No restrictions on public use"; CalEPA's conditions of use treat its
+    information as public domain unless otherwise indicated, and OEHHA's add
+    disclaimers only (as is, no warranty, no endorsement). The README credits
+    OEHHA and CalEPA and states that the use implies no endorsement by them or
+    the State.
   - **Blanks:** a tract a publisher does not list is blank, never zero.
     SB 535 lists only designated tracts.
   - **HPI 3.0 (joined 2026-12):** the Public Health Alliance of Southern

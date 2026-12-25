@@ -34,7 +34,12 @@ lenses:
     source: oehha_calenviroscreen_5
     id: tract
     id_form: integer
-    licence: "none stated on data.ca.gov"
+    # data.ca.gov: licence "not specified", rights "No restrictions on public use".
+    # CalEPA conditions of use (https://calepa.ca.gov/conditions-of-use/,
+    # "Ownership"): information is "considered in the public domain" unless
+    # otherwise indicated. OEHHA's conditions of use add disclaimers only
+    # (AS IS, no warranty, no endorsement); no reuse restriction.
+    licence: "public domain (State of California, per CalEPA conditions of use; data.ca.gov: no restrictions on public use); credit OEHHA; provided AS IS; use does not imply endorsement by OEHHA, CalEPA or the State of California"
     columns:
       CIscore: ces5_score
       CIscoreP: ces5_percentile
@@ -52,7 +57,9 @@ lenses:
     source: calepa_sb535_dac_2026
     id: tract
     id_form: float
-    licence: "none stated; no restrictions on public use (data.ca.gov Rights)"
+    # Same terms as CalEnviroScreen (see ces5): CalEPA makes the designation,
+    # OEHHA publishes the dataset.
+    licence: "public domain (State of California, per CalEPA conditions of use; data.ca.gov: no restrictions on public use); credit CalEPA and OEHHA; provided AS IS; use does not imply endorsement by CalEPA, OEHHA or the State of California"
     flag: sb535_2026_dac
     columns:
       dac_type: sb535_2026_dac_type
