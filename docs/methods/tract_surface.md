@@ -191,6 +191,11 @@ re-aggregate to block groups or their own boundaries.
   distributions, so tract category shares may differ. Refitting would make tract
   and building categories incomparable. The tract shares are published in the run
   memo instead.
+  - Checked in tract-run-001 against all land cells: heat and drought match
+    their stated baselines. Compound fire weather's land-wide median is 9.4 days
+    against 11.2 at buildings; the bands were kept
+    ([`wildfire_methodology.md`](wildfire_methodology.md), "Baseline for the
+    bands").
 - **Every category carries its governing metric**
   (`scoring/metric.py`: `governing_*`, co-governing ties, bands), exactly as for
   buildings.

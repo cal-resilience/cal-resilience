@@ -49,6 +49,14 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 No result changes.
 
+- **Water-source and fire-band decisions recorded.** `water_supply_drought.md` gains
+  "Curation decisions for the remaining utilities": Dry Creek inflow (11464500) as a
+  Lake Sonoma proxy for Sonoma Water's seven buyers; PCWA scored on its Folsom share
+  only, with PG&E Drum-Spaulding water unassessed; a new not-modelled reason for
+  spring and desalination systems. `wildfire_methodology.md` records that the compound
+  fire-weather bands keep the 11.2-day building-location baseline (land-wide median
+  9.4 days). Each decision lists when to revisit it. The curation follows in water
+  mapping part 2.
 - **LOCA2 minimum humidity misses the observed drying trend.** The Fifth
   Assessment Pyregence report (CEC-500-2026-028, Appendix C) finds the
   projections too moist, without the observed long-term decline in relative
