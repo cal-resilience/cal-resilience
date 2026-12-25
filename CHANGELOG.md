@@ -24,6 +24,21 @@ requests) come first, grouped by what they change for a user. The entries after 
 
 ### Changed (December 2026)
 
+- **Water-source mapping, part 2** (decisions in `water_supply_drought.md`, "Curation
+  decisions for the remaining utilities"):
+  - Seven Sonoma Water buyers (Valley of the Moon, North Marin, Santa Rosa, Sonoma,
+    Petaluma, Rohnert Park, Windsor) are scored on Dry Creek near Cloverdale (11464500,
+    the Lake Sonoma inflow) as a proxy for their Russian River share; Lake Mendocino is
+    named as not modelled. Their wells go to the SGMA branch.
+  - PCWA Foothill is scored on its Middle Fork American share (FOL, about 38%, PCWA's
+    agency-wide UWMP split); the PG&E Drum-Spaulding share is unassessed. Auburn/Bowman,
+    Colfax, Alta and Monte Vista, on PG&E water alone, are `surface_no_gage`.
+  - New code `source_type_not_modelled` (not covered by the model) for spring and
+    desalination systems: Mt. Shasta, Dunsmuir and Santa Catalina.
+  - Running Springs and Mammoth CWD, held in part 1, are `groundwater_outside_basins`
+    after the eAR / UWMP check.
+  - Reject ledger regenerated; rebuilding it on `main` first reproduced it byte for
+    byte, so the only change is the 17 utilities removed.
 - **Water-source mapping, part 1.** 106 utilities leave "mapping in progress"
   (run 020 state buildings and tract-run-001 residents in brackets):
   - nine SFPUC wholesale customers whose UWMP 2020 seller detail is blank or

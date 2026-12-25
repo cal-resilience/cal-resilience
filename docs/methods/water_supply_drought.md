@@ -407,6 +407,7 @@ so a half-blank map read as missing work (dev#347).
 | | `imports_only` | SWP / CVP / Colorado imports | 4.8% |
 | | `groundwater_minority` | groundwater is a minority; the rest unmodelled | — |
 | | `groundwater_outside_basins` | wells outside every Bulletin 118 basin (mountain or fractured rock) | — |
+| | `source_type_not_modelled` | spring or desalination supply | — |
 | no reliable match | `no_service_area_match` | no service area within 500 m | 14.3% |
 | | `suspect_match` | only a recycled-water or zero-population boundary covers the site | 0.0% |
 | | `transient_noncommunity` | non-state seasonal/visitor system | 0.4% |
@@ -584,7 +585,9 @@ Four decisions for water-source mapping part 2. The curation itself (config entr
 
 **Who:** seven utilities that buy Sonoma Water's Russian River supply: Valley of the Moon WD, North Marin WD, Santa Rosa, Sonoma, Petaluma, Rohnert Park and Windsor WD. They are now `wholesale_unresolved`.
 
-**Decision:** the Lake Sonoma part of the supply is scored on USGS 11464500, Dry Creek near Cloverdale. That is the inflow to Lake Sonoma above Warm Springs Dam and is in the Noah-MP set (calibrated, KGE 0.66, `good` band). The Lake Mendocino part, which has no gage, stays in `unassessed_fraction`. Every entry says in `source_mix_caveat` that the basin is a proxy for the reservoir.
+**Decision:** the Russian River share of each buyer's supply is scored on USGS 11464500, Dry Creek near Cloverdale. That is the inflow to Lake Sonoma above Warm Springs Dam and is in the Noah-MP set (calibrated, KGE 0.66, `good` band). Every entry says in `source_mix_caveat` that the basin is a proxy and that Lake Mendocino is not modelled.
+
+**Amended when applied (2026-12-25):** the decision first left a Lake Mendocino share in `unassessed_fraction`. No source splits Sonoma Water's supply between the two reservoirs: its UWMP 2020 (Table 6-8 Wholesale) reports one Russian River surface total, 43,959 AF, plus 774 AF of its own wells. Rather than estimate a split, the whole Russian River share uses the proxy. Lake Sonoma sits on Dry Creek above Sonoma Water's intakes on the lower river; Lake Mendocino's releases mainly carry the upper river. The proxy therefore stands for the Russian River supply, and Lake Mendocino is named as the part it does not see. Local groundwater (Sonoma Valley 2-002.02, Santa Rosa Plain 1-055.01, Petaluma Valley 2-001) goes to the SGMA branch; recycled and local surface water stay unassessed.
 
 **Why:** the indicator measures the climate signal in runoff, and the inflow carries it. Reservoir operations, carry-over storage and the Eel River imports into Lake Mendocino are not modelled, as for every other basin here. The KGE is lower than the main Sierra gages' (0.76–0.81) but well inside `good`.
 
@@ -594,13 +597,14 @@ Four decisions for water-source mapping part 2. The curation itself (config entr
 - a gage on the Russian River itself, Lake Sonoma or Lake Mendocino joins the Noah-MP basin set: replace the proxy with it;
 - the Eel River diversions into Lake Mendocino end or shrink. The Potter Valley Project that makes them is being decommissioned, and a replacement diversion has been proposed. Lake Mendocino would then depend more on local runoff, which changes how the shares split;
 - a new data release drops Dry Creek's KGE below 0.3, or the B2 validation (R5) finds its deficit does not follow Sonoma Water's shortage years: return to a documented gap;
-- a new UWMP changes the Russian River share of any of the seven.
+- a new UWMP changes the Russian River share of any of the seven;
+- Sonoma Water publishes deliveries by reservoir: split the share and leave Lake Mendocino's part unassessed.
 
 ### 2. Placer County Water Agency: Folsom share only
 
-**Who:** PCWA Foothill (about 93k residents), Colfax, Alta and Monte Vista. Most of their water is PG&E Drum-Spaulding canal water from the South Yuba and Bear rivers. Foothill also takes Middle Fork American water, about 38% of its supply.
+**Who:** PCWA Foothill (about 93k residents), Auburn/Bowman, Colfax, Alta and Monte Vista. Most of their water is PG&E Drum-Spaulding canal water from the South Yuba and Bear rivers. Foothill also takes Middle Fork American water, about 38% of PCWA's supply. The UWMP gives one agency-wide split, so that split is applied to Foothill.
 
-**Decision:** Foothill's Middle Fork American share is scored on FOL. The PG&E share, about 60%, goes to `unassessed_fraction`, named as Drum-Spaulding water. Colfax, Alta and Monte Vista, which depend on PG&E water alone, become `surface_no_gage`. As with every partly modelled utility, the raw shares make Foothill's score a lower bound on its supply risk.
+**Decision:** Foothill's Middle Fork American share is scored on FOL. The PG&E share, about 60%, goes to `unassessed_fraction`, named as Drum-Spaulding water. Auburn/Bowman, Colfax, Alta and Monte Vista, which depend on PG&E water alone, become `surface_no_gage`. As with every partly modelled utility, the raw shares make Foothill's score a lower bound on its supply risk.
 
 **Why:** FOL is a direct match for the American River water. YRS (Yuba River near Smartsville) is downstream of the North, Middle and South forks together; it is the same snowpack region but not the catchment Drum-Spaulding draws from. Using it would be the loosest proxy in the mapping.
 
@@ -615,7 +619,7 @@ Four decisions for water-source mapping part 2. The curation itself (config entr
 
 **Who:** five systems held in part 1. Mt. Shasta and Dunsmuir are supplied by springs. Santa Catalina's supply is desalination plus wells. Running Springs and Mammoth CWD may be partly surface water.
 
-**Decision:** a new not-modelled reason, `source_type_not_modelled` ("spring or desalination supply; neither is in the model"), for Mt. Shasta, Dunsmuir and Santa Catalina. Running Springs and Mammoth CWD are checked against their UWMP or eAR and then mapped to what that shows: a basin, `surface_no_gage`, or `groundwater_outside_basins`.
+**Decision:** a new not-modelled reason, `source_type_not_modelled` ("spring or desalination supply; neither is in the model"), for Mt. Shasta, Dunsmuir and Santa Catalina. Running Springs and Mammoth CWD were checked against their eAR and UWMP: wells are the main supply of both (65% and 91%) and neither service area overlaps a Bulletin 118 basin, so both are `groundwater_outside_basins`. Running Springs' purchased share is State Water Project water.
 
 **Why:** `groundwater_outside_basins` means wells in rock where SGMA has no band. Springs and desalination are different sources, and putting them under that reason would misreport what supplies them.
 
