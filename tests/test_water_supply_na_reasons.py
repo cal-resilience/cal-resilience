@@ -37,6 +37,43 @@ def test_register_entries_are_absent_from_the_ledger() -> None:
     assert not both, f"PWSIDs in both the register and the reject ledger: {both}"
 
 
+def test_spring_and_desalination_systems_are_not_modelled() -> None:
+    # Part 2, decision 3: springs and desalination are a source type the model
+    # does not cover, distinct from wells outside every basin.
+    assert na_reasons.group("source_type_not_modelled") == "not_modelled"
+    register = na_reasons.load_register()
+    for pwsid in ("CA4710008", "CA4710002", "CA1910006"):  # Mt. Shasta, Dunsmuir, Catalina
+        assert register[pwsid]["category"] == "source_type_not_modelled"
+
+
+def test_pcwa_pg_and_e_zones_are_surface_without_gage() -> None:
+    # Part 2, decision 2: Drum-Spaulding water has no gage; YRS is not a proxy.
+    register = na_reasons.load_register()
+    for pwsid in ("CA3110005", "CA3110006", "CA3110024", "CA3110124"):
+        assert register[pwsid]["category"] == "surface_no_gage"
+
+
+def test_pcwa_foothill_scores_only_its_folsom_share() -> None:
+    m = WaterSupplySources().lookup("CA3110025")
+    modelled = [s for s in m.sources if s.modelled]
+    assert [s.basin for s in modelled] == ["FOL"]
+    assert modelled[0].share == pytest.approx(0.3849)
+    assert sum(s.share for s in m.sources) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize(
+    "pwsid",
+    ["CA4910013", "CA2110003", "CA4910009", "CA4910012", "CA4910006", "CA4910014", "CA4910017"],
+)
+def test_sonoma_water_buyers_use_the_dry_creek_proxy(pwsid: str) -> None:
+    # Part 2, decision 1: the Russian River share is scored on Dry Creek near
+    # Cloverdale (Lake Sonoma inflow); the caveat names Lake Mendocino.
+    m = WaterSupplySources().lookup(pwsid)
+    assert [s.basin for s in m.sources if s.modelled] == ["11464500"]
+    assert "Lake Mendocino" in m.source_mix_caveat
+    assert sum(s.share for s in m.sources) == pytest.approx(1.0)
+
+
 def test_unknown_code_raises() -> None:
     with pytest.raises(KeyError):
         na_reasons.label("no_such_reason")

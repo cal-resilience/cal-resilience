@@ -53,6 +53,7 @@ NA_REASONS: dict[str, str] = {
     "groundwater_outside_basins": (
         "Wells outside every mapped groundwater basin (mountain or fractured rock); not modelled"
     ),
+    "source_type_not_modelled": "Spring or desalination supply; neither is in the model",
     "not_yet_curated": "The utility's water sources have not been mapped yet",
 }
 
@@ -75,6 +76,7 @@ _GROUP_OF: dict[str, str] = {
     "surface_no_gage": "not_modelled",
     "groundwater_minority": "not_modelled",
     "groundwater_outside_basins": "not_modelled",
+    "source_type_not_modelled": "not_modelled",
     "no_service_area_match": "no_reliable_match",
     "suspect_match": "no_reliable_match",
     "transient_noncommunity": "no_reliable_match",

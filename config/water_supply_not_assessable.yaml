@@ -437,3 +437,47 @@ CA2000385:
   category: groundwater_outside_basins
   note: >-
     MADERA CO BASS LAKE GOVT CENTER: groundwater (eAR), service area 0.01 km2 with 0% inside any B118 basin.
+
+# --- Water-source mapping part 2 (2026-12-25) ---
+# Decisions recorded in docs/methods/water_supply_drought.md, "Curation
+# decisions for the remaining utilities".
+# Springs and desalination (decision 3): neither is in the model.
+CA4710008:
+  category: source_type_not_modelled
+  note: >-
+    City of Mt. Shasta: spring-fed municipal supply plus wells (eAR: 53% groundwater, 47% surface). No B118 basin under the service area; springs are not modelled. Held in part 1.
+CA4710002:
+  category: source_type_not_modelled
+  note: >-
+    City of Dunsmuir: spring supply, reported to the eAR as groundwater (100%). No B118 basin under the service area; springs are not modelled. Held in part 1.
+CA1910006:
+  category: source_type_not_modelled
+  note: >-
+    SCE Santa Catalina Island: desalination, local wells and a local reservoir (eAR: 59% groundwater, 41% surface). No B118 basin; desalination and the island reservoir have no model. Held in part 1.
+# Checked against the eAR / UWMP: wells are the main supply (decision 3).
+CA3610062:
+  category: groundwater_outside_basins
+  note: >-
+    Running Springs WD: wells 65%, purchased 35% (eAR); service area 9.0 km2 with 0% inside any B118 basin. The purchased share is State Water Project water via Crestline-Lake Arrowhead WA (not modelled). Held in part 1.
+CA2610001:
+  category: groundwater_outside_basins
+  note: >-
+    Mammoth CWD: groundwater 1,673 AF (91%), Lake Mary surface 47 AF, recycled 110 AF (UWMP 2020 Table 6-8); service area 15.5 km2 with 0% inside any B118 basin. Held in part 1.
+# PCWA zones on PG&E Drum-Spaulding water only (decision 2). The South Yuba /
+# Bear River system has no Noah-MP gage; YRS is not used as a proxy.
+CA3110005:
+  category: surface_no_gage
+  note: >-
+    PCWA Auburn/Bowman: treated PG&E Drum-Spaulding water (Bear River / South Yuba via the Boardman Canal). No Noah-MP gage; YRS (main Yuba) not used as a proxy.
+CA3110006:
+  category: surface_no_gage
+  note: >-
+    PCWA Colfax: PG&E Drum-Spaulding water. No Noah-MP gage; YRS not used as a proxy.
+CA3110024:
+  category: surface_no_gage
+  note: >-
+    PCWA Alta: PG&E Drum-Spaulding water. No Noah-MP gage; YRS not used as a proxy.
+CA3110124:
+  category: surface_no_gage
+  note: >-
+    PCWA Monte Vista: PG&E Drum-Spaulding water. No Noah-MP gage; YRS not used as a proxy.

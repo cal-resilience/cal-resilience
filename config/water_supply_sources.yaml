@@ -3848,3 +3848,74 @@ CA4310007:
     - {basin: "2-009.02", share: 0.0156, modelled: false, kind: groundwater}
   uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): San Francisco Public Utilities Commission 8,043 AF, Santa Clara Valley Water District 682 AF, recycled 450 AF, groundwater 145 AF (Santa Clara subbasin, B118 2-009.02)."
   source_mix_caveat: "~86% Hetch Hetchy/Tuolumne via SFPUC (modelled); ~7% Valley Water, ~5% recycled (unassessed); ~2% Santa Clara groundwater (SGMA band)"
+
+# --- PCWA Foothill (water-source mapping part 2, 2026-12-25; decision 2 in
+#     water_supply_drought.md). Shares are PCWA's agency-wide UWMP 2020 Table 6-8
+#     split; the plan does not split supply by zone. ---
+CA3110025:
+  utility_name: "Placer County Water Agency Foothill"
+  sources:
+    - {basin: "FOL", share: 0.3849, modelled: true, kind: surface}
+    - {basin: "surface_unresolved", share: 0.6151, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA), PCWA agency-wide: Middle Fork Project (American River) 42,346 AF, PG&E agreements 66,176 AF, pre-1914 appropriations 1,496 AF."
+  source_mix_caveat: "~38% Middle Fork American River via Folsom (modelled); ~60% PG&E Drum-Spaulding water (South Yuba / Bear River, no gage) and ~1% pre-1914 rights unassessed. Agency-wide split applied to the zone; a lower bound on supply risk."
+
+# --- Sonoma Water (Russian River) buyers (water-source mapping part 2, 2026-12-25;
+#     decision 1 in water_supply_drought.md). The Russian River share is scored on
+#     USGS 11464500 Dry Creek near Cloverdale, the inflow to Lake Sonoma above Warm
+#     Springs Dam, as a proxy. No source splits the supply between Lake Sonoma and
+#     Lake Mendocino, so the whole Russian River share uses the proxy and Lake
+#     Mendocino is named in each caveat as not modelled. Shares from UWMP 2020 Table 6-8. ---
+CA4910013:
+  utility_name: "Valley of the Moon Water District"
+  sources:
+    - {basin: "11464500", share: 0.7702, modelled: true, kind: surface}
+    - {basin: "2-002.02", share: 0.2298, modelled: false, kind: groundwater}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): SCWA purchases 1,947 AF, groundwater 581 AF (Sonoma Valley, B118 2-002.02)."
+  source_mix_caveat: "~77% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~23% local groundwater (scored by the SGMA branch)"
+CA2110003:
+  utility_name: "North Marin Water District (Novato)"
+  sources:
+    - {basin: "11464500", share: 0.7132, modelled: true, kind: surface}
+    - {basin: "surface_unresolved", share: 0.2332, modelled: false, kind: import}
+    - {basin: "other", share: 0.0536, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): from Sonoma County Water Agency 6,034 AF, local surface (Stafford Lake) 1,795 + 178 AF, recycled 454 AF."
+  source_mix_caveat: "~71% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~29% local supply (Stafford Lake and recycled, unassessed)"
+CA4910009:
+  utility_name: "City of Santa Rosa"
+  sources:
+    - {basin: "11464500", share: 0.9197, modelled: true, kind: surface}
+    - {basin: "1-055.01", share: 0.0718, modelled: false, kind: groundwater}
+    - {basin: "other", share: 0.0085, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): Sonoma County Water Agency 15,341 AF, local groundwater 1,198 AF (Santa Rosa Plain, B118 1-055.01), recycled 141 AF."
+  source_mix_caveat: "~92% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~8% local supply (groundwater scored by the SGMA branch; recycled water unassessed)"
+CA4910012:
+  utility_name: "City of Sonoma"
+  sources:
+    - {basin: "11464500", share: 0.9012, modelled: true, kind: surface}
+    - {basin: "2-002.02", share: 0.0988, modelled: false, kind: groundwater}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): SCWA 1,588 AF, groundwater 174 AF (Sonoma Valley, B118 2-002.02)."
+  source_mix_caveat: "~90% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~10% local groundwater (scored by the SGMA branch)"
+CA4910006:
+  utility_name: "City of Petaluma"
+  sources:
+    - {basin: "11464500", share: 0.8568, modelled: true, kind: surface}
+    - {basin: "2-001", share: 0.044, modelled: false, kind: groundwater}
+    - {basin: "other", share: 0.0992, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): SCWA 7,303 AF, municipal wells 375 AF (Petaluma Valley, B118 2-001), recycled 846 AF."
+  source_mix_caveat: "~86% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~14% local supply (groundwater scored by the SGMA branch; recycled water unassessed)"
+CA4910014:
+  utility_name: "City of Rohnert Park"
+  sources:
+    - {basin: "11464500", share: 0.5518, modelled: true, kind: surface}
+    - {basin: "1-055.01", share: 0.2894, modelled: false, kind: groundwater}
+    - {basin: "other", share: 0.1588, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): Sonoma County Water Agency 2,774 AF, city wells 1,455 AF (Santa Rosa Plain, B118 1-055.01), recycled 798 AF."
+  source_mix_caveat: "~55% Sonoma Water Russian River supply, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~45% local supply (groundwater scored by the SGMA branch; recycled water unassessed)"
+CA4910017:
+  utility_name: "Windsor Water District"
+  sources:
+    - {basin: "11464500", share: 0.6196, modelled: true, kind: surface}
+    - {basin: "other", share: 0.3804, modelled: false, kind: import}
+  uwmp_reference: "UWMP 2020 Table 6-8 (CNRA): Russian River well field 2,588 AF and purchased from the Water Agency 460 AF (both Russian River water); other supply 1,336 AF, recycled potable offset 485 AF and the Esposti irrigation well 50 AF."
+  source_mix_caveat: "~62% Windsor's own Russian River well field plus Sonoma Water, scored on Dry Creek inflow to Lake Sonoma (11464500) as a proxy; Lake Mendocino releases and reservoir operations not modelled; ~38% other and recycled supply (unassessed)"
