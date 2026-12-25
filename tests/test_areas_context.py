@@ -185,11 +185,19 @@ def test_written_files(tmp_path) -> None:
     flat = " ".join(text.split())
     assert "CDC/ATSDR Social Vulnerability Index 2022 Database California" in flat
     assert "does not imply endorsement by CDC, ATSDR, HHS" in flat
+    assert "imply endorsement by CalEPA, OEHHA or the State of California" in flat
 
 
 def test_svi_licence_names_cdc_terms() -> None:
     svi = next(x for x in context.load_lenses(ROOT / context.CONFIG_PATH) if x.lens_id == "svi2022")
     assert "public domain" in svi.licence and "endorsement" in svi.licence
+
+
+@pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026"])
+def test_state_lens_licence_names_calepa_terms(lens_id) -> None:
+    lens = next(x for x in context.load_lenses(ROOT / context.CONFIG_PATH) if x.lens_id == lens_id)
+    assert "public domain" in lens.licence and "CalEPA conditions of use" in lens.licence
+    assert "endorsement" in lens.licence
 
 
 @pytest.mark.parametrize("lens_id", ["ces5", "sb535_2026", "svi2022", "acs5_2024", "hpi3"])
