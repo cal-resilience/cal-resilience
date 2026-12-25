@@ -523,6 +523,38 @@ low to medium, and `high` comes mainly from the hazard zone and the
 near-field measure. Measured with `scripts/measure_fuel_dryness.py`; the
 first statewide run with the corrected test is statewide-run-019.
 
+#### Baseline for the bands: building locations, not all land
+
+**Decision (December 2026):** the bands stay at 22 and 45 days, from the 11.2-day
+median at building locations, for buildings and census tracts alike.
+
+**Why it came up:** the tract surface's band check (tract-run-001, all 43,002
+LOCA2 land cells, 8 GCMs) puts the 1961–1990 median at **9.4 days**, 0.84 of
+the stated 11.2. Bands derived the same way from all land would be 19 and 38
+days. The heat and drought bands passed the same check (7.2 days against 7.3;
+0.060 against 0.067).
+
+**Why the bands stay:** one set of bands keeps building and tract categories
+comparable, which is the rule for every Pattern A hazard
+([`tract_surface.md`](tract_surface.md) §5: bands are not refit for tracts).
+State buildings sit where people are, and the gap is less than a category's
+width. Refitting only this hazard, only on land, would make it the one hazard
+with a different baseline.
+
+**Alternatives considered:** move to 9.4 everywhere (cleaner basis; some
+buildings move up a category, so it needs a re-run and a new run memo); 9.4 for
+tracts and 11.2 for buildings (rejected: the same place could get two
+categories).
+
+**Revisit when:**
+- the bands of all Pattern A hazards are recalibrated together. Use one basis
+  for all of them, and consider all land then;
+- the building portfolio changes enough that its median moves more than about
+  2 days from the land-wide median (the gap is 1.8 days now);
+- the compound test, its window or its inputs change (for example a corrected
+  humidity input, #106), since the baseline must be measured again anyway;
+- tracts become the primary published surface.
+
 ### Commitment 2: building-scale exposure (0–500 m)
 
 The cal-resilience commitment is to **a building-scale exposure
